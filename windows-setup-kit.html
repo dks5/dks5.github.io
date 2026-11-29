@@ -562,6 +562,19 @@
             border-color: var(--pill-active-border);
             box-shadow: var(--pill-active-shadow);
         }
+        .rdp-controls-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .rdp-controls-row .rdp-mode-switch {
+            margin-bottom: 0;
+        }
+        .rdp-lan-only.hidden { display: none; }
+        .wol-pane { display: none; }
+        .wol-pane.active { display: block; }
 
         .rdp-form-grid {
             display: grid;
@@ -950,7 +963,7 @@
                     <button type="button" id="theme-btn-graphite" class="theme-btn active" onclick="setTheme('graphite')">Графит</button>
                     <button type="button" id="theme-btn-light" class="theme-btn" onclick="setTheme('light')">Светлая</button>
                 </div>
-                <span class="version-pill">v2.2 · 2026-11-28</span>
+                <span class="version-pill">v2.5 · 2026-11-29</span>
             </div>
         </div>
 
@@ -1033,7 +1046,7 @@
                                         <span class="overview-name">RDP — удалённый доступ с MacBook</span>
                                         <span class="overview-env">Windows → macOS</span>
                                     </div>
-                                    <span class="overview-desc">Read-Only аудит RDP и брандмауэра с экспортом <code>rdp-profile.json</code>, условный фикс сети, генерация готового <code>.rdp</code> для Windows App и построчный тест с macOS.</span>
+                                    <span class="overview-desc">Read-Only аудит RDP, сети, MAC и сна с экспортом <code>rdp-profile.json</code>, генерация <code>.rdp</code> (по <code>.local</code> или IP), построчный тест с macOS и пробуждение Wake-on-LAN.</span>
                                 </div>
                             </div>
                             <span class="overview-arrow">
@@ -1571,7 +1584,7 @@
                         <span class="step-badge">Шаг 1</span>
                         <h3 class="step-title">Полная диагностика Windows (Read-Only) + экспорт JSON</h3>
                     </div>
-                    <p>Ничего не изменяет в системе. Проверяет RDP, NLA, службу <code>TermService</code>, слушающий сокет, профиль сети, общую политику и правила брандмауэра, наличие стороннего фаервола — подсвечивает каждый пункт (<strong style="color:var(--status-ok)">зелёный [OK]</strong> / <strong style="color:var(--status-fix)">красный [FIX]</strong>) и сохраняет файл <code>rdp-profile.json</code> на рабочий стол:</p>
+                    <p>Ничего не изменяет в системе. Проверяет RDP, NLA, службу <code>TermService</code>, слушающий сокет, профиль сети, политику и правила брандмауэра, сторонний фаервол, тип сетевого адаптера (Ethernet/Wi-Fi + MAC + WoL) и таймер сна от сети — подсвечивает каждый пункт (<strong style="color:var(--status-ok)">зелёный [OK]</strong> / <strong style="color:var(--status-fix)">красный [FIX]</strong>) и сохраняет <code>rdp-profile.json</code> на рабочий стол:</p>
 
                     <div class="terminal-wrapper">
                         <div class="terminal-header-bar">
@@ -1581,12 +1594,12 @@
                             </button>
                         </div>
                         <div class="code-container">
-                            powershell -NoProfile -Command "&amp; { function row($k,$v,$s){ $c=if($s -eq 'OK'){'Green'}elseif($s -eq 'WARN'){'Yellow'}else{'Red'}; Write-Host ('['+$s.PadRight(4)+'] '+$k.PadRight(22)+': '+$v) -ForegroundColor $c }; $hostN=$env:COMPUTERNAME; $who=(whoami).Trim(); $lanIp=@(Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | ForEach-Object { $_.IPv4Address.IPAddress } | Select-Object -First 1) -join ''; if(-not $lanIp){ $lanIp=@(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1 -ExpandProperty IPAddress) -join '' }; $port=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').PortNumber; $rdp=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server').fDenyTSConnections; $gpo=(Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -EA 0).fDenyTSConnections; $okRdp=($rdp -eq 0) -and ($gpo -ne 1); $rdpVal=if($gpo -eq 1){'ЗАБЛОКИРОВАН GPO'}elseif($rdp -eq 0){'ВКЛЮЧЕН'}else{'ВЫКЛЮЧЕН'}; $nla=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').UserAuthentication; $okNla=($nla -eq 1); $nlaVal=if($okNla){'ВКЛЮЧЕНА'}else{'ВЫКЛЮЧЕНА'}; $svc=(Get-Service TermService).Status.ToString(); $okSvc=($svc -eq 'Running'); $lst=@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0); $okLst=($lst.Count -gt 0); $lstVal=if($okLst){'Слушает порт '+$port}else{'Порт '+$port+' НЕ прослушивается'}; $profs=@(Get-NetConnectionProfile); $pub=@($profs | Where-Object { $_.NetworkCategory -eq 'Public' }); $okProf=($profs.Count -gt 0 -and $pub.Count -eq 0); $profVal=if($profs.Count -gt 0){ ($profs | ForEach-Object { $_.InterfaceAlias+': '+$_.NetworkCategory }) -join '; ' }else{'Нет активных сетей'}; $actP=@($profs | ForEach-Object { if($_.NetworkCategory -eq 'DomainAuthenticated'){'Domain'}else{$_.NetworkCategory.ToString()} } | Select-Object -Unique); $fwProfs=@(Get-NetFirewallProfile); $blk=@($fwProfs | Where-Object { $_.Enabled.ToString() -eq 'True' -and $_.AllowInboundRules.ToString() -eq 'False' }); $okFwPol=($blk.Count -eq 0); $fwPolVal=if($okFwPol){'Входящие правила разрешены'}else{'БЛОКИРОВКА всех входящих ('+(($blk.Name) -join ', ')+')'}; $rTcp=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP' -EA 0; $rUdp=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-UDP' -EA 0; $tcpP=if($rTcp){$rTcp.Profile.ToString()}else{''}; $udpP=if($rUdp){$rUdp.Profile.ToString()}else{''}; $covTcp=($tcpP -match 'Any') -or (@($actP | Where-Object { $tcpP -notmatch $_ }).Count -eq 0); $covUdp=($udpP -match 'Any') -or (@($actP | Where-Object { $udpP -notmatch $_ }).Count -eq 0); $okTcp=$rTcp -and ($rTcp.Enabled.ToString() -eq 'True') -and ($rTcp.Action.ToString() -eq 'Allow') -and $covTcp; $okUdp=$rUdp -and ($rUdp.Enabled.ToString() -eq 'True') -and ($rUdp.Action.ToString() -eq 'Allow') -and $covUdp; $okFwRule=$okTcp -and $okUdp; $fwRuleVal='TCP='+$(if($rTcp){$rTcp.Enabled.ToString()+'/'+$tcpP}else{'нет'})+', UDP='+$(if($rUdp){$rUdp.Enabled.ToString()+'/'+$udpP}else{'нет'}); $av=@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | ForEach-Object { $_.displayName } | Select-Object -Unique); $okAv=($av.Count -eq 0); $avVal=if($okAv){'Не обнаружен (Windows Defender)'}else{($av -join ', ')+' (проверьте порт '+$port+')'}; Write-Host '=== РЕКВИЗИТЫ ПК ===' -ForegroundColor Cyan; Write-Host ('Имя ПК                : '+$hostN); Write-Host ('Пользователь          : '+$who); Write-Host ('IPv4 (LAN)            : '+$lanIp); Write-Host ('Порт RDP              : '+$port); Write-Host '=== ДИАГНОСТИКА RDP И СЕТИ ===' -ForegroundColor Cyan; $diag=@([ordered]@{key='rdp';label='RDP в реестре';value=$rdpVal;status=$(if($okRdp){'OK'}else{'FIX'})},[ordered]@{key='nla';label='NLA защита';value=$nlaVal;status=$(if($okNla){'OK'}else{'FIX'})},[ordered]@{key='svc';label='Служба TermService';value=$svc;status=$(if($okSvc){'OK'}else{'FIX'})},[ordered]@{key='listen';label='Сокет RDP';value=$lstVal;status=$(if($okLst){'OK'}else{'FIX'})},[ordered]@{key='profile';label='Профиль сети';value=$profVal;status=$(if($okProf){'OK'}else{'FIX'})},[ordered]@{key='fwpol';label='Политика брандмауэра';value=$fwPolVal;status=$(if($okFwPol){'OK'}else{'FIX'})},[ordered]@{key='fwrule';label='Правила RDP (TCP/UDP)';value=$fwRuleVal;status=$(if($okFwRule){'OK'}else{'FIX'})},[ordered]@{key='av';label='Сторонний фаервол';value=$avVal;status=$(if($okAv){'OK'}else{'WARN'})}); foreach($d in $diag){ row $d.label $d.value $d.status }; $fails=@($diag | Where-Object { $_.status -eq 'FIX' }).Count; if($fails -eq 0){ Write-Host '=== ИТОГ: ВСЁ ГОТОВО К ПОДКЛЮЧЕНИЮ (Шаг 2 не требуется) ===' -ForegroundColor Green }else{ Write-Host ('=== ИТОГ: НАЙДЕНЫ ПРОБЛЕМЫ ('+$fails+') — ВЫПОЛНИТЕ ШАГ 2 ===') -ForegroundColor Red }; $desk=[Environment]::GetFolderPath('Desktop'); if(-not $desk -or -not (Test-Path -LiteralPath $desk)){ $desk=$env:USERPROFILE }; $out=Join-Path $desk 'rdp-profile.json'; $obj=[ordered]@{schema='rdp-profile-v1';generatedAt=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');mode='lan';host=$hostN;lanIp=$lanIp;user=$who;port=[string]$port;wanIp='';wanPort=[string]$port;diagnostics=$diag}; [IO.File]::WriteAllText($out,($obj | ConvertTo-Json -Depth 4),(New-Object Text.UTF8Encoding($false))); Write-Host ('JSON сохранен: '+$out) -ForegroundColor Cyan }"
+                            powershell -NoProfile -Command "&amp; { function row($k,$v,$s){ $c=if($s -eq 'OK'){'Green'}elseif($s -eq 'WARN'){'Yellow'}else{'Red'}; Write-Host ('['+$s.PadRight(4)+'] '+$k.PadRight(22)+': '+$v) -ForegroundColor $c }; $hostN=$env:COMPUTERNAME; $who=(whoami).Trim(); $nicCfg=Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1; $ipObj=if($nicCfg){ $nicCfg.IPv4Address | Select-Object -First 1 }else{ Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1 }; $lanIp=if($ipObj){ $ipObj.IPAddress }else{ '' }; $pfx=if($ipObj -and $ipObj.PrefixLength){ [int]$ipObj.PrefixLength }else{ 24 }; $bcast=''; if($lanIp -match '^\d+\.\d+\.\d+\.\d+$'){ $ipB=([Net.IPAddress]::Parse($lanIp)).GetAddressBytes(); $maskU=if($pfx -le 0){ [uint32]0 }else{ [uint32]([math]::Pow(2,32)-[math]::Pow(2,32-$pfx)) }; $mB=[BitConverter]::GetBytes($maskU); [Array]::Reverse($mB); $bcB=for($i=0;$i -lt 4;$i++){ [byte]($ipB[$i] -bor [byte](255-$mB[$i])) }; $bcast=$bcB -join '.' }; $adp=if($nicCfg){ Get-NetAdapter -InterfaceIndex $nicCfg.InterfaceIndex -EA 0 }elseif($ipObj){ Get-NetAdapter -InterfaceIndex $ipObj.InterfaceIndex -EA 0 }else{ $null }; $mac=if($adp -and $adp.MacAddress){ ($adp.MacAddress -replace '-',':').ToLower() }else{ '' }; $adpType=if($adp){ if($adp.PhysicalMediaType -match '802\.11|Wireless' -or $adp.InterfaceDescription -match 'Wi-Fi|Wireless|WLAN'){'Wi-Fi'}else{'Ethernet'} }else{'Unknown'}; $wolEn=$false; if($adp){ $pm=Get-NetAdapterPowerManagement -Name $adp.Name -EA 0; if($pm -and $pm.WakeOnMagicPacket -eq 'Enabled'){ $wolEn=$true } }; $port=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').PortNumber; $rdp=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server').fDenyTSConnections; $gpo=(Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -EA 0).fDenyTSConnections; $okRdp=($rdp -eq 0) -and ($gpo -ne 1); $rdpVal=if($gpo -eq 1){'ЗАБЛОКИРОВАН GPO'}elseif($rdp -eq 0){'ВКЛЮЧЕН'}else{'ВЫКЛЮЧЕН'}; $nla=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp').UserAuthentication; $okNla=($nla -eq 1); $nlaVal=if($okNla){'ВКЛЮЧЕНА'}else{'ВЫКЛЮЧЕНА'}; $svc=(Get-Service TermService).Status.ToString(); $okSvc=($svc -eq 'Running'); $lst=@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0); $okLst=($lst.Count -gt 0); $lstVal=if($okLst){'Слушает порт '+$port}else{'Порт '+$port+' НЕ прослушивается'}; $profs=@(Get-NetConnectionProfile); $pub=@($profs | Where-Object { $_.NetworkCategory -eq 'Public' }); $okProf=($profs.Count -gt 0 -and $pub.Count -eq 0); $profVal=if($profs.Count -gt 0){ ($profs | ForEach-Object { $_.InterfaceAlias+': '+$_.NetworkCategory }) -join '; ' }else{'Нет активных сетей'}; $actP=@($profs | ForEach-Object { if($_.NetworkCategory -eq 'DomainAuthenticated'){'Domain'}else{$_.NetworkCategory.ToString()} } | Select-Object -Unique); $fwProfs=@(Get-NetFirewallProfile); $blk=@($fwProfs | Where-Object { $_.Enabled.ToString() -eq 'True' -and $_.AllowInboundRules.ToString() -eq 'False' }); $okFwPol=($blk.Count -eq 0); $fwPolVal=if($okFwPol){'Входящие правила разрешены'}else{'БЛОКИРОВКА всех входящих ('+(($blk.Name) -join ', ')+')'}; $rTcp=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP' -EA 0; $rUdp=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-UDP' -EA 0; $tcpP=if($rTcp){$rTcp.Profile.ToString()}else{''}; $udpP=if($rUdp){$rUdp.Profile.ToString()}else{''}; $covTcp=($tcpP -match 'Any') -or (@($actP | Where-Object { $tcpP -notmatch $_ }).Count -eq 0); $covUdp=($udpP -match 'Any') -or (@($actP | Where-Object { $udpP -notmatch $_ }).Count -eq 0); $okTcp=$rTcp -and ($rTcp.Enabled.ToString() -eq 'True') -and ($rTcp.Action.ToString() -eq 'Allow') -and $covTcp; $okUdp=$rUdp -and ($rUdp.Enabled.ToString() -eq 'True') -and ($rUdp.Action.ToString() -eq 'Allow') -and $covUdp; $okFwRule=$okTcp -and $okUdp; $fwRuleVal='TCP='+$(if($rTcp){$rTcp.Enabled.ToString()+'/'+$tcpP}else{'нет'})+', UDP='+$(if($rUdp){$rUdp.Enabled.ToString()+'/'+$udpP}else{'нет'}); $av=@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0 | ForEach-Object { $_.displayName } | Select-Object -Unique); $okAv=($av.Count -eq 0); $avVal=if($okAv){'Не обнаружен (Windows Defender)'}else{($av -join ', ')+' (проверьте порт '+$port+')'}; $pq=@(powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 2&gt;$null); $acL=@($pq | Where-Object { $_ -match '(AC Power Setting Index|\u043e\u0442 \u0441\u0435\u0442\u0438).*0x([0-9a-fA-F]+)' }) | Select-Object -First 1; if(-not $acL){ $hx=@($pq | Where-Object { $_ -match '0x[0-9a-fA-F]{8}' }); if($hx.Count -ge 4){ $acL=$hx[3] } }; $slpSec=-1; if($acL -and $acL -match '0x([0-9a-fA-F]+)'){ $slpSec=[Convert]::ToInt32($Matches[1],16) }; $slpSt=if($slpSec -eq 0){'OK'}else{'WARN'}; $slpVal=if($slpSec -eq 0){'Отключен от сети (доступен 24/7)'}elseif($slpSec -gt 0){'Через '+[math]::Round($slpSec/60,0)+' мин (во сне RDP недоступен — см. Шаг 5)'}else{'Не определен'}; $netSt=if($adpType -eq 'Ethernet'){'OK'}else{'WARN'}; $netVal=$adpType+$(if($mac){' · '+$mac}else{''})+' · WoL: '+$(if($wolEn){'ВКЛ'}else{'ВЫКЛ'})+$(if($adpType -eq 'Wi-Fi'){' (для WoL нужен кабель)'}else{''}); Write-Host '=== РЕКВИЗИТЫ ПК ===' -ForegroundColor Cyan; Write-Host ('Имя ПК                : '+$hostN); Write-Host ('mDNS имя (LAN)        : '+$hostN+'.local'); Write-Host ('Пользователь          : '+$who); Write-Host ('IPv4 (LAN)            : '+$lanIp+' /'+$pfx+' (Broadcast: '+$bcast+')'); Write-Host ('MAC / Адаптер         : '+$mac+' ('+$adpType+')'); Write-Host ('Порт RDP              : '+$port); Write-Host '=== ДИАГНОСТИКА RDP, СЕТИ И СНА ===' -ForegroundColor Cyan; $diag=@([ordered]@{key='rdp';label='RDP в реестре';value=$rdpVal;status=$(if($okRdp){'OK'}else{'FIX'})},[ordered]@{key='nla';label='NLA защита';value=$nlaVal;status=$(if($okNla){'OK'}else{'FIX'})},[ordered]@{key='svc';label='Служба TermService';value=$svc;status=$(if($okSvc){'OK'}else{'FIX'})},[ordered]@{key='listen';label='Сокет RDP';value=$lstVal;status=$(if($okLst){'OK'}else{'FIX'})},[ordered]@{key='profile';label='Профиль сети';value=$profVal;status=$(if($okProf){'OK'}else{'FIX'})},[ordered]@{key='fwpol';label='Политика брандмауэра';value=$fwPolVal;status=$(if($okFwPol){'OK'}else{'FIX'})},[ordered]@{key='fwrule';label='Правила RDP (TCP/UDP)';value=$fwRuleVal;status=$(if($okFwRule){'OK'}else{'FIX'})},[ordered]@{key='av';label='Сторонний фаервол';value=$avVal;status=$(if($okAv){'OK'}else{'WARN'})},[ordered]@{key='nic';label='Адаптер и WoL';value=$netVal;status=$netSt},[ordered]@{key='sleep';label='Автосон (от сети)';value=$slpVal;status=$slpSt}); foreach($d in $diag){ row $d.label $d.value $d.status }; $fails=@($diag | Where-Object { $_.status -eq 'FIX' }).Count; if($fails -eq 0){ Write-Host '=== ИТОГ: ВСЁ ГОТОВО К ПОДКЛЮЧЕНИЮ (Шаг 2 не требуется) ===' -ForegroundColor Green }else{ Write-Host ('=== ИТОГ: НАЙДЕНЫ ПРОБЛЕМЫ ('+$fails+') — ВЫПОЛНИТЕ ШАГ 2 ===') -ForegroundColor Red }; $desk=[Environment]::GetFolderPath('Desktop'); if(-not $desk -or -not (Test-Path -LiteralPath $desk)){ $desk=$env:USERPROFILE }; $out=Join-Path $desk 'rdp-profile.json'; $obj=[ordered]@{schema='rdp-profile-v1';generatedAt=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss');mode='lan';lanAddrMode='hostname';host=$hostN;lanIp=$lanIp;broadcastIp=$bcast;mac=$mac;adapterType=$adpType;user=$who;port=[string]$port;wanIp='';wanPort=[string]$port;diagnostics=$diag}; [IO.File]::WriteAllText($out,($obj | ConvertTo-Json -Depth 4),(New-Object Text.UTF8Encoding($false))); Write-Host ('JSON сохранен: '+$out) -ForegroundColor Cyan }"
                         </div>
                     </div>
 
                     <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Все строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к файлу <code>rdp-profile.json</code>. Если хотя бы одна строка красная <code>[FIX ]</code> — выполните <strong>Шаг 2</strong>. Если жёлтая <code>[WARN]</code> на стороннем фаерволе — разрешите входящий порт RDP в самом антивирусе.</div>
+                        <div><strong>Ожидаемый результат:</strong> Все критические строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к <code>rdp-profile.json</code>. Красные <code>[FIX ]</code> чинит <strong>Шаг 2</strong>; жёлтые <code>[WARN]</code> на сне или WoL настраиваются в <strong>Шаге 5</strong>.</div>
                     </div>
                 </div>
 
@@ -1638,9 +1651,15 @@
                         <div class="diag-list" id="rdp-diag-list"></div>
                     </div>
 
-                    <div class="rdp-mode-switch">
-                        <button type="button" id="rdp-mode-lan" class="rdp-mode-btn active" onclick="setRdpMode('lan')">Локальная сеть (LAN)</button>
-                        <button type="button" id="rdp-mode-wan" class="rdp-mode-btn" onclick="setRdpMode('wan')">Извне (Белый IP / VPN)</button>
+                    <div class="rdp-controls-row">
+                        <div class="rdp-mode-switch" role="group" aria-label="Режим сети">
+                            <button type="button" id="rdp-mode-lan" class="rdp-mode-btn active" onclick="setRdpMode('lan')">Локальная сеть (LAN)</button>
+                            <button type="button" id="rdp-mode-wan" class="rdp-mode-btn" onclick="setRdpMode('wan')">Извне (Белый IP / VPN)</button>
+                        </div>
+                        <div class="rdp-mode-switch rdp-lan-only" role="group" aria-label="Тип адреса в LAN">
+                            <button type="button" id="rdp-addr-host" class="rdp-mode-btn active" onclick="setRdpLanAddrMode('hostname')">Адрес: Имя (.local)</button>
+                            <button type="button" id="rdp-addr-ip" class="rdp-mode-btn" onclick="setRdpLanAddrMode('ip')">Адрес: IPv4</button>
+                        </div>
                     </div>
 
                     <div class="rdp-form-grid">
@@ -1659,6 +1678,14 @@
                         <div class="rdp-input-group">
                             <label for="rdp-port">Порт RDP на Windows</label>
                             <input type="text" id="rdp-port" value="3389" placeholder="3389" oninput="updateRdpFields()">
+                        </div>
+                        <div class="rdp-input-group">
+                            <label for="rdp-mac">MAC-адрес адаптера (для Wake-on-LAN)</label>
+                            <input type="text" id="rdp-mac" placeholder="1c:57:d8:17:c0:4a" oninput="updateRdpFields()">
+                        </div>
+                        <div class="rdp-input-group">
+                            <label for="rdp-bcast">Broadcast подсети (авто из IP, если пусто)</label>
+                            <input type="text" id="rdp-bcast" placeholder="192.168.0.255" oninput="updateRdpFields()">
                         </div>
                         <div class="rdp-input-group rdp-wan-only">
                             <label for="rdp-wan-ip">Внешний (белый) IP или DDNS</label>
@@ -1707,7 +1734,10 @@
                         <li><strong>Ручной способ (если нужен без файла):</strong> нажмите <strong>+ → Add PC</strong>, скопируйте значения из карточки выше (для LAN рекомендуется закрепить IP за Windows в DHCP роутера).</li>
                     </ol>
 
+                    <div class="result-pane">
+                        <div><strong>Памятка Windows App (macOS, ⌘E → Configure PC…):</strong><br>• <strong>Мышь (General):</strong> галочка <code>Swap mouse buttons</code> должна быть <strong>снята</strong> (иначе левый клик работает как правый).<br>• <strong>Экран (Display):</strong> держите включёнными <code>Start session in full screen</code>, <code>Optimize for Retina displays</code> и <code>Update the session resolution on resize</code> (<code>Fit session to window</code> включается и блокируется автоматически). Если при входе края обрезались сверху/снизу — один раз сверните и снова разверните окно (<code>⌃⌘F</code> или зелёной кнопкой окна), разрешение пересчитается без обрезки.<br>• <strong>Клавиатура и языки:</strong> режим <code>Scancode</code> (<code>⌃⌘K</code>) при английской раскладке на macOS; переключение RU/EN внутри Windows через <code>Option + Shift</code> или <code>Ctrl + Shift</code>; <code>⌘C / ⌘V / ⌘W</code> работают штатно.</div>
                     </div>
+                </div>
 
                 <div class="step-card">
                     <div class="step-header-row">
@@ -1715,7 +1745,7 @@
                         <h3 class="step-title">Диагностика подключения с MacBook (построчный отчёт)</h3>
                     </div>
 
-                    <p>Подставляет IP и порт из Шага 3. Проверяет маршрут/VPN, видимость ПК в локальной сети (ARP), ответ на ping и доступность порта RDP — выдаёт цветной построчный статус и итоговый вердикт (<code>УСПЕХ</code> / <code>ОШИБКА</code>):</p>
+                    <p>Подставляет адрес (<code>.local</code> или IP) и порт из Шага 3. При работе по имени сначала разрешает mDNS в IPv4, затем проверяет маршрут/VPN, видимость в LAN (ARP с учётом кэша), ICMP-пинг и порт RDP — выдаёт цветной построчный вердикт (<code>УСПЕХ</code> / <code>ОШИБКА</code>):</p>
                     <div class="terminal-wrapper">
                         <div class="terminal-header-bar">
                             <div class="term-title">macOS · Terminal</div>
@@ -1724,11 +1754,136 @@
                             </button>
                         </div>
                         <div class="code-container" id="rdp-out-diag">
-                            H="192.168.1.50"; P="3389"
+                            H="DESKTOP-WORK.local"; P="3389"
                         </div>
                     </div>
                     <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — ПОРТ RDP ДОСТУПЕН ===</code>. Строка <code>[INFO] Ping (ICMP): Нет ответа — ЭТО НОРМА</code> не является ошибкой: брандмауэр Windows по умолчанию скрывает ICMP-пинг, и при открытом TCP-порте RDP всё работает штатно.</div>
+                        <div><strong>Ожидаемый результат:</strong> Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — ПОРТ RDP ДОСТУПЕН ===</code>. Если порт дал таймаут при наличии MAC в ARP-кэше — вероятнее всего Windows ушла в сон (используйте <strong>Шаг 5</strong>).</div>
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-header-row">
+                        <span class="step-badge">Шаг 5</span>
+                        <h3 class="step-title">Питание и пробуждение Windows (Сон / Wake-on-LAN)</h3>
+                    </div>
+                    <p>Во сне служба RDP остановлена и порт <code>3389</code> не отвечает. Выберите подходящий сценарий управления питанием:</p>
+
+                    <div class="rdp-mode-switch" role="group" aria-label="Режим питания и пробуждения">
+                        <button type="button" id="wol-btn-nosleep" class="rdp-mode-btn active" onclick="setWolTab('nosleep')">Без сна (ПК)</button>
+                        <button type="button" id="wol-btn-laptop" class="rdp-mode-btn" onclick="setWolTab('laptop')">Ноутбук (крышка)</button>
+                        <button type="button" id="wol-btn-wol" class="rdp-mode-btn" onclick="setWolTab('wol')">Wake-on-LAN (Mac)</button>
+                    </div>
+
+                    <div id="wol-pane-nosleep" class="wol-pane active">
+                        <p>1. Отключить автосон и гибернацию при питании от сети, оставив гашение монитора через 10 минут (самый надёжный вариант 24/7 для LAN и будущего WAN):</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">Windows · CMD (Администратор)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                powercfg /change standby-timeout-ac 0 &amp;&amp; powercfg /change hibernate-timeout-ac 0 &amp;&amp; powercfg /change monitor-timeout-ac 10
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 18px;">2. Откат (вернуть стандартный переход в сон через 30 минут):</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">Windows · CMD (Администратор)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                powercfg /change standby-timeout-ac 30 &amp;&amp; powercfg /change monitor-timeout-ac 10
+                            </div>
+                        </div>
+                        <div class="result-pane">
+                            <div><strong>Ожидаемый результат:</strong> Команда выполняется без ошибок; экран гаснет через 10 минут, но Windows остаётся в сети и принимает подключения RDP постоянно.</div>
+                        </div>
+                    </div>
+
+                    <div id="wol-pane-laptop" class="wol-pane">
+                        <p>1. Отключить сон от розетки + запретить засыпание при закрытии крышки ноутбука (<code>LIDACTION 0</code>), чтобы Windows работала с закрытой крышкой:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">Windows · CMD (Администратор)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                powercfg /change standby-timeout-ac 0 &amp;&amp; powercfg /change hibernate-timeout-ac 0 &amp;&amp; powercfg /change monitor-timeout-ac 10 &amp;&amp; powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0 &amp;&amp; powercfg /setactive SCHEME_CURRENT
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 18px;">2. Откат (вернуть переход в сон при закрытии крышки):</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">Windows · CMD (Администратор)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1 &amp;&amp; powercfg /setactive SCHEME_CURRENT
+                            </div>
+                        </div>
+                        <div class="result-pane">
+                            <div><strong>Ожидаемый результат:</strong> При питании от зарядки закрытая крышка гасит только дисплей — сеть и RDP продолжают работать. При работе от батареи сохраняется штатный сон.</div>
+                        </div>
+                    </div>
+
+                    <div id="wol-pane-wol" class="wol-pane">
+                        <div class="result-pane" style="margin-top: 0;">
+                            <div><strong>Требования BIOS/UEFI (одноразово):</strong> ПК должен быть подключён кабелем <strong>Ethernet</strong> (по Wi-Fi WoL во сне обычно не работает). В BIOS/UEFI (раздел Power / APM) включите <strong>Wake on LAN</strong> (или <em>Power On By PCI-E Device</em>) и отключите <strong>ErP Ready / Deep Sleep</strong>.</div>
+                        </div>
+
+                        <p>1. Настройка Windows (одноразово) — включает пробуждение только по Magic Packet (без ложных срабатываний от фонового трафика), отключает Fast Startup (чтобы WoL работал и после выключения) и проверяет список <code>wake_armed</code>:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">Windows · CMD → PowerShell · Администратор</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                powershell -NoProfile -Command "&amp; { $a = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }; if (-not $a) { Write-Host '[FIX ] Активный физический адаптер не найден' -ForegroundColor Red; return }; $a | Set-NetAdapterPowerManagement -WakeOnMagicPacket Enabled -WakeOnPattern Disabled -EA 0; Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -Value 0 -EA 0; Write-Host '=== УСТРОЙСТВА ПРОБУЖДЕНИЯ (wake_armed) ===' -ForegroundColor Cyan; powercfg /devicequery wake_armed; $a | Get-NetAdapterPowerManagement | Select-Object Name,WakeOnMagicPacket,WakeOnPattern | Format-Table -AutoSize | Out-Host }"
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 18px;">2. Разбудить с MacBook и дождаться открытия RDP — через встроенный <code>python3</code> (подставляет MAC, Broadcast, адрес и порт из Шага 3):</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (python3)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container" id="rdp-out-wol-py">
+                                M="AA:BB:CC:DD:EE:FF"; B="192.168.0.255"
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 18px;">3. Альтернатива на MacBook — через утилиту <code>wakeonlan</code> (установка: <code>brew install wakeonlan</code>) с тем же автоожиданием порта RDP:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (wakeonlan)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container" id="rdp-out-wol-brew">
+                                wakeonlan -i 192.168.0.255 AA:BB:CC:DD:EE:FF
+                            </div>
+                        </div>
+
+                        <div class="result-pane">
+                            <div><strong>Ожидаемый результат:</strong> После отправки Magic Packet терминал сам проверяет порт RDP каждую секунду и выводит зелёную строку <code>=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ 3389 ОТКРЫТ ===</code>. Для удалённого пробуждения извне (WAN) Magic Packet отправляется с панели роутера.</div>
+                        </div>
                     </div>
                 </div>
 
@@ -1806,6 +1961,7 @@
         }
 
         let rdpMode = 'lan';
+        let rdpLanAddrMode = 'hostname';
 
         function setRdpMode(mode) {
             rdpMode = (mode === 'wan') ? 'wan' : 'lan';
@@ -1814,7 +1970,27 @@
             document.querySelectorAll('.rdp-wan-only').forEach(el => {
                 el.classList.toggle('visible', rdpMode === 'wan');
             });
+            document.querySelectorAll('.rdp-lan-only').forEach(el => {
+                el.classList.toggle('hidden', rdpMode !== 'lan');
+            });
             updateRdpFields();
+        }
+
+        function setRdpLanAddrMode(addrMode) {
+            rdpLanAddrMode = (addrMode === 'ip') ? 'ip' : 'hostname';
+            document.getElementById('rdp-addr-host').classList.toggle('active', rdpLanAddrMode === 'hostname');
+            document.getElementById('rdp-addr-ip').classList.toggle('active', rdpLanAddrMode === 'ip');
+            updateRdpFields();
+        }
+
+        function setWolTab(tab) {
+            const target = (tab === 'laptop' || tab === 'wol') ? tab : 'nosleep';
+            ['nosleep', 'laptop', 'wol'].forEach(id => {
+                const btn = document.getElementById('wol-btn-' + id);
+                const pane = document.getElementById('wol-pane-' + id);
+                if (btn) btn.classList.toggle('active', id === target);
+                if (pane) pane.classList.toggle('active', id === target);
+            });
         }
 
         function updateRdpFields() {
@@ -1822,15 +1998,28 @@
             const lanIp = document.getElementById('rdp-lan-ip').value.trim();
             const user = document.getElementById('rdp-user').value.trim();
             const port = document.getElementById('rdp-port').value.trim() || '3389';
+            const mac = document.getElementById('rdp-mac').value.trim();
+            const broadcastIp = document.getElementById('rdp-bcast').value.trim();
             const wanIp = document.getElementById('rdp-wan-ip').value.trim();
             const wanPort = document.getElementById('rdp-wan-port').value.trim();
 
-            let targetHost = lanIp || (host ? host + '.local' : '192.168.1.50');
+            const hostLocal = host ? (host.toLowerCase().endsWith('.local') ? host : host + '.local') : '';
+            let targetHost = '';
             let targetPort = port;
 
             if (rdpMode === 'wan') {
                 targetHost = wanIp || '203.0.113.10';
                 targetPort = wanPort || port;
+            } else if (rdpLanAddrMode === 'hostname') {
+                targetHost = hostLocal || lanIp || 'DESKTOP-WORK.local';
+            } else {
+                targetHost = lanIp || hostLocal || '192.168.1.50';
+            }
+
+            let effectiveBcast = broadcastIp;
+            if (!effectiveBcast) {
+                const ipMatch = lanIp.match(/^(\d+\.\d+\.\d+)\.\d+$/);
+                effectiveBcast = ipMatch ? (ipMatch[1] + '.255') : '255.255.255.255';
             }
 
             const pcValue = (targetPort && targetPort !== '3389')
@@ -1851,13 +2040,21 @@
             document.getElementById('rdp-out-name').textContent = friendlyName;
             document.getElementById('rdp-out-diag').textContent = buildMacDiagCmd(targetHost, targetPort);
 
+            const wolTarget = (rdpMode === 'lan') ? targetHost : (hostLocal || lanIp || targetHost);
+            const wolPort = (rdpMode === 'lan') ? targetPort : port;
+            document.getElementById('rdp-out-wol-py').textContent = buildMacWolPyCmd(wolTarget, wolPort, mac, effectiveBcast);
+            document.getElementById('rdp-out-wol-brew').textContent = buildMacWolBrewCmd(wolTarget, wolPort, mac, effectiveBcast);
+
             try {
                 localStorage.setItem('rdp_suite_config_v1', JSON.stringify({
                     schema: 'rdp-profile-v1',
                     generatedAt: rdpGeneratedAt,
                     mode: rdpMode,
+                    lanAddrMode: rdpLanAddrMode,
                     host,
                     lanIp,
+                    broadcastIp,
+                    mac,
                     user,
                     port,
                     wanIp,
@@ -1938,10 +2135,17 @@
 
                     if (typeof data.host === 'string') document.getElementById('rdp-host').value = data.host;
                     if (typeof data.lanIp === 'string') document.getElementById('rdp-lan-ip').value = data.lanIp;
+                    if (typeof data.mac === 'string') document.getElementById('rdp-mac').value = data.mac;
+                    if (typeof data.broadcastIp === 'string') document.getElementById('rdp-bcast').value = data.broadcastIp;
                     if (typeof data.user === 'string') document.getElementById('rdp-user').value = data.user;
                     if (typeof data.port === 'string' && data.port) document.getElementById('rdp-port').value = data.port;
                     if (typeof data.wanIp === 'string' && data.wanIp) document.getElementById('rdp-wan-ip').value = data.wanIp;
                     if (typeof data.wanPort === 'string' && data.wanPort) document.getElementById('rdp-wan-port').value = data.wanPort;
+                    if (data.lanAddrMode === 'ip' || data.lanAddrMode === 'hostname') {
+                        rdpLanAddrMode = data.lanAddrMode;
+                        document.getElementById('rdp-addr-host').classList.toggle('active', rdpLanAddrMode === 'hostname');
+                        document.getElementById('rdp-addr-ip').classList.toggle('active', rdpLanAddrMode === 'ip');
+                    }
 
                     rdpDiagnostics = Array.isArray(data.diagnostics) ? data.diagnostics : [];
                     rdpGeneratedAt = typeof data.generatedAt === 'string' ? data.generatedAt : '';
@@ -1965,8 +2169,11 @@
                 schema: 'rdp-profile-v1',
                 generatedAt: rdpGeneratedAt || new Date().toISOString().slice(0, 19).replace('T', ' '),
                 mode: rdpMode,
+                lanAddrMode: rdpLanAddrMode,
                 host: document.getElementById('rdp-host').value.trim(),
                 lanIp: document.getElementById('rdp-lan-ip').value.trim(),
+                broadcastIp: document.getElementById('rdp-bcast').value.trim(),
+                mac: document.getElementById('rdp-mac').value.trim(),
                 user: document.getElementById('rdp-user').value.trim(),
                 port: document.getElementById('rdp-port').value.trim() || '3389',
                 wanIp: document.getElementById('rdp-wan-ip').value.trim(),
@@ -1990,26 +2197,72 @@
             return 'H="' + safeHost + '"; P="' + safePort + '"; ' +
                 "G='\\033[32m'; R='\\033[31m'; Y='\\033[33m'; C='\\033[36m'; N='\\033[0m'; " +
                 'printf "${C}=== ДИАГНОСТИКА RDP НА MACOS (%s:%s) ===${N}\\n" "$H" "$P"; ' +
-                'RT=$(route -n get "$H" 2>&1); ' +
+                'IP="$H"; ' +
+                'case "$H" in *[!0-9.]*) IP=$(dscacheutil -q host -a name "$H" 2>/dev/null | awk \'/^ip_address:/{print $2; exit}\'); ' +
+                'if [ -n "$IP" ]; then printf "${G}[OK  ] DNS / mDNS     : %s -> %s (IPv4)${N}\\n" "$H" "$IP"; ' +
+                'else printf "${R}[FIX ] DNS / mDNS     : Не удалось разрешить %s в IPv4 (ПК в сне или отключен mDNS)${N}\\n" "$H"; ' +
+                'printf "${R}=== ИТОГ: ОШИБКА — ХОСТ НЕ НАЙДЕН (если ПК в сне, разбудите через Шаг 5) ===${N}\\n"; fi;; esac; ' +
+                'if [ -n "$IP" ]; then ' +
+                'RT=$(route -n get "$IP" 2>&1); ' +
                 'IF=$(printf "%s\\n" "$RT" | awk \'/interface:/{print $2; exit}\'); ' +
                 'GW=$(printf "%s\\n" "$RT" | awk \'/gateway:/{print $2; exit}\'); ' +
                 'if [ -n "$GW" ]; then VIA="через шлюз $GW"; else VIA="напрямую в LAN"; fi; ' +
-                'if [ -z "$IF" ]; then printf "${R}[FIX ] Маршрут        : Нет маршрута до %s${N}\\n" "$H"; ' +
+                'if [ -z "$IF" ]; then printf "${R}[FIX ] Маршрут        : Нет маршрута до %s${N}\\n" "$IP"; ' +
                 'else case "$IF" in utun*|ppp*|ipsec*) printf "${Y}[WARN] Маршрут        : Интерфейс %s (VPN-туннель; для LAN проверьте исключения)${N}\\n" "$IF";; ' +
                 '*) printf "${G}[OK  ] Маршрут        : Интерфейс %s (%s)${N}\\n" "$IF" "$VIA";; esac; fi; ' +
-                'ping -c 1 -W 1000 "$H" >/dev/null 2>&1; PING_RC=$?; ' +
-                'MAC=$(arp -n "$H" 2>/dev/null | awk \'$3=="at" && $4 ~ /:/ {print $4; exit}\'); ' +
+                'ping -c 1 -W 1000 "$IP" >/dev/null 2>&1; PING_RC=$?; ' +
+                'MAC=$(arp -n "$IP" 2>/dev/null | awk \'$3=="at" && $4 ~ /:/ {print $4; exit}\'); ' +
                 'NC_OUT=$(nc -vz -G 3 "$H" "$P" 2>&1); NC_RC=$?; NC_OUT=$(printf "%s" "$NC_OUT" | tr \'\\n\' \' \'); ' +
-                'if [ -n "$MAC" ]; then printf "${G}[OK  ] Сеть L2 (ARP)  : Найден MAC %s (ПК включен и виден в LAN)${N}\\n" "$MAC"; ' +
+                'if [ -n "$MAC" ] && [ "$NC_RC" -eq 0 ]; then printf "${G}[OK  ] Сеть L2 (ARP)  : Найден MAC %s (ПК включен и виден в LAN)${N}\\n" "$MAC"; ' +
+                'elif [ -n "$MAC" ]; then printf "${Y}[WARN] Сеть L2 (ARP)  : MAC %s есть в ARP-кэше macOS (~20 мин) — ПК мог уснуть или порт закрыт (см. Шаг 5)${N}\\n" "$MAC"; ' +
                 'elif [ -n "$GW" ]; then printf "${C}[INFO] Сеть L2 (ARP)  : Удаленная подсеть / WAN (через шлюз %s)${N}\\n" "$GW"; ' +
-                'else printf "${R}[FIX ] Сеть L2 (ARP)  : MAC не найден — ПК в сне, сменился IP или изоляция Wi-Fi${N}\\n"; fi; ' +
+                'else printf "${R}[FIX ] Сеть L2 (ARP)  : MAC не найден — ПК в сне/выключен, сменился IP или изоляция Wi-Fi${N}\\n"; fi; ' +
                 'if [ "$PING_RC" -eq 0 ]; then printf "${G}[OK  ] Ping (ICMP)    : Отвечает (ICMP открыт)${N}\\n"; ' +
                 'elif [ "$NC_RC" -eq 0 ]; then printf "${C}[INFO] Ping (ICMP)    : Нет ответа — ЭТО НОРМА (Windows скрывает ICMP, на RDP не влияет)${N}\\n"; ' +
                 'else printf "${Y}[INFO] Ping (ICMP)    : Нет ответа (обычно скрыт брандмауэром Windows; сам по себе не ошибка)${N}\\n"; fi; ' +
                 'if [ "$NC_RC" -eq 0 ]; then printf "${G}[OK  ] Порт RDP (TCP) : Порт %s ОТКРЫТ и принимает подключения${N}\\n" "$P"; ' +
                 'printf "${G}=== ИТОГ: УСПЕХ — ПОРТ RDP ДОСТУПЕН, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n"; ' +
                 'else printf "${R}[FIX ] Порт RDP (TCP) : Недоступен (%s)${N}\\n" "$NC_OUT"; ' +
-                'printf "${R}=== ИТОГ: ОШИБКА — НЕТ ДОСТУПА К ПОРТУ RDP (см. строки [FIX] выше) ===${N}\\n"; fi';
+                'printf "${R}=== ИТОГ: ОШИБКА — НЕТ ДОСТУПА К ПОРТУ RDP (если ПК уснул, разбудите через Шаг 5) ===${N}\\n"; fi; fi';
+        }
+
+        function formatWolMac(mac) {
+            const hex = (mac || '').replace(/[^0-9a-fA-F]/g, '').toLowerCase();
+            if (hex.length !== 12) return 'AA:BB:CC:DD:EE:FF';
+            return hex.match(/.{2}/g).join(':');
+        }
+
+        function buildMacWolPyCmd(host, port, mac, bcast) {
+            const safeHost = host.replace(/[^a-zA-Z0-9._:-]/g, '');
+            const safePort = port.replace(/[^0-9]/g, '') || '3389';
+            const safeMac = formatWolMac(mac);
+            const safeBcast = (bcast || '255.255.255.255').replace(/[^0-9.]/g, '') || '255.255.255.255';
+            return 'M="' + safeMac + '"; B="' + safeBcast + '"; H="' + safeHost + '"; P="' + safePort + '"; ' +
+                "G='\\033[32m'; R='\\033[31m'; Y='\\033[33m'; C='\\033[36m'; N='\\033[0m'; " +
+                'printf "${C}=== WAKE-ON-LAN (python3): %s -> %s ===${N}\\n" "$M" "$B"; ' +
+                'if python3 -c "import socket,sys; m=sys.argv[1].replace(\':\',\'\').replace(\'-\',\'\'); s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1); s.sendto(b\'\\xff\'*6+bytes.fromhex(m)*16,(sys.argv[2],9))" "$M" "$B"; then ' +
+                'printf "${G}[OK  ] Magic Packet отправлен (UDP:9)${N}\\n"; ' +
+                'printf "${Y}[WAIT] Ожидание пробуждения %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
+                'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if nc -z -G 1 "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
+                'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ %s ОТКРЫТ, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n" "$P"; ' +
+                'else printf "${R}=== ИТОГ: ТАЙМАУТ — ПК НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; ' +
+                'else printf "${R}[FIX ] Ошибка отправки Magic Packet (проверьте MAC и наличие python3)${N}\\n"; fi';
+        }
+
+        function buildMacWolBrewCmd(host, port, mac, bcast) {
+            const safeHost = host.replace(/[^a-zA-Z0-9._:-]/g, '');
+            const safePort = port.replace(/[^0-9]/g, '') || '3389';
+            const safeMac = formatWolMac(mac);
+            const safeBcast = (bcast || '255.255.255.255').replace(/[^0-9.]/g, '') || '255.255.255.255';
+            return 'M="' + safeMac + '"; B="' + safeBcast + '"; H="' + safeHost + '"; P="' + safePort + '"; ' +
+                "G='\\033[32m'; R='\\033[31m'; Y='\\033[33m'; C='\\033[36m'; N='\\033[0m'; " +
+                'if ! command -v wakeonlan >/dev/null 2>&1; then printf "${Y}[INFO] Утилита wakeonlan не найдена — установите: brew install wakeonlan${N}\\n"; ' +
+                'else printf "${C}=== WAKE-ON-LAN (wakeonlan): %s -> %s ===${N}\\n" "$M" "$B"; ' +
+                'if wakeonlan -i "$B" "$M"; then ' +
+                'printf "${Y}[WAIT] Ожидание пробуждения %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
+                'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if nc -z -G 1 "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
+                'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ %s ОТКРЫТ, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n" "$P"; ' +
+                'else printf "${R}=== ИТОГ: ТАЙМАУТ — ПК НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; fi; fi';
         }
 
         function exportRdpFile() {
@@ -2053,6 +2306,8 @@
         function resetRdpConfig() {
             document.getElementById('rdp-host').value = '';
             document.getElementById('rdp-lan-ip').value = '';
+            document.getElementById('rdp-mac').value = '';
+            document.getElementById('rdp-bcast').value = '';
             document.getElementById('rdp-user').value = '';
             document.getElementById('rdp-port').value = '3389';
             document.getElementById('rdp-wan-ip').value = '';
@@ -2061,6 +2316,9 @@
 
             rdpDiagnostics = [];
             rdpGeneratedAt = '';
+            rdpLanAddrMode = 'hostname';
+            document.getElementById('rdp-addr-host').classList.add('active');
+            document.getElementById('rdp-addr-ip').classList.remove('active');
             renderRdpDiagnostics([]);
             setRdpMode('lan');
 
@@ -2078,10 +2336,17 @@
                     const data = JSON.parse(raw);
                     if (data.host) document.getElementById('rdp-host').value = data.host;
                     if (data.lanIp) document.getElementById('rdp-lan-ip').value = data.lanIp;
+                    if (data.mac) document.getElementById('rdp-mac').value = data.mac;
+                    if (data.broadcastIp) document.getElementById('rdp-bcast').value = data.broadcastIp;
                     if (data.user) document.getElementById('rdp-user').value = data.user;
                     if (data.port) document.getElementById('rdp-port').value = data.port;
                     if (data.wanIp) document.getElementById('rdp-wan-ip').value = data.wanIp;
                     if (data.wanPort) document.getElementById('rdp-wan-port').value = data.wanPort;
+                    if (data.lanAddrMode === 'ip' || data.lanAddrMode === 'hostname') {
+                        rdpLanAddrMode = data.lanAddrMode;
+                    }
+                    document.getElementById('rdp-addr-host').classList.toggle('active', rdpLanAddrMode === 'hostname');
+                    document.getElementById('rdp-addr-ip').classList.toggle('active', rdpLanAddrMode === 'ip');
                     if (Array.isArray(data.diagnostics)) {
                         rdpDiagnostics = data.diagnostics;
                         renderRdpDiagnostics(rdpDiagnostics);
