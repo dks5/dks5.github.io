@@ -6,11 +6,11 @@
     <title>Windows Setup Kit</title>
     <style>
         :root {
-            --page-bg: radial-gradient(circle at 50% -10%, #2d323e 0%, #191c22 52%, #111318 100%);
-            --glass-bg: #1f2229;
-            --header-bg: rgba(38, 42, 51, 0.78);
-            --card-bg: #292d36;
-            --subcard-bg: #22252d;
+            --page-bg: radial-gradient(circle at 50% -10%, #444b5a 0%, #323743 52%, #252932 100%);
+            --glass-bg: #2c303a;
+            --header-bg: rgba(54, 60, 73, 0.84);
+            --card-bg: #353a46;
+            --subcard-bg: #2e333e;
             --border-subtle: rgba(255, 255, 255, 0.18);
             --border-strong: rgba(255, 255, 255, 0.28);
             --card-border: rgba(255, 255, 255, 0.24);
@@ -21,36 +21,40 @@
             --glass-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.65), 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.24);
             --accent-blue: #0A84FF;
             --accent-blue-soft: rgba(10, 132, 255, 0.18);
-            --badge-bg: rgba(255, 255, 255, 0.13);
-            --badge-border: rgba(255, 255, 255, 0.24);
-            --badge-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            --badge-bg: rgba(255, 255, 255, 0.16);
+            --badge-border: rgba(255, 255, 255, 0.26);
+            --badge-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
             --badge-text: #ffffff;
             --text-primary: #f5f5f7;
-            --text-body: #d1d5df;
-            --text-secondary: #9ba1ae;
-            --result-bg: #22252d;
-            --result-text: #d1d5df;
-            --term-header-bg: #3e4452;
-            --term-body-bg: #343945;
-            --term-border: rgba(255, 255, 255, 0.30);
-            --term-border-hover: rgba(255, 255, 255, 0.50);
-            --term-divider: rgba(255, 255, 255, 0.14);
-            --term-top-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
-            --term-title-color: #e5e8f0;
-            --term-bracket-color: #9ba1ae;
-            --float-shadow: 0 0 0 1px rgba(0, 0, 0, 0.42), 0 18px 36px -10px rgba(0, 0, 0, 0.58), 0 6px 14px -4px rgba(0, 0, 0, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
-            --float-shadow-hover: 0 0 0 1px rgba(10, 132, 255, 0.45), 0 24px 46px -10px rgba(0, 0, 0, 0.68), 0 8px 18px -4px rgba(0, 0, 0, 0.46), inset 0 1.5px 0 rgba(255, 255, 255, 0.46);
-            --pill-track-bg: rgba(15, 17, 22, 0.62);
-            --pill-track-border: rgba(255, 255, 255, 0.18);
-            --pill-active-bg: rgba(255, 255, 255, 0.17);
-            --pill-active-border: rgba(255, 255, 255, 0.36);
-            --pill-active-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-            --chip-bg: rgba(255, 255, 255, 0.09);
-            --code-inline-bg: rgba(255, 255, 255, 0.11);
-            --code-inline-border: rgba(255, 255, 255, 0.15);
-            --input-bg: #1e2128;
-            --kbd-bg: #2e333e;
-            --kbd-shadow: #15171c;
+            --text-body: #dce0ea;
+            --text-secondary: #adb4c2;
+            --result-bg: #2e333e;
+            --result-text: #dce0ea;
+            --term-header-bg: #4a5163;
+            --term-body-bg: #404656;
+            --code-block-header-bg: #393f4f;
+            --code-block-bg: #242832;
+            --term-border: rgba(255, 255, 255, 0.32);
+            --term-border-hover: rgba(255, 255, 255, 0.52);
+            --term-divider: rgba(255, 255, 255, 0.15);
+            --term-top-rim: inset 0 1.5px 0 rgba(255, 255, 255, 0.40);
+            --term-title-color: #eef1f7;
+            --term-bracket-color: #adb5c4;
+            --float-shadow: 0 0 0 1px rgba(0, 0, 0, 0.34), 0 16px 34px -10px rgba(0, 0, 0, 0.48), 0 6px 14px -4px rgba(0, 0, 0, 0.30), inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
+            --float-shadow-hover: 0 0 0 1px rgba(10, 132, 255, 0.48), 0 22px 44px -10px rgba(0, 0, 0, 0.56), 0 8px 18px -4px rgba(0, 0, 0, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+            --pill-track-bg: #20232b;
+            --pill-track-border: rgba(255, 255, 255, 0.20);
+            --pill-active-bg: #576075;
+            --pill-active-border: rgba(255, 255, 255, 0.48);
+            --pill-active-shadow: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+            --chip-bg: rgba(255, 255, 255, 0.11);
+            --code-inline-bg: #454c5d;
+            --code-inline-border: rgba(255, 255, 255, 0.28);
+            --code-inline-text: #ffffff;
+            --input-bg: #252932;
+            --kbd-bg: #525a6e;
+            --kbd-border: rgba(255, 255, 255, 0.34);
+            --kbd-shadow: #20232b;
             --status-ok: #30d158;
             --status-ok-bg: rgba(48, 209, 88, 0.16);
             --status-ok-border: rgba(48, 209, 88, 0.38);
@@ -90,6 +94,8 @@
             --result-text: #2c2c2e;
             --term-header-bg: #eceff6;
             --term-body-bg: #ffffff;
+            --code-block-header-bg: #eceff6;
+            --code-block-bg: #ffffff;
             --term-border: #ffffff;
             --term-border-hover: #ffffff;
             --term-divider: rgba(44, 48, 62, 0.09);
@@ -104,11 +110,13 @@
             --pill-active-border: rgba(44, 48, 62, 0.10);
             --pill-active-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06);
             --chip-bg: rgba(255, 255, 255, 0.72);
-            --code-inline-bg: rgba(255, 255, 255, 0.66);
-            --code-inline-border: rgba(44, 48, 62, 0.12);
+            --code-inline-bg: rgba(255, 255, 255, 0.74);
+            --code-inline-border: rgba(44, 48, 62, 0.14);
+            --code-inline-text: #1c1c1e;
             --input-bg: #ffffff;
-            --kbd-bg: #ffffff;
-            --kbd-shadow: #c4cad8;
+            --kbd-bg: #f2f4f9;
+            --kbd-border: rgba(44, 48, 62, 0.20);
+            --kbd-shadow: #bcc3d4;
             --status-ok: #1e7e34;
             --status-ok-bg: #e8f6ec;
             --status-ok-border: #b7e4c2;
@@ -302,7 +310,7 @@
         }
 
         .terminal-wrapper {
-            background: var(--term-body-bg);
+            background: var(--code-block-bg);
             border: 1px solid var(--term-border);
             border-radius: 14px;
             overflow: hidden;
@@ -317,7 +325,7 @@
         }
 
         .terminal-header-bar {
-            background: var(--term-header-bg);
+            background: var(--code-block-header-bg);
             box-shadow: var(--term-top-rim);
             padding: 7px 14px;
             border-bottom: 1px solid var(--term-divider);
@@ -352,7 +360,7 @@
         .term-icon { display: none; }
 
         .code-container {
-            background: var(--term-body-bg);
+            background: var(--code-block-bg);
             padding: 14px 16px;
             font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
             font-size: 13px;
@@ -388,7 +396,7 @@
             border: 1px solid var(--code-inline-border);
             padding: 1px 6px;
             border-radius: 6px;
-            color: var(--text-primary);
+            color: var(--code-inline-text);
         }
 
         .result-pane {
@@ -398,6 +406,7 @@
             background: var(--result-bg);
             border-radius: 12px;
             font-size: 13px;
+            line-height: 1.6;
             color: var(--result-text);
             display: flex;
             align-items: flex-start;
@@ -472,13 +481,19 @@
         }
 
         kbd {
+            display: inline-flex;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Mono", sans-serif;
+            font-size: 0.84em;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
             background: var(--kbd-bg);
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--kbd-border);
             border-radius: 6px;
-            box-shadow: 0 1px 0 var(--kbd-shadow);
+            box-shadow: 0 1.5px 0 var(--kbd-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.20);
             color: var(--text-primary);
-            padding: 2px 6px;
-            font-size: 0.85em;
+            padding: 2px 7px;
         }
 
         .step-badge.orange {
@@ -670,6 +685,353 @@
             line-height: 1.6;
         }
         .rdp-steps-list li { margin-bottom: 6px; }
+
+        .rdp-memo-card {
+            background: var(--code-block-bg);
+            border: 1px solid var(--term-border);
+            border-radius: 14px;
+            overflow: hidden;
+            margin: 16px 0 4px 0;
+            box-shadow: var(--float-shadow);
+        }
+        .rdp-memo-header {
+            background: var(--code-block-header-bg);
+            box-shadow: var(--term-top-rim);
+            padding: 7px 14px;
+            border-bottom: 1px solid var(--term-divider);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--term-title-color);
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+        }
+        .rdp-memo-switch {
+            display: inline-flex;
+            padding: 2px;
+            gap: 2px;
+            background: var(--pill-track-bg);
+            border: 1px solid var(--pill-track-border);
+            border-radius: 999px;
+            text-transform: none;
+            letter-spacing: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .rdp-memo-tab {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .rdp-memo-tab:hover { color: var(--text-primary); }
+        .rdp-memo-tab.active {
+            background: var(--pill-active-bg);
+            color: var(--text-primary);
+            border-color: var(--pill-active-border);
+            box-shadow: var(--pill-active-shadow);
+        }
+        .rdp-memo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            border-bottom: 1px solid var(--term-divider);
+        }
+        .rdp-memo-pane { display: none; }
+        .rdp-memo-pane.active { display: grid; }
+        .winapp-group-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: -2px;
+        }
+        .winapp-folder-table {
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 2px 0;
+        }
+        .winapp-folder-head {
+            display: grid;
+            grid-template-columns: minmax(76px, 0.9fr) minmax(0, 1.35fr) 64px;
+            gap: 6px;
+            padding: 5px 9px;
+            background: var(--code-block-header-bg);
+            border-bottom: 1px solid var(--term-divider);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .winapp-folder-row {
+            display: grid;
+            grid-template-columns: minmax(76px, 0.9fr) minmax(0, 1.35fr) 64px;
+            gap: 6px;
+            align-items: center;
+            padding: 6px 9px;
+            background: var(--accent-blue-soft);
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .winapp-folder-row .winapp-check-box {
+            justify-self: center;
+            margin-top: 0;
+        }
+        .winapp-folder-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            background: var(--code-block-header-bg);
+            border-top: 1px solid var(--term-divider);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .winapp-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 12px;
+            line-height: 1;
+        }
+        [data-theme="light"] .rdp-memo-card code {
+            background: #e4e8f2;
+            border-color: rgba(44, 48, 62, 0.18);
+            font-weight: 500;
+        }
+        .rdp-memo-col {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+        .rdp-memo-col + .rdp-memo-col {
+            border-left: 1px solid var(--term-divider);
+        }
+        .winapp-tab-pill {
+            display: inline-flex;
+            align-items: center;
+            align-self: flex-start;
+            padding: 3px 10px;
+            border-radius: 8px;
+            background: var(--accent-blue-soft);
+            border: 1px solid rgba(10, 132, 255, 0.34);
+            color: var(--accent-blue);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            margin-bottom: 2px;
+        }
+        .winapp-select-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+        }
+        .winapp-select-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .winapp-select-box {
+            flex: 1;
+            max-width: 210px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 8px;
+            background: var(--code-block-header-bg);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 0;
+        }
+        .winapp-select-box.disabled {
+            opacity: 0.55;
+            color: var(--text-secondary);
+        }
+        .winapp-select-box svg {
+            width: 11px;
+            height: 11px;
+            flex-shrink: 0;
+            color: var(--text-secondary);
+        }
+        .winapp-divider {
+            height: 1px;
+            background: var(--term-divider);
+            margin: 2px 0;
+        }
+        .winapp-check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+        }
+        .winapp-check-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            margin-top: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .winapp-check-box.unchecked {
+            background: var(--input-bg);
+            border: 1.5px solid var(--border-strong);
+        }
+        .winapp-check-box.checked {
+            background: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+            color: #ffffff;
+        }
+        .winapp-check-box.auto {
+            background: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+            color: #ffffff;
+            opacity: 0.45;
+        }
+        .winapp-check-box svg {
+            width: 11px;
+            height: 11px;
+        }
+        .winapp-check-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .winapp-check-title {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+        .winapp-check-item.is-disabled .winapp-check-title {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .winapp-check-hint {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+        .winapp-tag {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            letter-spacing: 0.25px;
+        }
+        .winapp-tag.off {
+            background: var(--status-fix-bg);
+            color: var(--status-fix);
+            border: 1px solid var(--status-fix-border);
+        }
+        .winapp-tag.auto {
+            background: var(--chip-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+        }
+        .winapp-tag.warn {
+            background: var(--status-warn-bg);
+            color: var(--status-warn);
+            border: 1px solid var(--status-warn-border);
+        }
+        .rdp-memo-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--term-divider);
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .rdp-memo-row:last-child { border-bottom: none; }
+        .rdp-memo-pill {
+            flex-shrink: 0;
+            min-width: 48px;
+            text-align: center;
+            padding: 2px 7px;
+            margin-top: 2px;
+            border-radius: 6px;
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .rdp-memo-pill.fix {
+            background: var(--status-warn-bg);
+            color: var(--status-warn);
+            border: 1px solid var(--status-warn-border);
+        }
+        .rdp-memo-pill.info {
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            border: 1px solid rgba(10, 132, 255, 0.36);
+        }
+        .rdp-memo-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1;
+        }
+        .rdp-memo-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            color: var(--text-primary);
+        }
+        .rdp-memo-section {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--chip-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 1px 7px;
+        }
+        .rdp-memo-opt {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .rdp-memo-note {
+            font-size: 12.5px;
+            color: var(--text-body);
+            line-height: 1.55;
+        }
 
         .arch-grid {
             display: grid;
@@ -949,7 +1311,8 @@
             .version-pill { display: none; }
             .tabs-nav { margin: 14px 16px 0 16px; border-radius: 16px; flex-wrap: wrap; }
             .tab-content { padding: 20px; }
-            .rdp-form-grid, .arch-grid, .overview-meta-grid { grid-template-columns: 1fr; }
+            .rdp-form-grid, .arch-grid, .overview-meta-grid, .rdp-memo-grid { grid-template-columns: 1fr; }
+            .rdp-memo-col + .rdp-memo-col { border-left: none; border-top: 1px solid var(--term-divider); }
         }
     </style>
 </head>
@@ -963,7 +1326,7 @@
                     <button type="button" id="theme-btn-graphite" class="theme-btn active" onclick="setTheme('graphite')">Графит</button>
                     <button type="button" id="theme-btn-light" class="theme-btn" onclick="setTheme('light')">Светлая</button>
                 </div>
-                <span class="version-pill">v2.5 · 2026-11-29</span>
+                <span class="version-pill">v2.9 · 2026-11-29</span>
             </div>
         </div>
 
@@ -1734,8 +2097,239 @@
                         <li><strong>Ручной способ (если нужен без файла):</strong> нажмите <strong>+ → Add PC</strong>, скопируйте значения из карточки выше (для LAN рекомендуется закрепить IP за Windows в DHCP роутера).</li>
                     </ol>
 
-                    <div class="result-pane">
-                        <div><strong>Памятка Windows App (macOS, ⌘E → Configure PC…):</strong><br>• <strong>Мышь (General):</strong> галочка <code>Swap mouse buttons</code> должна быть <strong>снята</strong> (иначе левый клик работает как правый).<br>• <strong>Экран (Display):</strong> держите включёнными <code>Start session in full screen</code>, <code>Optimize for Retina displays</code> и <code>Update the session resolution on resize</code> (<code>Fit session to window</code> включается и блокируется автоматически). Если при входе края обрезались сверху/снизу — один раз сверните и снова разверните окно (<code>⌃⌘F</code> или зелёной кнопкой окна), разрешение пересчитается без обрезки.<br>• <strong>Клавиатура и языки:</strong> режим <code>Scancode</code> (<code>⌃⌘K</code>) при английской раскладке на macOS; переключение RU/EN внутри Windows через <code>Option + Shift</code> или <code>Ctrl + Shift</code>; <code>⌘C / ⌘V / ⌘W</code> работают штатно.</div>
+                    <div class="rdp-memo-card">
+                        <div class="rdp-memo-header">
+                            <span>[ CONFIGURE PC · ⌘E ]</span>
+                            <div class="rdp-memo-switch" role="group" aria-label="Вкладки Configure PC">
+                                <button type="button" id="memo-btn-main" class="rdp-memo-tab active" onclick="setMemoTab('main')">General · Display</button>
+                                <button type="button" id="memo-btn-extra" class="rdp-memo-tab" onclick="setMemoTab('extra')">Devices &amp; Audio · Folders</button>
+                            </div>
+                        </div>
+                        <div id="memo-pane-main" class="rdp-memo-grid rdp-memo-pane active">
+                            <div class="rdp-memo-col">
+                                <span class="winapp-tab-pill">General</span>
+                                <div class="winapp-select-row">
+                                    <span class="winapp-select-label">Gateway:</span>
+                                    <span class="winapp-select-box">
+                                        <span>No gateway</span>
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 4.5 6 2 8.5 4.5"></polyline><polyline points="3.5 7.5 6 10 8.5 7.5"></polyline></svg>
+                                    </span>
+                                </div>
+                                <div class="winapp-check-item is-disabled">
+                                    <span class="winapp-check-box auto">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Bypass for local addresses</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-divider"></div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box checked">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Reconnect if the connection is dropped</div>
+                                        <div class="winapp-check-hint">Автоматически восстанавливает сессию при кратковременном обрыве сети.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Connect to an admin session</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Swap mouse buttons</span>
+                                            <span class="winapp-tag off">СНЯТЬ</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Иначе левый клик работает как правый (открывает контекстное меню вместо запуска).</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="rdp-memo-col">
+                                <span class="winapp-tab-pill">Display</span>
+                                <div class="winapp-select-row">
+                                    <span class="winapp-select-label">Resolution:</span>
+                                    <span class="winapp-select-box disabled">
+                                        <span>Default for this display</span>
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 4.5 6 2 8.5 4.5"></polyline><polyline points="3.5 7.5 6 10 8.5 7.5"></polyline></svg>
+                                    </span>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Use all monitors</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box checked">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Start session in full screen</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item is-disabled">
+                                    <span class="winapp-check-box auto">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Fit session to window</span>
+                                            <span class="winapp-tag auto">АВТО</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Включается и блокируется автоматически при активном динамическом разрешении.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-divider"></div>
+                                <div class="winapp-select-row">
+                                    <span class="winapp-select-label">Colour quality:</span>
+                                    <span class="winapp-select-box">
+                                        <span>High (32 bit)</span>
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 4.5 6 2 8.5 4.5"></polyline><polyline points="3.5 7.5 6 10 8.5 7.5"></polyline></svg>
+                                    </span>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Optimise for Retina displays</span>
+                                            <span class="winapp-tag warn">ТРАФИК</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Оставлено снятым для отзывчивости в VPN/WAN: включение улучшает чёткость, но кратно увеличивает трафик и может вызывать задержки.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box checked">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Update the session resolution on resize</div>
+                                        <div class="winapp-check-hint">Обязательно — пересчитывает геометрию и снимает обрезку краёв экрана.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="memo-pane-extra" class="rdp-memo-grid rdp-memo-pane">
+                            <div class="rdp-memo-col">
+                                <span class="winapp-tab-pill">Devices &amp; Audio</span>
+                                <div class="winapp-group-label">Redirect:</div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Printers</span>
+                                            <span class="winapp-tag auto">ОПЦ.</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Выключено по умолчанию (ускоряет вход и исключает конфликты драйверов) — включайте при необходимости печати.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Smart cards</span>
+                                            <span class="winapp-tag auto">ОПЦ.</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Выключено по умолчанию — включайте при необходимости проброса USB-токена или смарт-карты с MacBook.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">
+                                            <span>Microphone</span>
+                                            <span class="winapp-tag auto">ОПЦ.</span>
+                                        </div>
+                                        <div class="winapp-check-hint">Выключено по умолчанию — включайте при необходимости для голосовых звонков внутри Windows.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box unchecked"></span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Cameras</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-divider"></div>
+                                <div class="winapp-select-row">
+                                    <span class="winapp-select-label">Clipboard mode:</span>
+                                    <span class="winapp-select-box">
+                                        <span>Bidirectional</span>
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 4.5 6 2 8.5 4.5"></polyline><polyline points="3.5 7.5 6 10 8.5 7.5"></polyline></svg>
+                                    </span>
+                                </div>
+                                <div class="winapp-select-row">
+                                    <span class="winapp-select-label">Play sound:</span>
+                                    <span class="winapp-select-box">
+                                        <span>On this computer</span>
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3.5 4.5 6 2 8.5 4.5"></polyline><polyline points="3.5 7.5 6 10 8.5 7.5"></polyline></svg>
+                                    </span>
+                                </div>
+                                <div class="winapp-check-hint">В LAN удобно слышать звук на MacBook; через медленный VPN/WAN можно переключить на <code>Never</code> ради экономии трафика.</div>
+                            </div>
+
+                            <div class="rdp-memo-col">
+                                <span class="winapp-tab-pill">Folders</span>
+                                <div class="winapp-check-item">
+                                    <span class="winapp-check-box checked">
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.2 6.2 4.8 8.8 9.8 3.2"></polyline></svg>
+                                    </span>
+                                    <div class="winapp-check-text">
+                                        <div class="winapp-check-title">Redirect folders</div>
+                                        <div class="winapp-check-hint">Монтирует выбранные папки MacBook в Windows как <code>\\tsclient\&lt;ИмяПапки&gt;</code>.</div>
+                                    </div>
+                                </div>
+                                <div class="winapp-folder-table">
+                                    <div class="winapp-folder-head">
+                                        <span>Name</span>
+                                        <span>Path</span>
+                                        <span style="text-align:center;">Read-only</span>
+                                    </div>
+                                    <div class="winapp-folder-row">
+                                        <span>RDP-Share</span>
+                                        <span>~/RDP-Share</span>
+                                        <span class="winapp-check-box unchecked"></span>
+                                    </div>
+                                    <div class="winapp-folder-bar">
+                                        <span class="winapp-mini-btn">+</span>
+                                        <span class="winapp-mini-btn">−</span>
+                                        <span>Добавляется один раз вручную</span>
+                                    </div>
+                                </div>
+                                <div class="winapp-check-hint"><strong>Выделенная папка:</strong> создайте буферную <code>~/RDP-Share</code> вместо всего домашнего каталога <code>~</code> — удобно для переноса <code>rdp-profile.json</code> и конфигов.</div>
+                                <div class="winapp-check-hint"><strong>Read-only:</strong> снимайте для двустороннего обмена; отмечайте для папок с архивами и дистрибутивами только на чтение.</div>
+                                <div class="winapp-check-hint"><strong>Sandbox macOS:</strong> пути не импортируются из <code>.rdp</code> — добавьте папку кнопкой <code>+</code> в Windows App и закрепите <code>\\tsclient\RDP-Share</code> в «Быстром доступе» Проводника Windows.</div>
+                            </div>
+                        </div>
+
+                        <div class="rdp-memo-row">
+                            <span class="rdp-memo-pill fix">ФИКС</span>
+                            <div class="rdp-memo-body">
+                                <div class="rdp-memo-head">
+                                    <span class="rdp-memo-section">Display</span>
+                                    <span class="rdp-memo-opt">Обрезка краёв при входе</span>
+                                    <kbd>⌃⌘F</kbd>
+                                </div>
+                                <div class="rdp-memo-note">Один раз сверните и снова разверните окно сочетанием <kbd>⌃⌘F</kbd> или зелёной кнопкой окна — разрешение пересчитается точно по экрану.</div>
+                            </div>
+                        </div>
+                        <div class="rdp-memo-row">
+                            <span class="rdp-memo-pill info">ВВОД</span>
+                            <div class="rdp-memo-body">
+                                <div class="rdp-memo-head">
+                                    <span class="rdp-memo-section">Keyboard</span>
+                                    <span class="rdp-memo-opt">Режим Scancode</span>
+                                    <kbd>⌃⌘K</kbd>
+                                </div>
+                                <div class="rdp-memo-note">На macOS держите английскую раскладку; смена RU/EN внутри Windows: <kbd>Option + Shift</kbd> или <kbd>Ctrl + Shift</kbd>; сочетания <kbd>⌘C</kbd> <kbd>⌘V</kbd> <kbd>⌘W</kbd> работают штатно.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1988,6 +2582,16 @@
             ['nosleep', 'laptop', 'wol'].forEach(id => {
                 const btn = document.getElementById('wol-btn-' + id);
                 const pane = document.getElementById('wol-pane-' + id);
+                if (btn) btn.classList.toggle('active', id === target);
+                if (pane) pane.classList.toggle('active', id === target);
+            });
+        }
+
+        function setMemoTab(tab) {
+            const target = (tab === 'extra') ? 'extra' : 'main';
+            ['main', 'extra'].forEach(id => {
+                const btn = document.getElementById('memo-btn-' + id);
+                const pane = document.getElementById('memo-pane-' + id);
                 if (btn) btn.classList.toggle('active', id === target);
                 if (pane) pane.classList.toggle('active', id === target);
             });
@@ -2288,7 +2892,10 @@
                 'compression:i:1',
                 'videoplaybackmode:i:1',
                 'audiomode:i:0',
+                'audiocapturemode:i:0',
                 'redirectclipboard:i:1',
+                'redirectprinters:i:0',
+                'redirectsmartcards:i:0',
                 'autoreconnection enabled:i:1'
             ];
 
