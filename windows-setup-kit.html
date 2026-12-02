@@ -131,15 +131,18 @@
 
         body {
             margin: 0;
-            padding: 36px 20px;
+            padding: 20px;
+            box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: var(--page-bg);
             background-attachment: fixed;
-            min-height: 100vh;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
             color: var(--text-primary);
             display: flex;
             justify-content: center;
-            align-items: flex-start;
+            align-items: stretch;
             -webkit-font-smoothing: antialiased;
             transition: background 0.25s ease, color 0.25s ease;
         }
@@ -147,6 +150,7 @@
         .mac-window {
             width: 100%;
             max-width: 880px;
+            height: 100%;
             background: var(--glass-bg);
             border-radius: 26px;
             border: 1px solid var(--glass-border);
@@ -159,12 +163,14 @@
         }
 
         .window-header {
-            height: 54px;
+            position: relative;
+            z-index: 60;
+            min-height: 62px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 0 24px;
+            padding: 10px 22px;
             border-bottom: 1px solid var(--border-subtle);
             background: var(--header-bg);
             backdrop-filter: blur(24px) saturate(180%);
@@ -173,63 +179,134 @@
         }
 
         .window-title {
-            font-weight: 600;
-            font-size: 14px;
-            letter-spacing: -0.15px;
+            font-weight: 700;
+            font-size: 14.5px;
+            letter-spacing: -0.2px;
             color: var(--text-primary);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
-        .theme-switch {
+        .theme-toggle-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
             display: inline-flex;
-            padding: 3px;
-            gap: 2px;
+            align-items: center;
+            justify-content: center;
             background: var(--pill-track-bg);
             border: 1px solid var(--pill-track-border);
             border-radius: 999px;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-        }
-        .theme-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 600;
             color: var(--text-secondary);
-            padding: 4px 10px;
             cursor: pointer;
-            transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
         }
-        .theme-btn:hover { color: var(--text-primary); }
-        .theme-btn.active {
+        .theme-toggle-btn:hover {
             background: var(--pill-active-bg);
             color: var(--text-primary);
             border-color: var(--pill-active-border);
             box-shadow: var(--pill-active-shadow);
         }
+        .theme-toggle-btn svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .version-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
 
         .version-pill {
             font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             color: var(--text-secondary);
             background: var(--chip-bg);
             border: 1px solid var(--border-subtle);
             border-radius: 999px;
-            padding: 4px 10px;
+            padding: 5px 11px;
             letter-spacing: 0.2px;
+            cursor: default;
+            user-select: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .version-wrap:hover .version-pill,
+        .version-wrap:focus-within .version-pill {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .version-popover {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            z-index: 80;
+            min-width: 230px;
+            padding: 10px 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            box-shadow: var(--float-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        }
+        .version-popover::before {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 0;
+            right: 0;
+            height: 12px;
+        }
+        .version-wrap:hover .version-popover,
+        .version-wrap:focus-within .version-popover {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .version-pop-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 11.5px;
+            line-height: 1.4;
+        }
+        .version-pop-key {
+            color: var(--text-secondary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .version-pop-val {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-align: right;
+            word-break: break-all;
         }
 
         .tabs-nav {
-            display: flex;
-            margin: 18px 40px 0 40px;
+            display: inline-flex;
+            align-items: center;
+            margin: 0;
             padding: 4px;
             gap: 4px;
             background: var(--pill-track-bg);
@@ -240,15 +317,16 @@
         }
 
         .tab-btn {
-            flex: 1;
+            flex: 0 0 auto;
             background: transparent;
             border: 1px solid transparent;
             border-radius: 999px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 600;
             color: var(--text-secondary);
-            padding: 9px 14px;
+            padding: 8px 18px;
+            white-space: nowrap;
             cursor: pointer;
             transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s;
         }
@@ -260,7 +338,32 @@
             box-shadow: var(--pill-active-shadow);
         }
 
-        .tab-content { padding: 30px 40px; display: none; animation: slideIn 0.3s ease-out; }
+        .content-wrapper {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-strong) transparent;
+        }
+        .content-wrapper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-wrapper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .content-wrapper::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        .content-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
+            background-clip: content-box;
+        }
+
+        .tab-content { padding: 28px 40px 36px 40px; display: none; animation: slideIn 0.3s ease-out; }
         .tab-content.active { display: block; }
 
         h1 { font-size: 26px; font-weight: 700; margin: 0 0 10px 0; letter-spacing: -0.5px; color: var(--text-primary); }
@@ -590,6 +693,249 @@
         .rdp-lan-only.hidden { display: none; }
         .wol-pane { display: none; }
         .wol-pane.active { display: block; }
+        .wake-pane { display: none; }
+        .wake-pane.active { display: block; }
+
+        .wake-table-wrap {
+            background: var(--code-block-bg);
+            border: 1px solid var(--term-border);
+            border-radius: 14px;
+            overflow-x: auto;
+            margin: 14px 0;
+            box-shadow: var(--float-shadow);
+        }
+        .wake-compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            line-height: 1.5;
+            min-width: 560px;
+        }
+        .wake-compare-table th {
+            background: var(--code-block-header-bg);
+            color: var(--term-title-color);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-align: left;
+            padding: 9px 13px;
+            border-bottom: 1px solid var(--term-divider);
+        }
+        .wake-compare-table td {
+            padding: 9px 13px;
+            border-bottom: 1px solid var(--term-divider);
+            color: var(--text-body);
+            vertical-align: top;
+        }
+        .wake-compare-table tr:last-child td { border-bottom: none; }
+        .wake-compare-table td:first-child {
+            font-weight: 600;
+            color: var(--text-primary);
+            width: 24%;
+        }
+        .wake-compare-table td + td,
+        .wake-compare-table th + th {
+            border-left: 1px solid var(--term-divider);
+        }
+        [data-theme="light"] .wake-table-wrap code {
+            background: #e4e8f2;
+            border-color: rgba(44, 48, 62, 0.18);
+            font-weight: 500;
+        }
+
+        .zsh-order-flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 14px 0;
+            padding: 12px 14px;
+            background: var(--subcard-bg);
+            border: 1px solid var(--subcard-border);
+            border-radius: 14px;
+            box-shadow: var(--subcard-shadow);
+        }
+        .zsh-order-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 9px;
+            background: var(--chip-bg);
+            border: 1px solid var(--border-subtle);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .zsh-order-step.is-hl {
+            background: var(--accent-blue-soft);
+            border-color: rgba(10, 132, 255, 0.36);
+        }
+        .zsh-order-num {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+        .zsh-order-arrow {
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .rdp-subbar {
+            position: relative;
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            height: 42px;
+            padding: 0 40px;
+            background: var(--header-bg);
+            border-bottom: 1px solid var(--border-subtle);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            flex-shrink: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .rdp-subbar::-webkit-scrollbar { display: none; }
+        .rdp-subbar.visible { display: flex; }
+        .rdp-subbar-tabs {
+            display: inline-flex;
+            align-items: stretch;
+            gap: 18px;
+            height: 100%;
+            flex-shrink: 0;
+        }
+        .rdp-subbar-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--chip-bg);
+            border: 1px solid var(--border-subtle);
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            max-width: 240px;
+            flex-shrink: 0;
+            cursor: default;
+            user-select: none;
+        }
+        .rdp-subbar-status.is-loaded {
+            color: var(--text-primary);
+            border-color: var(--status-ok-border);
+            background: var(--status-ok-bg);
+        }
+        .rdp-subbar-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--text-secondary);
+            opacity: 0.55;
+        }
+        .rdp-subbar-status.is-loaded .rdp-subbar-dot {
+            background: var(--status-ok);
+            opacity: 1;
+        }
+        .rdp-subbar-host {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rdp-subtab-btn {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            box-sizing: border-box;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 2px 2px 0 2px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        .rdp-subtab-btn:hover { color: var(--text-primary); }
+        .rdp-subtab-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--accent-blue);
+        }
+        .rdp-subpane { display: none; animation: slideIn 0.22s ease-out; }
+        .rdp-subpane.active { display: block; }
+
+        .rdp-profile-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            padding: 12px 16px;
+            margin: 0 0 20px 0;
+            background: var(--subcard-bg);
+            border: 1px solid var(--subcard-border);
+            border-radius: 16px;
+            box-shadow: var(--subcard-shadow);
+        }
+        .rdp-profile-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .rdp-profile-top {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .rdp-profile-tag {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--accent-blue-soft);
+            color: var(--accent-blue);
+            border: 1px solid rgba(10, 132, 255, 0.32);
+        }
+        .rdp-profile-host {
+            font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+        .rdp-profile-host.is-empty {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .rdp-profile-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .rdp-profile-actions .rdp-action-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        @media (max-width: 600px) {
+            .rdp-subbar { padding: 0 20px; gap: 12px; }
+            .rdp-subbar-tabs { gap: 16px; }
+            .rdp-subtab-btn { font-size: 12.5px; }
+            .rdp-subbar-status { display: none; }
+        }
 
         .rdp-form-grid {
             display: grid;
@@ -1059,13 +1405,6 @@
             line-height: 1.5;
         }
 
-        .rdp-json-bar {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 12px 0 16px 0;
-        }
         .rdp-action-btn {
             display: inline-flex;
             align-items: center;
@@ -1305,11 +1644,14 @@
         @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
         @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
+        @media (max-width: 780px) {
+            .window-header { flex-wrap: wrap; row-gap: 8px; padding: 10px 16px; }
+            .tabs-nav { order: 3; width: 100%; justify-content: space-between; overflow-x: auto; }
+            .tab-btn { flex: 1 0 auto; text-align: center; font-size: 13.5px; padding: 7px 12px; }
+        }
+
         @media (max-width: 600px) {
             body { padding: 10px; }
-            .window-header { padding: 0 14px; }
-            .version-pill { display: none; }
-            .tabs-nav { margin: 14px 16px 0 16px; border-radius: 16px; flex-wrap: wrap; }
             .tab-content { padding: 20px; }
             .rdp-form-grid, .arch-grid, .overview-meta-grid, .rdp-memo-grid { grid-template-columns: 1fr; }
             .rdp-memo-col + .rdp-memo-col { border-left: none; border-top: 1px solid var(--term-divider); }
@@ -1321,21 +1663,52 @@
     <div class="mac-window">
         <div class="window-header">
             <div class="window-title">Windows Setup Kit</div>
+
+            <div class="tabs-nav" role="tablist" aria-label="Разделы">
+                <button type="button" class="tab-btn active" onclick="openTab('overview')">Обзор</button>
+                <button type="button" class="tab-btn" onclick="openTab('windows')">Windows</button>
+                <button type="button" class="tab-btn" onclick="openTab('office')">Office</button>
+                <button type="button" class="tab-btn" onclick="openTab('cleanup')">Очистка</button>
+                <button type="button" class="tab-btn" onclick="openTab('rdp')">RDP</button>
+            </div>
+
             <div class="header-controls">
-                <div class="theme-switch" role="group" aria-label="Выбор темы">
-                    <button type="button" id="theme-btn-graphite" class="theme-btn active" onclick="setTheme('graphite')">Графит</button>
-                    <button type="button" id="theme-btn-light" class="theme-btn" onclick="setTheme('light')">Светлая</button>
+                <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Переключить тему" title="Переключить на светлую тему">
+                    <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+                    <svg id="theme-icon-moon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+                </button>
+                <div class="version-wrap">
+                    <span class="version-pill" tabindex="0">v3.1</span>
+                    <div class="version-popover" role="tooltip">
+                        <div class="version-pop-row">
+                            <span class="version-pop-key">Версия</span>
+                            <span class="version-pop-val">v3.1</span>
+                        </div>
+                        <div class="version-pop-row">
+                            <span class="version-pop-key">Дата сборки</span>
+                            <span class="version-pop-val">2026-11-29</span>
+                        </div>
+                        <div class="version-pop-row">
+                            <span class="version-pop-key">Локальный ПК</span>
+                            <span class="version-pop-val" id="version-tip-host">не загружен</span>
+                        </div>
+                    </div>
                 </div>
-                <span class="version-pill">v2.9 · 2026-11-29</span>
             </div>
         </div>
 
-        <div class="tabs-nav">
-            <button class="tab-btn active" onclick="openTab('overview')">Обзор</button>
-            <button class="tab-btn" onclick="openTab('windows')">Windows</button>
-            <button class="tab-btn" onclick="openTab('office')">Office</button>
-            <button class="tab-btn" onclick="openTab('cleanup')">Очистка</button>
-            <button class="tab-btn" onclick="openTab('rdp')">RDP</button>
+        <div id="rdp-subbar" class="rdp-subbar" role="tablist" aria-label="Подразделы RDP">
+            <div class="rdp-subbar-tabs">
+                <button type="button" id="rdp-subbtn-server" class="rdp-subtab-btn active" onclick="setRdpSubTab('server')">1. Сервер</button>
+                <button type="button" id="rdp-subbtn-client" class="rdp-subtab-btn" onclick="setRdpSubTab('client')">2. Клиент</button>
+                <button type="button" id="rdp-subbtn-power" class="rdp-subtab-btn" onclick="setRdpSubTab('power')">3. Питание</button>
+                <button type="button" id="rdp-subbtn-wakewin" class="rdp-subtab-btn" onclick="setRdpSubTab('wakewin')">4. wake-win</button>
+                <button type="button" id="rdp-subbtn-wan" class="rdp-subtab-btn" onclick="setRdpSubTab('wan')">5. Извне (WAN)</button>
+            </div>
+            <div id="rdp-subbar-status" class="rdp-subbar-status" title="Профиль rdp-profile.json не загружен">
+                <span class="rdp-subbar-dot"></span>
+                <span id="rdp-subbar-host" class="rdp-subbar-host">Нет профиля</span>
+            </div>
         </div>
 
         <div class="content-wrapper">
@@ -1749,12 +2122,12 @@
                     <div class="terminal-wrapper">
                         <div class="terminal-header-bar">
                             <div class="term-title"><span class="term-icon">⬛</span> CMD (Черное окно)</div>
-                            <button class="btn-copy-icon" onclick="copyText(this, 'cscript ospp.vbs /sethst:kms.digiboy.ir & cscript ospp.vbs /act')" title="Копировать">
+                            <button class="btn-copy-icon" onclick="copyText(this, 'cscript ospp.vbs /sethst:kms.digiboy.ir &amp; cscript ospp.vbs /act')" title="Копировать">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                             </button>
                         </div>
                         <div class="code-container">
-                            cscript ospp.vbs /sethst:kms.digiboy.ir & cscript ospp.vbs /act
+                            cscript ospp.vbs /sethst:kms.digiboy.ir &amp; cscript ospp.vbs /act
                         </div>
                     </div>
                     <div class="result-pane">
@@ -1937,6 +2310,24 @@
                 <h1>Управление Windows через RDP</h1>
                 <p>Настройка удалённого рабочего стола на Windows 10 Enterprise и подключение с MacBook через <strong>Windows App</strong>.</p>
 
+                <div class="rdp-profile-bar">
+                    <div class="rdp-profile-meta">
+                        <div class="rdp-profile-top">
+                            <span class="rdp-profile-tag">Профиль</span>
+                            <span class="rdp-profile-host is-empty" id="rdp-bar-host">Профиль не загружен</span>
+                        </div>
+                        <span class="rdp-json-status" id="rdp-json-status">Файл не загружен (можно ввести вручную)</span>
+                    </div>
+                    <div class="rdp-profile-actions">
+                        <input type="file" id="rdp-json-file" accept=".json,application/json" style="display:none" onchange="importRdpJson(this)">
+                        <button type="button" class="rdp-action-btn primary" onclick="document.getElementById('rdp-json-file').click()">Загрузить JSON</button>
+                        <button type="button" class="rdp-action-btn" onclick="exportRdpFile()" title="Скачать .rdp для Windows App">Скачать .rdp</button>
+                        <button type="button" class="rdp-action-btn" onclick="exportRdpJson()" title="Скачать текущий rdp-profile.json">Скачать JSON</button>
+                        <button type="button" class="rdp-action-btn danger" onclick="resetRdpConfig()">Сбросить</button>
+                    </div>
+                </div>
+
+                <div id="rdp-sub-server" class="rdp-subpane active">
                 <div class="warning-card">
                     <span>i</span>
                     <div>Для входа по RDP у учётной записи Windows обязательно должен быть задан <strong>пароль</strong>. Команды на стороне Windows выполняются в <strong>CMD от имени администратора</strong>.</div>
@@ -1971,7 +2362,7 @@
                         <span class="step-badge">Шаг 2</span>
                         <h3 class="step-title">Исправление найденных проблем (только если в Шаге 1 есть [FIX])</h3>
                     </div>
-                    <p>Выполняйте <strong>только по результатам Шага 1</strong>. Включает RDP и NLA, запускает <code>TermService</code>, переводит доверенную сеть из <code>Public</code> в <code>Private</code> (в профиле <code>Public</code> брандмауэр Windows блокирует входящий RDP по соображениям безопасности), снимает полную блокировку входящих правил на <code>Domain,Private</code> и включает правила <code>3389</code> TCP/UDP:</p>
+                    <p>Выполняйте <strong>только по результатам Шага 1</strong>. Включает RDP и NLA, запускает или перезапускает <code>TermService</code> (если порт RDP ещё не перешёл в <code>Listen</code>, чтобы служба перечитала реестр), переводит доверенную сеть из <code>Public</code> в <code>Private</code>, снимает полную блокировку входящих правил на <code>Domain,Private</code> и включает правила <code>3389</code> TCP/UDP:</p>
 
                     <div class="terminal-wrapper">
                         <div class="terminal-header-bar">
@@ -1981,30 +2372,23 @@
                             </button>
                         </div>
                         <div class="code-container">
-                            powershell -NoProfile -Command "&amp; { Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -EA 0; Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 1 -EA 0; Set-Service TermService -StartupType Automatic -EA 0; Start-Service TermService -EA 0; Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' } | Set-NetConnectionProfile -NetworkCategory Private -EA 0; Get-NetFirewallProfile -Profile Domain,Private | Where-Object { $_.AllowInboundRules.ToString() -eq 'False' } | Set-NetFirewallProfile -AllowInboundRules NotConfigured -EA 0; Set-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP','RemoteDesktop-UserMode-In-UDP' -Enabled True -Profile Domain,Private -EA 0; Start-Sleep -Seconds 1; $ok1=((Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server').fDenyTSConnections -eq 0) -and ((Get-Service TermService).Status -eq 'Running'); $ok2=(@(Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' }).Count -eq 0); $rT=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP' -EA 0; $ok3=$rT -and ($rT.Enabled.ToString() -eq 'True') -and ($rT.Profile.ToString() -match 'Private|Any'); Write-Host ($(if($ok1){'[OK  ]'}else{'[FIX ]'})+' RDP и TermService') -ForegroundColor $(if($ok1){'Green'}else{'Red'}); Write-Host ($(if($ok2){'[OK  ]'}else{'[FIX ]'})+' Профиль сети (не Public)') -ForegroundColor $(if($ok2){'Green'}else{'Red'}); Write-Host ($(if($ok3){'[OK  ]'}else{'[FIX ]'})+' Правило брандмауэра RDP') -ForegroundColor $(if($ok3){'Green'}else{'Red'}); Write-Host 'Повторите Шаг 1 для контрольной проверки и обновления rdp-profile.json.' -ForegroundColor Cyan }"
+                            powershell -NoProfile -Command "&amp; { $port=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -EA 0).PortNumber; if(-not $port){ $port=3389 }; Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -EA 0; Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 1 -EA 0; Set-Service TermService -StartupType Automatic -EA 0; if((Get-Service TermService).Status -ne 'Running'){ Start-Service TermService -EA 0; Start-Sleep -Seconds 2 }; if(@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0).Count -eq 0){ Restart-Service TermService -Force -EA 0; Start-Sleep -Seconds 2 }; Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' } | Set-NetConnectionProfile -NetworkCategory Private -EA 0; Get-NetFirewallProfile -Profile Domain,Private | Where-Object { $_.AllowInboundRules.ToString() -eq 'False' } | Set-NetFirewallProfile -AllowInboundRules NotConfigured -EA 0; Set-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP','RemoteDesktop-UserMode-In-UDP' -Enabled True -Profile Domain,Private -EA 0; $ok1=((Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server').fDenyTSConnections -eq 0) -and ((Get-Service TermService).Status -eq 'Running'); $okSock=(@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0).Count -gt 0); $ok2=(@(Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' }).Count -eq 0); $rT=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP' -EA 0; $ok3=$rT -and ($rT.Enabled.ToString() -eq 'True') -and ($rT.Profile.ToString() -match 'Private|Any'); Write-Host ($(if($ok1){'[OK  ]'}else{'[FIX ]'})+' RDP и TermService') -ForegroundColor $(if($ok1){'Green'}else{'Red'}); Write-Host ($(if($okSock){'[OK  ]'}else{'[FIX ]'})+' Сокет RDP (порт '+$port+' Listen)') -ForegroundColor $(if($okSock){'Green'}else{'Red'}); Write-Host ($(if($ok2){'[OK  ]'}else{'[FIX ]'})+' Профиль сети (не Public)') -ForegroundColor $(if($ok2){'Green'}else{'Red'}); Write-Host ($(if($ok3){'[OK  ]'}else{'[FIX ]'})+' Правило брандмауэра RDP') -ForegroundColor $(if($ok3){'Green'}else{'Red'}); Write-Host 'Повторите Шаг 1 для контрольной проверки и обновления rdp-profile.json.' -ForegroundColor Cyan }"
                         </div>
                     </div>
 
                     <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Все три проверочные строки зелёные <code>[OK  ]</code>. После этого повторно запустите <strong>Шаг 1</strong>, чтобы убедиться, что вся таблица зелёная, и обновить <code>rdp-profile.json</code>.</div>
+                        <div><strong>Ожидаемый результат:</strong> Все четыре проверочные строки зелёные <code>[OK  ]</code>, включая слушающий сокет <code>Listen</code>. После этого повторно запустите <strong>Шаг 1</strong>, чтобы убедиться, что вся таблица зелёная, и обновить <code>rdp-profile.json</code>.</div>
                     </div>
                 </div>
+                </div>
 
+                <div id="rdp-sub-client" class="rdp-subpane">
                 <div class="step-card">
                     <div class="step-header-row">
                         <span class="step-badge">Шаг 3</span>
-                        <h3 class="step-title">Импорт rdp-profile.json и данные для Windows App (MacBook)</h3>
+                        <h3 class="step-title">Данные для Windows App (MacBook)</h3>
                     </div>
-                    <p>Загрузите <code>rdp-profile.json</code>, созданный на Шаге 1 — все переменные (имя ПК, IP, пользователь, порт) и результаты диагностики заполнятся автоматически без риска перепутать <code>O</code> и <code>0</code>. Один и тот же JSON подходит для Windows и macOS:</p>
-
-                    <div class="rdp-json-bar">
-                        <input type="file" id="rdp-json-file" accept=".json,application/json" style="display:none" onchange="importRdpJson(this)">
-                        <button type="button" class="rdp-action-btn primary" onclick="document.getElementById('rdp-json-file').click()">Загрузить rdp-profile.json</button>
-                        <button type="button" class="rdp-action-btn" onclick="exportRdpFile()">Скачать .rdp для Windows App</button>
-                        <button type="button" class="rdp-action-btn" onclick="exportRdpJson()">Скачать текущий JSON</button>
-                        <button type="button" class="rdp-action-btn danger" onclick="resetRdpConfig()">Сбросить</button>
-                        <span class="rdp-json-status" id="rdp-json-status">Файл не загружен (можно ввести вручную)</span>
-                    </div>
+                    <p>Загрузите <code>rdp-profile.json</code> в панели профиля выше или заполните поля вручную — реквизиты, файл <code>.rdp</code>, результаты диагностики и команды ниже обновятся автоматически:</p>
 
                     <div class="diag-panel" id="rdp-diag-panel">
                         <div class="diag-panel-header">
@@ -2047,7 +2431,7 @@
                             <input type="text" id="rdp-mac" placeholder="1c:57:d8:17:c0:4a" oninput="updateRdpFields()">
                         </div>
                         <div class="rdp-input-group">
-                            <label for="rdp-bcast">Broadcast подсети (авто из IP, если пусто)</label>
+                            <label for="rdp-bcast">Broadcast подсети (опционально — macOS определяет LAN сам)</label>
                             <input type="text" id="rdp-bcast" placeholder="192.168.0.255" oninput="updateRdpFields()">
                         </div>
                         <div class="rdp-input-group rdp-wan-only">
@@ -2339,7 +2723,7 @@
                         <h3 class="step-title">Диагностика подключения с MacBook (построчный отчёт)</h3>
                     </div>
 
-                    <p>Подставляет адрес (<code>.local</code> или IP) и порт из Шага 3. При работе по имени сначала разрешает mDNS в IPv4, затем проверяет маршрут/VPN, видимость в LAN (ARP с учётом кэша), ICMP-пинг и порт RDP — выдаёт цветной построчный вердикт (<code>УСПЕХ</code> / <code>ОШИБКА</code>):</p>
+                    <p>Подставляет адрес (<code>.local</code> или IP) и порт из Шага 3. При работе по имени сначала разрешает mDNS в IPv4, затем проверяет маршрут/VPN, видимость в LAN (ARP с учётом кэша), ICMP-пинг и реальный ответ службы <strong>RDP L7 (X.224)</strong> — защищено от ложных срабатываний VPN/прокси:</p>
                     <div class="terminal-wrapper">
                         <div class="terminal-header-bar">
                             <div class="term-title">macOS · Terminal</div>
@@ -2352,10 +2736,12 @@
                         </div>
                     </div>
                     <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — ПОРТ RDP ДОСТУПЕН ===</code>. Если порт дал таймаут при наличии MAC в ARP-кэше — вероятнее всего Windows ушла в сон (используйте <strong>Шаг 5</strong>).</div>
+                        <div><strong>Ожидаемый результат:</strong> Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — СЛУЖБА RDP ДОСТУПНА ===</code>. Если X.224 не ответил при наличии MAC в ARP-кэше — вероятнее всего Windows ушла в сон (перейдите в подраздел <strong>«3. Питание»</strong> или <strong>«4. wake-win»</strong>).</div>
                     </div>
                 </div>
+                </div>
 
+                <div id="rdp-sub-power" class="rdp-subpane">
                 <div class="step-card">
                     <div class="step-header-row">
                         <span class="step-badge">Шаг 5</span>
@@ -2433,10 +2819,10 @@
 
                     <div id="wol-pane-wol" class="wol-pane">
                         <div class="result-pane" style="margin-top: 0;">
-                            <div><strong>Требования BIOS/UEFI (одноразово):</strong> ПК должен быть подключён кабелем <strong>Ethernet</strong> (по Wi-Fi WoL во сне обычно не работает). В BIOS/UEFI (раздел Power / APM) включите <strong>Wake on LAN</strong> (или <em>Power On By PCI-E Device</em>) и отключите <strong>ErP Ready / Deep Sleep</strong>.</div>
+                            <div><strong>Требования BIOS/UEFI (одноразово):</strong> ПК должен быть подключён кабелем <strong>Ethernet</strong> (по Wi-Fi WoL во сне обычно не работает). В BIOS/UEFI (раздел Power / APM / Chipset) включите <strong>Wake on LAN</strong> (и при необходимости <em>Restore AC Power Loss → Power on</em>) и отключите <strong>ErP Ready / Deep Sleep</strong>.</div>
                         </div>
 
-                        <p>1. Настройка Windows (одноразово) — включает пробуждение только по Magic Packet (без ложных срабатываний от фонового трафика), отключает Fast Startup (чтобы WoL работал и после выключения) и проверяет список <code>wake_armed</code>:</p>
+                        <p>1. Настройка Windows (одноразово) — включает пробуждение только по Magic Packet, активирует устройство в <code>powercfg /deviceenablewake</code>, отключает Fast Startup и проверяет список <code>wake_armed</code>:</p>
                         <div class="terminal-wrapper">
                             <div class="terminal-header-bar">
                                 <div class="term-title">Windows · CMD → PowerShell · Администратор</div>
@@ -2445,53 +2831,222 @@
                                 </button>
                             </div>
                             <div class="code-container">
-                                powershell -NoProfile -Command "&amp; { $a = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }; if (-not $a) { Write-Host '[FIX ] Активный физический адаптер не найден' -ForegroundColor Red; return }; $a | Set-NetAdapterPowerManagement -WakeOnMagicPacket Enabled -WakeOnPattern Disabled -EA 0; Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -Value 0 -EA 0; Write-Host '=== УСТРОЙСТВА ПРОБУЖДЕНИЯ (wake_armed) ===' -ForegroundColor Cyan; powercfg /devicequery wake_armed; $a | Get-NetAdapterPowerManagement | Select-Object Name,WakeOnMagicPacket,WakeOnPattern | Format-Table -AutoSize | Out-Host }"
+                                powershell -NoProfile -Command "&amp; { $a = @(Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }); if ($a.Count -eq 0) { Write-Host '[FIX ] Активный физический адаптер не найден' -ForegroundColor Red; return }; $a | Set-NetAdapterPowerManagement -WakeOnMagicPacket Enabled -WakeOnPattern Disabled -EA 0; foreach ($n in $a) { powercfg /deviceenablewake $n.InterfaceDescription 2&gt;$null }; Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name HiberbootEnabled -Value 0 -EA 0; Write-Host '=== УСТРОЙСТВА ПРОБУЖДЕНИЯ (wake_armed) ===' -ForegroundColor Cyan; powercfg /devicequery wake_armed; $a | Get-NetAdapterPowerManagement | Select-Object Name,WakeOnMagicPacket,WakeOnPattern | Format-Table -AutoSize | Out-Host }"
                             </div>
                         </div>
 
-                        <p style="margin-top: 18px;">2. Разбудить с MacBook и дождаться открытия RDP — через встроенный <code>python3</code> (подставляет MAC, Broadcast, адрес и порт из Шага 3):</p>
+                        <p style="margin-top: 18px;">2. Разовое пробуждение с любого MacBook через встроенный <code>python3</code> — сам определяет активный LAN-интерфейс в обход VPN (<code>s.bind</code>) и ждёт реальный ответ <strong>RDP X.224</strong>:</p>
                         <div class="terminal-wrapper">
                             <div class="terminal-header-bar">
-                                <div class="term-title">macOS · Terminal (python3)</div>
+                                <div class="term-title">macOS · Terminal (python3 · без установки)</div>
                                 <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                                 </button>
                             </div>
                             <div class="code-container" id="rdp-out-wol-py">
-                                M="AA:BB:CC:DD:EE:FF"; B="192.168.0.255"
-                            </div>
-                        </div>
-
-                        <p style="margin-top: 18px;">3. Альтернатива на MacBook — через утилиту <code>wakeonlan</code> (установка: <code>brew install wakeonlan</code>) с тем же автоожиданием порта RDP:</p>
-                        <div class="terminal-wrapper">
-                            <div class="terminal-header-bar">
-                                <div class="term-title">macOS · Terminal (wakeonlan)</div>
-                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                                </button>
-                            </div>
-                            <div class="code-container" id="rdp-out-wol-brew">
-                                wakeonlan -i 192.168.0.255 AA:BB:CC:DD:EE:FF
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
                             </div>
                         </div>
 
                         <div class="result-pane">
-                            <div><strong>Ожидаемый результат:</strong> После отправки Magic Packet терминал сам проверяет порт RDP каждую секунду и выводит зелёную строку <code>=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ 3389 ОТКРЫТ ===</code>. Для удалённого пробуждения извне (WAN) Magic Packet отправляется с панели роутера.</div>
+                            <div><strong>Ожидаемый результат:</strong> После отправки Magic Packet терминал проверяет ответ <strong>RDP X.224</strong> каждую секунду и выводит зелёную строку <code>RDP (X.224) ... ответил</code>. Для пробуждения из внешней сети (WAN) Magic Packet отправляется с панели роутера.</div>
                         </div>
+
+                        <div class="rdp-profile-bar" style="margin: 14px 0 0 0;">
+                            <div class="rdp-profile-meta">
+                                <div class="rdp-profile-top">
+                                    <span class="rdp-profile-tag">Повседневный запуск</span>
+                                    <span class="rdp-profile-host">Постоянная команда wake-win на MacBook</span>
+                                </div>
+                                <span class="rdp-json-status">Установка в ~/.local/bin или ~/.zshrc, чистое удаление и справочник механики</span>
+                            </div>
+                            <div class="rdp-profile-actions">
+                                <button type="button" class="rdp-action-btn primary" onclick="setRdpSubTab('wakewin')">Открыть 4. wake-win</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div id="rdp-sub-wakewin" class="rdp-subpane">
+                <div class="step-card">
+                    <div class="step-header-row">
+                        <span class="step-badge">macOS · CLI</span>
+                        <h3 class="step-title">Установка постоянной команды wake-win</h3>
+                    </div>
+                    <p>Позволяет будить Windows из любого нового окна Terminal одним словом <code>wake-win</code> без открытия этого файла. Реквизиты (<code>MAC</code>, хост <code>.local</code> и порт) автоматически подставляются из загруженного <code>rdp-profile.json</code>. Выберите один из двух способов (не ставьте оба одновременно):</p>
+
+                    <div class="rdp-mode-switch" role="group" aria-label="Способ установки wake-win">
+                        <button type="button" id="wake-btn-bin" class="rdp-mode-btn active" onclick="setWakeVariant('bin')">Вариант А · Файл в ~/.local/bin (рекомендуется)</button>
+                        <button type="button" id="wake-btn-zshrc" class="rdp-mode-btn" onclick="setWakeVariant('zshrc')">Вариант Б · Функция в ~/.zshrc</button>
+                    </div>
+
+                    <div id="wake-pane-bin" class="wake-pane active">
+                        <p>1. Установка исполняемого Python-скрипта (<code>#!/usr/bin/env python3</code> + <code>chmod +x</code>, не bash-обёртка) в <code>~/.local/bin/wake-win</code> с одноразовым добавлением <code>$HOME/.local/bin</code> в <code>$PATH</code> внутри <code>~/.zshrc</code>:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (установка ~/.local/bin/wake-win)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container" id="rdp-out-wol-install">
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 16px;">2. Чистое удаление файла <code>~/.local/bin/wake-win</code> и сброс кэша путей текущего терминала (<code>hash -r</code>):</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (удаление файла)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                rm -f "$HOME/.local/bin/wake-win" &amp;&amp; hash -r &amp;&amp; printf "\033[32m[OK  ] ~/.local/bin/wake-win удален\033[0m\n"
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="wake-pane-zshrc" class="wake-pane">
+                        <p>1. Установка shell-функции <code>wake-win()</code> напрямую в скрытый файл <code>~/.zshrc</code> внутри маркеров <code># &gt;&gt;&gt; wake-win &gt;&gt;&gt;</code> / <code># &lt;&lt;&lt; wake-win &lt;&lt;&lt;</code> (без создания файла в <code>bin</code>) и немедленная активация через <code>source ~/.zshrc</code>:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (установка функции в ~/.zshrc)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container" id="rdp-out-wol-zshrc">
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 16px;">2. Чистое удаление блока <code>wake-win</code> из <code>~/.zshrc</code> по маркерам (остальные настройки файла не затрагиваются) и выгрузка функции из памяти текущего окна:</p>
+                        <div class="terminal-wrapper">
+                            <div class="terminal-header-bar">
+                                <div class="term-title">macOS · Terminal (удаление из ~/.zshrc)</div>
+                                <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                </button>
+                            </div>
+                            <div class="code-container">
+                                python3 -c 'import os,re; f=os.path.expanduser("~/.zshrc"); t=open(f,"r",encoding="utf-8").read() if os.path.exists(f) else ""; n=re.sub(r"(?:\r?\n)*# &gt;&gt;&gt; wake-win &gt;&gt;&gt;.*?# &lt;&lt;&lt; wake-win &lt;&lt;&lt;(?:\r?\n)*","\n",t,flags=re.S).strip(); open(f,"w",encoding="utf-8").write((n+"\n") if n else "") if os.path.exists(f) else None' &amp;&amp; { unset -f wake-win 2&gt;/dev/null || true; } &amp;&amp; printf "\033[32m[OK  ] Блок wake-win удален из ~/.zshrc и выгружен из памяти\033[0m\n"
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 16px;">Контроль активного варианта (показывает, какой именно <code>wake-win</code> сработает в <code>zsh</code> и нет ли дубля):</p>
+                    <div class="terminal-wrapper">
+                        <div class="terminal-header-bar">
+                            <div class="term-title">macOS · Terminal (проверка)</div>
+                            <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </button>
+                        </div>
+                        <div class="code-container">
+                            type -a wake-win
+                        </div>
+                    </div>
+
+                    <div class="result-pane">
+                        <div><strong>Альтернатива (Homebrew):</strong> В качестве стороннего CLI-клиента на macOS также можно использовать пакет <code>brew install wakeonlan</code> (вызов: <code>wakeonlan -i &lt;broadcast&gt; &lt;MAC&gt;</code>). Вариант на встроенном <code>python3</code> выше предпочтительнее: он не требует установки Homebrew-пакетов, сам вычисляет broadcast в обход VPN-туннелей и проверяет реальный L7-ответ RDP (X.224).</div>
                     </div>
                 </div>
 
                 <div class="step-card">
                     <div class="step-header-row">
-                        <span class="step-badge orange">Архитектура</span>
-                        <h3 class="step-title">Второй сценарий: подключение извне (Белый IP)</h3>
+                        <span class="step-badge">Справочник</span>
+                        <h3 class="step-title">Механика работы, сравнение и примеры запуска</h3>
                     </div>
-                    <p>Для прямого доступа из внешней сети действительно требуется <strong>белый (публичный) IP-адрес</strong> на роутере (статический либо динамический с DDNS). За провайдерским NAT («серый» IP) входящие пакеты до роутера не дойдут.</p>
+
+                    <p>Оба варианта используют одинаковый Python-код (<code>/sbin/ifconfig -u</code> → <code>s.bind</code> → Magic Packet UDP:9 → L7-зонд RDP X.224) и одинаковый синтаксис запуска:</p>
+
+                    <div class="terminal-wrapper">
+                        <div class="terminal-header-bar">
+                            <div class="term-title">macOS · Terminal (повседневный запуск)</div>
+                            <button class="btn-copy-icon" onclick="copyText(this)" title="Копировать">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </button>
+                        </div>
+                        <div class="code-container">
+                            wake-win
+                        </div>
+                    </div>
+
+                    <div class="result-pane">
+                        <div><strong>Переопределение аргументов без переустановки:</strong> для пробуждения другого ПК передайте параметры напрямую — <code>wake-win &lt;MAC&gt; &lt;хост.local&gt; [порт]</code> (порт опционален, по умолчанию из профиля).</div>
+                    </div>
+
+                    <p style="margin-top: 16px;"><strong>Сравнение двух способов установки на macOS:</strong></p>
+                    <div class="wake-table-wrap">
+                        <table class="wake-compare-table">
+                            <thead>
+                                <tr>
+                                    <th>Критерий</th>
+                                    <th>Вариант А · ~/.local/bin/wake-win</th>
+                                    <th>Вариант Б · функция в ~/.zshrc</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Где хранится код</td>
+                                    <td>Отдельный исполняемый Python-файл (<code>#!/usr/bin/env python3</code>, права <code>chmod +x</code>); ядро macOS передаёт его интерпретатору напрямую, без bash-обёртки</td>
+                                    <td>Блок <code># &gt;&gt;&gt; wake-win &gt;&gt;&gt;</code> … <code># &lt;&lt;&lt; wake-win &lt;&lt;&lt;</code> внутри скрытого конфига оболочки <code>~/.zshrc</code></td>
+                                </tr>
+                                <tr>
+                                    <td>После закрытия Terminal и перезагрузки</td>
+                                    <td>Всегда доступен через <code>$PATH</code>; код не загружается в память до момента вызова</td>
+                                    <td>Автоматически читается в память при открытии каждого нового окна <code>zsh</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Работа вне интерактивного zsh</td>
+                                    <td>Работает в любых скриптах, <code>launchd</code>, Raycast / Alfred и других оболочках</td>
+                                    <td>Доступна только внутри интерактивной сессии <code>zsh</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Обновление при смене ПК / MAC</td>
+                                    <td>Повторный запуск команды установки перезаписывает один файл</td>
+                                    <td>Повторный запуск идемпотентно заменяет блок между маркерами и вызывает <code>source ~/.zshrc</code></td>
+                                </tr>
+                                <tr>
+                                    <td>Чистое удаление</td>
+                                    <td><code>rm -f</code> удаляет файл, <code>hash -r</code> очищает кэш путей текущего окна</td>
+                                    <td>Удаление строго по маркерам не трогает остальной <code>~/.zshrc</code>, <code>unset -f</code> выгружает функцию из памяти</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p style="margin-top: 16px;"><strong>Порядок поиска команд в <code>zsh</code>:</strong></p>
+                    <div class="zsh-order-flow">
+                        <span class="zsh-order-step"><span class="zsh-order-num">1</span> alias</span>
+                        <span class="zsh-order-arrow">→</span>
+                        <span class="zsh-order-step is-hl"><span class="zsh-order-num">2</span> функция в памяти (~/.zshrc)</span>
+                        <span class="zsh-order-arrow">→</span>
+                        <span class="zsh-order-step"><span class="zsh-order-num">3</span> builtin</span>
+                        <span class="zsh-order-arrow">→</span>
+                        <span class="zsh-order-step is-hl"><span class="zsh-order-num">4</span> файл в $PATH (~/.local/bin)</span>
+                    </div>
+                    <div class="result-pane">
+                        <div>Если установить оба варианта одновременно, <strong>функция в <code>~/.zshrc</code> (шаг 2) всегда перекроет файл в <code>~/.local/bin</code> (шаг 4)</strong>. Проверить активный источник в любой момент можно командой <code>type -a wake-win</code>.</div>
+                    </div>
+                </div>
+                </div>
+
+                <div id="rdp-sub-wan" class="rdp-subpane">
+                <div class="step-card">
+                    <div class="step-header-row">
+                        <span class="step-badge orange">Архитектура · WAN</span>
+                        <h3 class="step-title">Подключение извне (Белый IP / VPN на роутере)</h3>
+                    </div>
+                    <p>Для прямого доступа из внешней сети требуется <strong>белый (публичный) IP-адрес</strong> на роутере (статический либо динамический с DDNS) либо реверс-туннель через внешний узел. За провайдерским NAT («серый» IP) прямые входящие пакеты до роутера не дойдут.</p>
 
                     <div class="arch-grid">
                         <div class="arch-card">
                             <h4>Вариант А · Белый IP + VPN на роутере (рекомендуется)</h4>
-                            <p>На роутере с белым IP поднимается VPN-сервер (WireGuard / OpenVPN / IPSec). MacBook подключается к VPN, попадает во внутреннюю сеть и открывает Windows по <strong>локальному IP</strong>. Порт <code>3389</code> в интернет вообще не публикуется — максимальная безопасность.</p>
+                            <p>На роутере с белым IP поднимается VPN-сервер (WireGuard / OpenVPN / SSTP / IPSec). MacBook подключается к VPN, попадает во внутреннюю сеть и открывает Windows по <strong>локальному IP</strong>. Порт <code>3389</code> в интернет вообще не публикуется — максимальная безопасность.</p>
                         </div>
                         <div class="arch-card">
                             <h4>Вариант Б · Проброс порта (только как временная мера)</h4>
@@ -2500,8 +3055,9 @@
                     </div>
 
                     <div class="result-pane">
-                        <div>Как только будет выделен белый IP, переключите режим в Шаге 3 на <strong>«Извне»</strong> (для Варианта Б) либо используйте профиль <strong>LAN</strong> поверх VPN-туннеля (для Варианта А).</div>
+                        <div><strong>Статус проектирования (Этап 5):</strong> раздел выделен в отдельную подвкладку для проработки архитектуры на базе <strong>MikroTik</strong>. После согласования ТЗ здесь появятся готовые команды настройки роутера, профиля клиента macOS и удалённого пробуждения.</div>
                     </div>
+                </div>
                 </div>
             </div>
 
@@ -2510,16 +3066,36 @@
 
     <script>
         function openTab(tabName) {
+            const targetEl = document.getElementById(tabName);
+            if (!targetEl) return;
             const contents = document.querySelectorAll('.tab-content');
             contents.forEach(content => content.classList.remove('active'));
             const buttons = document.querySelectorAll('.tab-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
-            document.getElementById(tabName).classList.add('active');
             buttons.forEach(btn => {
-                if(btn.getAttribute('onclick').includes(tabName)) {
-                    btn.classList.add('active');
-                }
+                const isMatch = btn.getAttribute('onclick') === "openTab('" + tabName + "')";
+                btn.classList.toggle('active', isMatch);
             });
+            targetEl.classList.add('active');
+            const rdpSubbar = document.getElementById('rdp-subbar');
+            if (rdpSubbar) rdpSubbar.classList.toggle('visible', tabName === 'rdp');
+            const wrapper = document.querySelector('.content-wrapper');
+            if (wrapper) wrapper.scrollTop = 0;
+        }
+
+        function showCopyFeedback(btn) {
+            if (!btn.dataset.origHtml) {
+                btn.dataset.origHtml = btn.innerHTML;
+            }
+            if (btn._copyTimer) {
+                clearTimeout(btn._copyTimer);
+            }
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            btn.style.color = 'var(--status-ok)';
+            btn._copyTimer = setTimeout(() => {
+                btn.innerHTML = btn.dataset.origHtml;
+                btn.style.color = '';
+                btn._copyTimer = null;
+            }, 1500);
         }
 
         function copyText(btn, text) {
@@ -2530,28 +3106,29 @@
                     ? document.getElementById(targetId).textContent.trim()
                     : btn.closest('.terminal-wrapper').querySelector('.code-container').textContent.trim();
             }
-            const tempInput = document.createElement('textarea');
-            tempInput.value = value;
-            tempInput.style.position = 'fixed';
-            tempInput.style.opacity = '0';
-            document.body.appendChild(tempInput);
-            tempInput.select();
 
-            try {
-                document.execCommand('copy');
-                const originalContent = btn.innerHTML;
+            const fallbackCopy = () => {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = value;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    const ok = document.execCommand('copy');
+                    if (!ok) throw new Error('execCommand failed');
+                    showCopyFeedback(btn);
+                } catch (err) {
+                    alert('Ошибка копирования');
+                }
+                document.body.removeChild(tempInput);
+            };
 
-                btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-                btn.style.color = "var(--status-ok)";
-
-                setTimeout(() => {
-                    btn.innerHTML = originalContent;
-                    btn.style.color = "";
-                }, 1500);
-            } catch (err) {
-                alert('Ошибка копирования');
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(value).then(() => showCopyFeedback(btn)).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
             }
-            document.body.removeChild(tempInput);
         }
 
         let rdpMode = 'lan';
@@ -2575,6 +3152,42 @@
             document.getElementById('rdp-addr-host').classList.toggle('active', rdpLanAddrMode === 'hostname');
             document.getElementById('rdp-addr-ip').classList.toggle('active', rdpLanAddrMode === 'ip');
             updateRdpFields();
+        }
+
+        function setRdpSubTab(tab, skipScroll) {
+            const target = (tab === 'client' || tab === 'power' || tab === 'wakewin' || tab === 'wan') ? tab : 'server';
+            ['server', 'client', 'power', 'wakewin', 'wan'].forEach(id => {
+                const btn = document.getElementById('rdp-subbtn-' + id);
+                const pane = document.getElementById('rdp-sub-' + id);
+                if (btn) btn.classList.toggle('active', id === target);
+                if (pane) pane.classList.toggle('active', id === target);
+            });
+            try {
+                localStorage.setItem('rdp_subtab_v1', target);
+            } catch (e) {}
+            if (!skipScroll) {
+                const wrapper = document.querySelector('.content-wrapper');
+                if (wrapper) wrapper.scrollTop = 0;
+            }
+        }
+
+        function initRdpSubTab() {
+            let saved = 'server';
+            try {
+                const stored = localStorage.getItem('rdp_subtab_v1');
+                if (stored === 'server' || stored === 'client' || stored === 'power' || stored === 'wakewin' || stored === 'wan') saved = stored;
+            } catch (e) {}
+            setRdpSubTab(saved, true);
+        }
+
+        function setWakeVariant(variant) {
+            const target = (variant === 'zshrc') ? 'zshrc' : 'bin';
+            ['bin', 'zshrc'].forEach(id => {
+                const btn = document.getElementById('wake-btn-' + id);
+                const pane = document.getElementById('wake-pane-' + id);
+                if (btn) btn.classList.toggle('active', id === target);
+                if (pane) pane.classList.toggle('active', id === target);
+            });
         }
 
         function setWolTab(tab) {
@@ -2620,12 +3233,6 @@
                 targetHost = lanIp || hostLocal || '192.168.1.50';
             }
 
-            let effectiveBcast = broadcastIp;
-            if (!effectiveBcast) {
-                const ipMatch = lanIp.match(/^(\d+\.\d+\.\d+)\.\d+$/);
-                effectiveBcast = ipMatch ? (ipMatch[1] + '.255') : '255.255.255.255';
-            }
-
             const pcValue = (targetPort && targetPort !== '3389')
                 ? targetHost + ':' + targetPort
                 : targetHost;
@@ -2642,12 +3249,42 @@
             document.getElementById('rdp-out-pc').textContent = pcValue;
             document.getElementById('rdp-out-user').textContent = formattedUser;
             document.getElementById('rdp-out-name').textContent = friendlyName;
+            const tipHostEl = document.getElementById('version-tip-host');
+            if (tipHostEl) {
+                const pcInfo = hostLocal && lanIp ? (hostLocal + ' (' + lanIp + ')') : (hostLocal || lanIp || 'не загружен');
+                tipHostEl.textContent = pcInfo;
+            }
+            const cleanMac = formatWolMac(mac);
+            const barHostEl = document.getElementById('rdp-bar-host');
+            if (barHostEl) {
+                const parts = [];
+                if (hostLocal) parts.push(hostLocal);
+                else if (lanIp) parts.push(lanIp);
+                if (cleanMac) parts.push(cleanMac);
+                barHostEl.textContent = parts.length ? parts.join(' · ') : 'Профиль не загружен';
+                barHostEl.classList.toggle('is-empty', parts.length === 0);
+            }
+            const subStatusEl = document.getElementById('rdp-subbar-status');
+            const subHostEl = document.getElementById('rdp-subbar-host');
+            if (subStatusEl && subHostEl) {
+                const primaryHost = hostLocal || lanIp || '';
+                const hasProfile = Boolean(primaryHost || cleanMac);
+                subStatusEl.classList.toggle('is-loaded', hasProfile);
+                subHostEl.textContent = primaryHost || cleanMac || 'Нет профиля';
+                const tipParts = [];
+                if (hostLocal) tipParts.push(hostLocal);
+                if (lanIp) tipParts.push(lanIp);
+                if (cleanMac) tipParts.push('MAC ' + cleanMac);
+                subStatusEl.setAttribute('title', tipParts.length ? tipParts.join(' · ') : 'Профиль rdp-profile.json не загружен');
+            }
             document.getElementById('rdp-out-diag').textContent = buildMacDiagCmd(targetHost, targetPort);
 
-            const wolTarget = (rdpMode === 'lan') ? targetHost : (hostLocal || lanIp || targetHost);
+            const wolTarget = hostLocal || lanIp || '';
             const wolPort = (rdpMode === 'lan') ? targetPort : port;
-            document.getElementById('rdp-out-wol-py').textContent = buildMacWolPyCmd(wolTarget, wolPort, mac, effectiveBcast);
-            document.getElementById('rdp-out-wol-brew').textContent = buildMacWolBrewCmd(wolTarget, wolPort, mac, effectiveBcast);
+            document.getElementById('rdp-out-wol-py').textContent = buildMacWolPyCmd(wolTarget, wolPort, mac, broadcastIp);
+            document.getElementById('rdp-out-wol-install').textContent = buildMacWolInstallCmd(wolTarget, wolPort, mac);
+            const wolZshrcEl = document.getElementById('rdp-out-wol-zshrc');
+            if (wolZshrcEl) wolZshrcEl.textContent = buildMacWolZshrcCmd(wolTarget, wolPort, mac);
 
             try {
                 localStorage.setItem('rdp_suite_config_v1', JSON.stringify({
@@ -2737,14 +3374,14 @@
                     const data = JSON.parse(e.target.result);
                     if (!data || typeof data !== 'object') throw new Error('Некорректный JSON');
 
-                    if (typeof data.host === 'string') document.getElementById('rdp-host').value = data.host;
-                    if (typeof data.lanIp === 'string') document.getElementById('rdp-lan-ip').value = data.lanIp;
-                    if (typeof data.mac === 'string') document.getElementById('rdp-mac').value = data.mac;
-                    if (typeof data.broadcastIp === 'string') document.getElementById('rdp-bcast').value = data.broadcastIp;
-                    if (typeof data.user === 'string') document.getElementById('rdp-user').value = data.user;
-                    if (typeof data.port === 'string' && data.port) document.getElementById('rdp-port').value = data.port;
-                    if (typeof data.wanIp === 'string' && data.wanIp) document.getElementById('rdp-wan-ip').value = data.wanIp;
-                    if (typeof data.wanPort === 'string' && data.wanPort) document.getElementById('rdp-wan-port').value = data.wanPort;
+                    document.getElementById('rdp-host').value = (typeof data.host === 'string') ? data.host : '';
+                    document.getElementById('rdp-lan-ip').value = (typeof data.lanIp === 'string') ? data.lanIp : '';
+                    document.getElementById('rdp-mac').value = (typeof data.mac === 'string') ? data.mac : '';
+                    document.getElementById('rdp-bcast').value = (typeof data.broadcastIp === 'string') ? data.broadcastIp : '';
+                    document.getElementById('rdp-user').value = (typeof data.user === 'string') ? data.user : '';
+                    document.getElementById('rdp-port').value = (typeof data.port === 'string' && data.port) ? data.port : '3389';
+                    document.getElementById('rdp-wan-ip').value = (typeof data.wanIp === 'string') ? data.wanIp : '';
+                    document.getElementById('rdp-wan-port').value = (typeof data.wanPort === 'string') ? data.wanPort : '';
                     if (data.lanAddrMode === 'ip' || data.lanAddrMode === 'hostname') {
                         rdpLanAddrMode = data.lanAddrMode;
                         document.getElementById('rdp-addr-host').classList.toggle('active', rdpLanAddrMode === 'hostname');
@@ -2805,7 +3442,7 @@
                 'case "$H" in *[!0-9.]*) IP=$(dscacheutil -q host -a name "$H" 2>/dev/null | awk \'/^ip_address:/{print $2; exit}\'); ' +
                 'if [ -n "$IP" ]; then printf "${G}[OK  ] DNS / mDNS     : %s -> %s (IPv4)${N}\\n" "$H" "$IP"; ' +
                 'else printf "${R}[FIX ] DNS / mDNS     : Не удалось разрешить %s в IPv4 (ПК в сне или отключен mDNS)${N}\\n" "$H"; ' +
-                'printf "${R}=== ИТОГ: ОШИБКА — ХОСТ НЕ НАЙДЕН (если ПК в сне, разбудите через Шаг 5) ===${N}\\n"; fi;; esac; ' +
+                'printf "${R}=== ИТОГ: ОШИБКА — ХОСТ НЕ НАЙДЕН (если ПК в сне, разбудите в разделе 3) ===${N}\\n"; fi;; esac; ' +
                 'if [ -n "$IP" ]; then ' +
                 'RT=$(route -n get "$IP" 2>&1); ' +
                 'IF=$(printf "%s\\n" "$RT" | awk \'/interface:/{print $2; exit}\'); ' +
@@ -2816,23 +3453,23 @@
                 '*) printf "${G}[OK  ] Маршрут        : Интерфейс %s (%s)${N}\\n" "$IF" "$VIA";; esac; fi; ' +
                 'ping -c 1 -W 1000 "$IP" >/dev/null 2>&1; PING_RC=$?; ' +
                 'MAC=$(arp -n "$IP" 2>/dev/null | awk \'$3=="at" && $4 ~ /:/ {print $4; exit}\'); ' +
-                'NC_OUT=$(nc -vz -G 3 "$H" "$P" 2>&1); NC_RC=$?; NC_OUT=$(printf "%s" "$NC_OUT" | tr \'\\n\' \' \'); ' +
-                'if [ -n "$MAC" ] && [ "$NC_RC" -eq 0 ]; then printf "${G}[OK  ] Сеть L2 (ARP)  : Найден MAC %s (ПК включен и виден в LAN)${N}\\n" "$MAC"; ' +
-                'elif [ -n "$MAC" ]; then printf "${Y}[WARN] Сеть L2 (ARP)  : MAC %s есть в ARP-кэше macOS (~20 мин) — ПК мог уснуть или порт закрыт (см. Шаг 5)${N}\\n" "$MAC"; ' +
+                'RDP_OUT=$(python3 -c \'import socket,sys; exec("try:\\n s=socket.create_connection((sys.argv[1],int(sys.argv[2])),2.5); s.settimeout(2.5); s.sendall(bytes.fromhex(\\"030000130ee000000000000100080003000000\\")); r=s.recv(19); s.close()\\n if len(r)>=6 and r[:2]==b\\"\\\\x03\\\\x00\\" and r[5]==0xd0: print(\\"OK\\"); sys.exit(0)\\n print(\\"TCP открыт, но нет ответа RDP X.224 (возможен перехват VPN/прокси)\\"); sys.exit(2)\\nexcept OSError as e: print(e); sys.exit(1)")\' "$IP" "$P" 2>&1); RDP_RC=$?; ' +
+                'if [ -n "$MAC" ] && [ "$RDP_RC" -eq 0 ]; then printf "${G}[OK  ] Сеть L2 (ARP)  : Найден MAC %s (ПК включен и виден в LAN)${N}\\n" "$MAC"; ' +
+                'elif [ -n "$MAC" ]; then printf "${Y}[WARN] Сеть L2 (ARP)  : MAC %s есть в ARP-кэше macOS (~20 мин) — ПК мог уснуть или порт закрыт${N}\\n" "$MAC"; ' +
                 'elif [ -n "$GW" ]; then printf "${C}[INFO] Сеть L2 (ARP)  : Удаленная подсеть / WAN (через шлюз %s)${N}\\n" "$GW"; ' +
                 'else printf "${R}[FIX ] Сеть L2 (ARP)  : MAC не найден — ПК в сне/выключен, сменился IP или изоляция Wi-Fi${N}\\n"; fi; ' +
                 'if [ "$PING_RC" -eq 0 ]; then printf "${G}[OK  ] Ping (ICMP)    : Отвечает (ICMP открыт)${N}\\n"; ' +
-                'elif [ "$NC_RC" -eq 0 ]; then printf "${C}[INFO] Ping (ICMP)    : Нет ответа — ЭТО НОРМА (Windows скрывает ICMP, на RDP не влияет)${N}\\n"; ' +
+                'elif [ "$RDP_RC" -eq 0 ]; then printf "${C}[INFO] Ping (ICMP)    : Нет ответа — ЭТО НОРМА (Windows скрывает ICMP, на RDP не влияет)${N}\\n"; ' +
                 'else printf "${Y}[INFO] Ping (ICMP)    : Нет ответа (обычно скрыт брандмауэром Windows; сам по себе не ошибка)${N}\\n"; fi; ' +
-                'if [ "$NC_RC" -eq 0 ]; then printf "${G}[OK  ] Порт RDP (TCP) : Порт %s ОТКРЫТ и принимает подключения${N}\\n" "$P"; ' +
-                'printf "${G}=== ИТОГ: УСПЕХ — ПОРТ RDP ДОСТУПЕН, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n"; ' +
-                'else printf "${R}[FIX ] Порт RDP (TCP) : Недоступен (%s)${N}\\n" "$NC_OUT"; ' +
-                'printf "${R}=== ИТОГ: ОШИБКА — НЕТ ДОСТУПА К ПОРТУ RDP (если ПК уснул, разбудите через Шаг 5) ===${N}\\n"; fi; fi';
+                'if [ "$RDP_RC" -eq 0 ]; then printf "${G}[OK  ] RDP L7 (X.224) : Порт %s ответил X.224 Connection Confirm${N}\\n" "$P"; ' +
+                'printf "${G}=== ИТОГ: УСПЕХ — СЛУЖБА RDP ДОСТУПНА, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n"; ' +
+                'else printf "${R}[FIX ] RDP L7 (X.224) : Нет ответа RDP (%s)${N}\\n" "$RDP_OUT"; ' +
+                'printf "${R}=== ИТОГ: ОШИБКА — RDP НЕДОСТУПЕН (если ПК уснул, разбудите в разделе 3) ===${N}\\n"; fi; fi';
         }
 
         function formatWolMac(mac) {
             const hex = (mac || '').replace(/[^0-9a-fA-F]/g, '').toLowerCase();
-            if (hex.length !== 12) return 'AA:BB:CC:DD:EE:FF';
+            if (hex.length !== 12) return '';
             return hex.match(/.{2}/g).join(':');
         }
 
@@ -2840,33 +3477,106 @@
             const safeHost = host.replace(/[^a-zA-Z0-9._:-]/g, '');
             const safePort = port.replace(/[^0-9]/g, '') || '3389';
             const safeMac = formatWolMac(mac);
-            const safeBcast = (bcast || '255.255.255.255').replace(/[^0-9.]/g, '') || '255.255.255.255';
+            if (!safeMac) {
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+            }
+            const safeBcast = (bcast && bcast !== '255.255.255.255') ? bcast.replace(/[^0-9.]/g, '') : '';
             return 'M="' + safeMac + '"; B="' + safeBcast + '"; H="' + safeHost + '"; P="' + safePort + '"; ' +
                 "G='\\033[32m'; R='\\033[31m'; Y='\\033[33m'; C='\\033[36m'; N='\\033[0m'; " +
-                'printf "${C}=== WAKE-ON-LAN (python3): %s -> %s ===${N}\\n" "$M" "$B"; ' +
-                'if python3 -c "import socket,sys; m=sys.argv[1].replace(\':\',\'\').replace(\'-\',\'\'); s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1); s.sendto(b\'\\xff\'*6+bytes.fromhex(m)*16,(sys.argv[2],9))" "$M" "$B"; then ' +
+                'printf "${C}=== WAKE-ON-LAN (python3): %s -> %s ===${N}\\n" "$M" "${B:-AUTO-LAN}"; ' +
+                'if python3 -c \'import re,socket,subprocess,sys; m=sys.argv[1].replace(":","").replace("-",""); pkt=b"\\xff"*6+bytes.fromhex(m)*16; b=sys.argv[2]; out=subprocess.check_output(["/sbin/ifconfig","-u"],text=True); ps=[(i,c) for i,c in re.findall(r"inet ([0-9.]+) netmask [^ ]+ broadcast ([0-9.]+)",out) if not i.startswith(("127.","169.254."))]; tg=([p for p in ps if p[1]==b] or ps) if b else ps; assert tg,"No LAN broadcast"; send=lambda i,c:(lambda s:(s.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1),s.bind((i,0)),s.sendto(pkt,(c,9)),s.close(),print("  -> "+i+" => "+c+":9")))(socket.socket(socket.AF_INET,socket.SOCK_DGRAM)); [send(i,c) for i,c in tg]\' "$M" "$B"; then ' +
                 'printf "${G}[OK  ] Magic Packet отправлен (UDP:9)${N}\\n"; ' +
-                'printf "${Y}[WAIT] Ожидание пробуждения %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
-                'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if nc -z -G 1 "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
-                'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ %s ОТКРЫТ, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n" "$P"; ' +
-                'else printf "${R}=== ИТОГ: ТАЙМАУТ — ПК НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; ' +
+                'if [ -z "$H" ]; then printf "${Y}[INFO] Хост не указан — проверка RDP (X.224) пропущена${N}\\n"; ' +
+                'else printf "${Y}[WAIT] Ожидание RDP (X.224) на %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
+                'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if python3 -c \'import socket,sys; s=socket.create_connection((sys.argv[1],int(sys.argv[2])),1.5); s.settimeout(1.5); s.sendall(bytes.fromhex("030000130ee000000000000100080003000000")); r=s.recv(19); s.close(); sys.exit(0 if len(r)>=6 and r[:2]==b"\\x03\\x00" and r[5]==0xd0 else 1)\' "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
+                'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — RDP (X.224) НА ПОРТУ %s ОТВЕТИЛ ===${N}\\n" "$P"; ' +
+                'else printf "${R}=== ИТОГ: ТАЙМАУТ — RDP НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; fi; ' +
                 'else printf "${R}[FIX ] Ошибка отправки Magic Packet (проверьте MAC и наличие python3)${N}\\n"; fi';
         }
 
-        function buildMacWolBrewCmd(host, port, mac, bcast) {
+        function buildMacWolInstallCmd(host, port, mac) {
             const safeHost = host.replace(/[^a-zA-Z0-9._:-]/g, '');
             const safePort = port.replace(/[^0-9]/g, '') || '3389';
             const safeMac = formatWolMac(mac);
-            const safeBcast = (bcast || '255.255.255.255').replace(/[^0-9.]/g, '') || '255.255.255.255';
-            return 'M="' + safeMac + '"; B="' + safeBcast + '"; H="' + safeHost + '"; P="' + safePort + '"; ' +
-                "G='\\033[32m'; R='\\033[31m'; Y='\\033[33m'; C='\\033[36m'; N='\\033[0m'; " +
-                'if ! command -v wakeonlan >/dev/null 2>&1; then printf "${Y}[INFO] Утилита wakeonlan не найдена — установите: brew install wakeonlan${N}\\n"; ' +
-                'else printf "${C}=== WAKE-ON-LAN (wakeonlan): %s -> %s ===${N}\\n" "$M" "$B"; ' +
-                'if wakeonlan -i "$B" "$M"; then ' +
-                'printf "${Y}[WAIT] Ожидание пробуждения %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
-                'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if nc -z -G 1 "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
-                'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — ПОРТ %s ОТКРЫТ, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n" "$P"; ' +
-                'else printf "${R}=== ИТОГ: ТАЙМАУТ — ПК НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; fi; fi';
+            if (!safeMac) {
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+            }
+            return 'mkdir -p "$HOME/.local/bin" && ' +
+                'python3 -c \'import os,sys; m,h,p=sys.argv[1:4]; ' +
+                'code="#!/usr/bin/env python3\\nimport re,socket,subprocess,sys,time\\n' +
+                'mac=(sys.argv[1] if len(sys.argv)>1 else %r).replace(\\":\\",\\"\\").replace(\\"-\\",\\"\\")\\n' +
+                'host=sys.argv[2] if len(sys.argv)>2 else %r\\n' +
+                'port=int(sys.argv[3] if len(sys.argv)>3 else %r)\\n' +
+                'pkt=b\\"\\\\xff\\"*6+bytes.fromhex(mac)*16\\n' +
+                'out=subprocess.check_output([\\"/sbin/ifconfig\\",\\"-u\\"],text=True)\\n' +
+                'ps=[(i,c) for i,c in re.findall(r\\"inet ([0-9.]+) netmask [^ ]+ broadcast ([0-9.]+)\\",out) if not i.startswith((\\"127.\\",\\"169.254.\\"))]\\n' +
+                'if not ps: sys.exit(\\"[FIX ] Активный LAN-интерфейс с broadcast не найден\\")\\n' +
+                'for i,c in ps:\\n' +
+                '    s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1)\\n' +
+                '    s.bind((i,0)); s.sendto(pkt,(c,9)); s.close(); print(f\\"[OK  ] Magic Packet: {i} -> {c}:9\\")\\n' +
+                'if not host: sys.exit(0)\\n' +
+                'print(f\\"[WAIT] Проверка RDP (X.224) на {host}:{port}...\\")\\n' +
+                'req=bytes.fromhex(\\"030000130ee000000000000100080003000000\\")\\n' +
+                'for _ in range(15):\\n' +
+                '    try:\\n' +
+                '        with socket.create_connection((host,port),1.5) as s:\\n' +
+                '            s.settimeout(1.5); s.sendall(req); r=s.recv(19)\\n' +
+                '            if len(r)>=6 and r[:2]==b\\"\\\\x03\\\\x00\\" and r[5]==0xd0:\\n' +
+                '                print(f\\"\\\\033[32m[OK  ] ПК проснулся — RDP (X.224) на {host}:{port} отвечает\\\\033[0m\\"); sys.exit(0)\\n' +
+                '    except OSError: pass\\n' +
+                '    time.sleep(1)\\n' +
+                'sys.exit(\\"\\\\033[31m[FAIL] Таймаут — RDP не ответил\\\\033[0m\\")\\n"%(m,h,p); ' +
+                'dst=os.path.expanduser("~/.local/bin/wake-win"); ' +
+                'open(dst,"w",encoding="utf-8").write(code); ' +
+                'os.chmod(dst,os.stat(dst).st_mode|0o111); ' +
+                'print("[OK  ] Установлено: "+dst)\' "' + safeMac + '" "' + safeHost + '" "' + safePort + '" && ' +
+                '(grep -qs \'\\.local/bin\' "$HOME/.zshrc" || printf \'\\nexport PATH="$HOME/.local/bin:$PATH"\\n\' >> "$HOME/.zshrc") && ' +
+                'export PATH="$HOME/.local/bin:$PATH" && ' +
+                'printf "\\033[32m=== ГОТОВО: запускайте wake-win (в новых окнах Terminal работает автоматически) ===\\033[0m\\n"';
+        }
+
+        function buildMacWolZshrcCmd(host, port, mac) {
+            const safeHost = host.replace(/[^a-zA-Z0-9._:-]/g, '');
+            const safePort = port.replace(/[^0-9]/g, '') || '3389';
+            const safeMac = formatWolMac(mac);
+            if (!safeMac) {
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+            }
+            return 'python3 -c \'import os,re,sys; m,h,p=sys.argv[1:4]; ' +
+                'f=os.path.expanduser("~/.zshrc"); ' +
+                'txt=open(f,"r",encoding="utf-8").read() if os.path.exists(f) else ""; ' +
+                'txt=re.sub(r"(?:\\r?\\n)*# >>> wake-win >>>.*?# <<< wake-win <<<(?:\\r?\\n)*","\\n",txt,flags=re.S).strip(); ' +
+                'block="# >>> wake-win >>>\\nwake-win() {\\n' +
+                '  python3 - \\"${1:-%s}\\" \\"${2:-%s}\\" \\"${3:-%s}\\" <<\\"PY\\"\\n' +
+                'import re,socket,subprocess,sys,time\\n' +
+                'mac=sys.argv[1].replace(\\":\\",\\"\\").replace(\\"-\\",\\"\\")\\n' +
+                'host=sys.argv[2]\\n' +
+                'port=int(sys.argv[3])\\n' +
+                'pkt=b\\"\\\\xff\\"*6+bytes.fromhex(mac)*16\\n' +
+                'out=subprocess.check_output([\\"/sbin/ifconfig\\",\\"-u\\"],text=True)\\n' +
+                'ps=[(i,c) for i,c in re.findall(r\\"inet ([0-9.]+) netmask [^ ]+ broadcast ([0-9.]+)\\",out) if not i.startswith((\\"127.\\",\\"169.254.\\"))]\\n' +
+                'if not ps: sys.exit(\\"[FIX ] Активный LAN-интерфейс с broadcast не найден\\")\\n' +
+                'for i,c in ps:\\n' +
+                '    s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1)\\n' +
+                '    s.bind((i,0)); s.sendto(pkt,(c,9)); s.close(); print(f\\"[OK  ] Magic Packet: {i} -> {c}:9\\")\\n' +
+                'if not host: sys.exit(0)\\n' +
+                'print(f\\"[WAIT] Проверка RDP (X.224) на {host}:{port}...\\")\\n' +
+                'req=bytes.fromhex(\\"030000130ee000000000000100080003000000\\")\\n' +
+                'for _ in range(15):\\n' +
+                '    try:\\n' +
+                '        with socket.create_connection((host,port),1.5) as s:\\n' +
+                '            s.settimeout(1.5); s.sendall(req); r=s.recv(19)\\n' +
+                '            if len(r)>=6 and r[:2]==b\\"\\\\x03\\\\x00\\" and r[5]==0xd0:\\n' +
+                '                print(f\\"\\\\033[32m[OK  ] ПК проснулся — RDP (X.224) на {host}:{port} отвечает\\\\033[0m\\"); sys.exit(0)\\n' +
+                '    except OSError: pass\\n' +
+                '    time.sleep(1)\\n' +
+                'sys.exit(\\"\\\\033[31m[FAIL] Таймаут — RDP не ответил\\\\033[0m\\")\\n' +
+                'PY\\n}\\n# <<< wake-win <<<"%(m,h,p); ' +
+                'res=(txt+"\\n\\n"+block+"\\n") if txt else (block+"\\n"); ' +
+                'open(f,"w",encoding="utf-8").write(res); ' +
+                'print("[OK  ] Обновлен: "+f)\' "' + safeMac + '" "' + safeHost + '" "' + safePort + '" && ' +
+                'source "$HOME/.zshrc" && ' +
+                'printf "\\033[32m=== ГОТОВО: функция wake-win добавлена в ~/.zshrc и активна ===\\033[0m\\n"';
         }
 
         function exportRdpFile() {
@@ -2978,13 +3688,24 @@
             } else {
                 document.documentElement.removeAttribute('data-theme');
             }
-            const btnG = document.getElementById('theme-btn-graphite');
-            const btnL = document.getElementById('theme-btn-light');
-            if (btnG) btnG.classList.toggle('active', normalized === 'graphite');
-            if (btnL) btnL.classList.toggle('active', normalized === 'light');
+            const sun = document.getElementById('theme-icon-sun');
+            const moon = document.getElementById('theme-icon-moon');
+            const toggleBtn = document.getElementById('theme-toggle-btn');
+            if (sun) sun.style.display = (normalized === 'light') ? 'none' : 'block';
+            if (moon) moon.style.display = (normalized === 'light') ? 'block' : 'none';
+            if (toggleBtn) {
+                const label = (normalized === 'light') ? 'Переключить на тему Графит' : 'Переключить на светлую тему';
+                toggleBtn.setAttribute('title', label);
+                toggleBtn.setAttribute('aria-label', label);
+            }
             try {
                 localStorage.setItem('win_setup_kit_theme_v1', normalized);
             } catch (e) {}
+        }
+
+        function toggleTheme() {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            setTheme(isLight ? 'graphite' : 'light');
         }
 
         function initTheme() {
@@ -2998,6 +3719,7 @@
 
         initTheme();
         initRdpConfig();
+        initRdpSubTab();
     </script>
 </body>
 </html>
