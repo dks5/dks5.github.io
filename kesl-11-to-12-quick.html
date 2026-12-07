@@ -493,6 +493,50 @@
       .expected-body {
         padding: 0 10px 8px 12px;
       }
+
+      .step-head {
+        margin-bottom: 0;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .step-title {
+        flex: 1;
+      }
+
+      .step.open .step-head {
+        margin-bottom: 10px;
+      }
+
+      .step > :not(.step-head) {
+        display: none;
+      }
+
+      .step.open > :not(.step-head) {
+        display: block;
+      }
+
+      .step-chevron {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 2;
+        flex-shrink: 0;
+        transition: transform 0.18s ease;
+      }
+
+      .step.open .step-chevron {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (min-width: 521px) {
+      .step-chevron {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -865,6 +909,18 @@
         btn.classList.add('active');
         btn.setAttribute('aria-selected', 'true');
         document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const mobileQuery = window.matchMedia('(max-width: 520px)');
+    document.querySelectorAll('.step').forEach(step => {
+      const head = step.querySelector('.step-head');
+      head.insertAdjacentHTML('beforeend', '<svg class="step-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>');
+      head.addEventListener('click', () => {
+        if (!mobileQuery.matches) return;
+        const wasOpen = step.classList.contains('open');
+        step.closest('.tab-panel').querySelectorAll('.step.open').forEach(s => s.classList.remove('open'));
+        if (!wasOpen) step.classList.add('open');
       });
     });
   </script>
