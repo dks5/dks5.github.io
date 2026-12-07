@@ -778,7 +778,7 @@
     }
 
     const saved = localStorage.getItem('kesl_runbook_theme');
-    const initial = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const initial = saved || 'light';
     applyTheme(initial);
 
     toggleBtn.addEventListener('click', () => {
