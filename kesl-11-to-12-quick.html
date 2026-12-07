@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KESL 12.0 — Переустановка на ws-206</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .code-card {
+      margin-top: 6px;
+      border: 1px solid rgba(37, 99, 235, 0.45);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface-code);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.3);
+    }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .code-body {
+      padding: 10px 12px;
+      background: var(--surface);
+      overflow-x: auto;
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .step {
+      border-color: rgba(37, 99, 235, 0.45);
+    }
+
+    .tree-box {
+      border-color: rgba(37, 99, 235, 0.42);
+      line-height: 1.85;
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid rgba(37, 99, 235, 0.75);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: rgba(37, 99, 235, 0.75);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid rgba(37, 99, 235, 0.3);
+      border-radius: 0;
+      background: var(--surface-code);
+      font-size: 12.5px;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: rgba(59, 130, 246, 0.8);
+      fill: none;
+      stroke-width: 2;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 0 10px 8px 30px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .expected-body code {
+      color: var(--text);
+    }
+
+    .cmd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 0 1px;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .cmd-chip:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .cmd-chip svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .cmd-chip.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .cmd-chip.copied svg {
+      stroke: var(--ok);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    [data-theme="dark"] .step,
+    [data-theme="dark"] .code-card,
+    [data-theme="dark"] .tree-box,
+    [data-theme="dark"] .num,
+    [data-theme="dark"] .tab-btn.active {
+      border-color: rgba(96, 165, 250, 0.48);
+    }
+
+    [data-theme="dark"] .code-head {
+      background: #313744;
+      border-bottom-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .code-body {
+      background: #1b1f27;
+    }
+
+    [data-theme="dark"] .expected {
+      background: #313744;
+      border-top-color: rgba(96, 165, 250, 0.34);
+    }
+
+    [data-theme="dark"] .tree-box strong,
+    [data-theme="dark"] .cmd-chip {
+      background: #3a4252;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    [data-theme="dark"] .tree ul {
+      border-left-color: rgba(96, 165, 250, 0.78);
+    }
+
+    [data-theme="dark"] .tree ul > li::before {
+      background: rgba(96, 165, 250, 0.78);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Замена KESL 11.3.0 на 12.0 — ws-206</h1>
+        <p>Краткий порядок действий (Linux + KSC 12)</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="Переключить тему">
+        <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        <span id="themeLabel">Тёмная</span>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="tab-local" role="tab" aria-selected="true">Linux + KSC</button>
+      <button class="tab-btn" type="button" data-tab="tab-ksc" role="tab" aria-selected="false">Только через KSC 12</button>
+    </nav>
+
+    <main id="tab-local" class="steps tab-panel active">
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Удалить старые пакеты KESL 11.3.0</div>
+          <span class="env-tag">Linux · ws-206</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ LINUX · BASH · SUDO ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>sudo yum remove -y kesl kesl-gui</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Pre-check:</strong> <button class="cmd-chip" type="button" title="Копировать команду">rpm -qa | grep kesl</button> — покажет, какие пакеты стоят до удаления.<br>
+              <strong>Ожидаемый вывод:</strong> строки <code>Удалено: kesl ...</code> и в конце <code>Выполнено!</code> (<code>Complete!</code>).<br>
+              <strong>Post-check:</strong> повторный <button class="cmd-chip" type="button" title="Копировать команду">rpm -qa | grep kesl</button> ничего не выводит и сразу возвращает курсор.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Установить KESL 12.0 (+ GUI)</div>
+          <span class="env-tag">KSC 12</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Сервер администрирования
+              <ul>
+                <li><strong>Дополнительно</strong>
+                  <ul>
+                    <li><strong>Удаленная установка</strong>
+                      <ul>
+                        <li><strong>Инсталляционные пакеты</strong>
+                          <ul>
+                            <li><strong>Kaspersky Endpoint Security 12.0 для Linux (Русский)</strong>
+                              <ul>
+                                <li><em>Один раз (для GUI):</em> ПКМ → <strong>Свойства</strong> → <strong>Параметры</strong> → включить <strong>Установить графический пользовательский интерфейс (GUI)</strong> → <strong>ОК</strong></li>
+                                <li>ПКМ → <strong>Установить программу</strong> (выбрать <strong>SRV-ws-206</strong>; если 12.0 уже стоит без GUI — в параметрах задачи снять «Не устанавливать программу, если она уже установлена»)</li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Выдать права на чтение kesl.ini (для доступа в туннель)</div>
+          <span class="env-tag">Linux · ws-206</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ LINUX · BASH · SUDO ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>sudo chmod a+r /var/opt/kaspersky/kesl/common/kesl.ini</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Тихий успех:</strong> команда ничего не выводит и сразу возвращает приглашение терминала — это норма.<br>
+              <strong>Post-check:</strong> <button class="cmd-chip" type="button" title="Копировать команду">ls -l /var/opt/kaspersky/kesl/common/kesl.ini</button> — в начале строки должно быть <code>-rw-r--r--</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">4</span>Проверить ключ и базы</div>
+          <span class="env-tag">Linux · ws-206</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ LINUX · BASH · SUDO ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>sudo kesl-control -L --query && sudo kesl-control --app-info</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Ожидаемый вывод:</strong> активный лицензионный ключ (статус <code>Valid</code> / <code>Действителен</code>), версия <code>12.0.0.6672</code> и свежая дата баз.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">5</span>Перезагрузить компьютер</div>
+          <span class="env-tag">Linux · ws-206</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ LINUX · BASH · SUDO ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>sudo reboot</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Ожидаемый результат:</strong> SSH-сессия разорвётся, ПК уйдёт в перезагрузку. После входа в систему в трее должен появиться значок Kaspersky (если установлен <code>kesl-gui</code>).
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-ksc" class="steps tab-panel">
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Удалить KESL 11.3.0</div>
+          <span class="env-tag">KSC 12</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Сервер администрирования
+              <ul>
+                <li><strong>Задачи</strong>
+                  <ul>
+                    <li><em>Если задача уже создана:</em> открыть <strong>Удаленная деинсталляция программы 11 Linux</strong> → добавить нужный ПК из <strong>Workstations</strong> → <strong>Запустить</strong></li>
+                    <li><em>Если создавать с нуля:</em> <strong>Новая задача</strong> (или ПКМ → <strong>Создать</strong> → <strong>Задачу</strong>)
+                      <ul>
+                        <li><strong>Сервер администрирования Kaspersky Security Center 12</strong> → <strong>Дополнительно</strong> → <strong>Удаленная деинсталляция программы</strong> → <strong>Далее</strong></li>
+                        <li><strong>Удалить программу, поддерживаемую Kaspersky Security Center 12</strong> → выбрать <strong>Kaspersky Endpoint Security 11.3.0 для Linux</strong> → <strong>Далее</strong></li>
+                        <li>Параметры утилиты: оставить <strong>С помощью Агента администрирования</strong>, снять «Средствами Microsoft Windows...» → <strong>Далее</strong></li>
+                        <li>Перезагрузка ОС: выбрать <strong>Не перезагружать устройство</strong> → <strong>Далее</strong></li>
+                        <li>Устройства: <strong>Выбрать устройства, обнаруженные в сети...</strong> → <strong>Управляемые устройства</strong> → <strong>Workstations</strong> → отметить ПК → <strong>Далее</strong></li>
+                        <li>Учетная запись: оставить <strong>Учетная запись не требуется (Агент администрирования уже установлен)</strong> → <strong>Далее</strong> → <strong>Готово</strong></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Установить KESL 12.0 (+ GUI)</div>
+          <span class="env-tag">KSC 12</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Сервер администрирования
+              <ul>
+                <li><strong>Дополнительно</strong>
+                  <ul>
+                    <li><strong>Удаленная установка</strong>
+                      <ul>
+                        <li><strong>Инсталляционные пакеты</strong>
+                          <ul>
+                            <li><strong>Kaspersky Endpoint Security 12.0 для Linux (Русский)</strong>
+                              <ul>
+                                <li><em>Один раз (для GUI):</em> ПКМ → <strong>Свойства</strong> → <strong>Параметры</strong> → включить <strong>Установить графический пользовательский интерфейс (GUI)</strong> → <strong>ОК</strong></li>
+                                <li>ПКМ → <strong>Установить программу</strong> (выбрать <strong>SRV-ws-206</strong>; если 12.0 уже стоит без GUI — в параметрах задачи снять «Не устанавливать программу, если она уже установлена»)</li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Создать пакет C:\kesl-fix (fix-ini.sh + fix-ini.kpd, один раз)</div>
+          <span class="env-tag">CMD · Сервер KSC</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span class="code-label">[ CMD → POWERSHELL · АДМИНИСТРАТОР ]</span>
+            <button class="copy-btn" type="button" title="Копировать" aria-label="Копировать"></button>
+          </div>
+          <div class="code-body">
+            <pre>powershell -NoProfile -Command "$d='C:\kesl-fix';New-Item -ItemType Directory -Force $d|Out-Null;$utf8=New-Object Text.UTF8Encoding $false;[IO.File]::WriteAllText(\"$d\fix-ini.sh\",\"#!/bin/sh`nchmod a+r /var/opt/kaspersky/kesl/common/kesl.ini`n\",$utf8);[IO.File]::WriteAllText(\"$d\fix-ini.kpd\",\"[Product]`r`nName=Fix kesl.ini chmod`r`nLocalizedName=Fix kesl.ini chmod`r`nVersion=1.0.0.0`r`n`r`n[Setup]`r`nExecutable=/bin/sh`r`nParams=fix-ini.sh`r`n\",$utf8)"</pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и проверка</summary>
+            <div class="expected-body">
+              <strong>Тихий успех:</strong> команда ничего не выводит и сразу возвращает приглашение <code>C:\...&gt;</code> — это норма.<br>
+              <strong>Post-check:</strong> выполните <button class="cmd-chip" type="button" title="Копировать команду">dir /b C:\kesl-fix</button> — в выводе должны быть два файла: <code>fix-ini.kpd</code> и <code>fix-ini.sh</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">4</span>Выдать права на kesl.ini через KSC (для доступа в туннель)</div>
+          <span class="env-tag">KSC 12</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Сервер администрирования
+              <ul>
+                <li><strong>Дополнительно</strong> → <strong>Удаленная установка</strong> → <strong>Инсталляционные пакеты</strong>
+                  <ul>
+                    <li><strong>Создать инсталляционный пакет</strong> (один раз)
+                      <ul>
+                        <li>Выбрать <strong>1-й пункт</strong>: «Создать инсталляционный пакет для программы "Лаборатории Касперского"»</li>
+                        <li><strong>Обзор</strong> → <strong>C:\kesl-fix\fix-ini.kpd</strong> → <strong>Далее</strong> → <strong>Готово</strong></li>
+                      </ul>
+                    </li>
+                    <li>ПКМ по пакету <strong>Fix kesl.ini chmod</strong> → <strong>Установить программу</strong> (выбрать <strong>SRV-ws-206</strong>)</li>
+                  </ul>
+                </li>
+                <li><strong>Задачи</strong> → <strong>Установка Fix kesl.ini chmod</strong> → ПКМ → <strong>Свойства</strong>
+                  <ul>
+                    <li><strong>Параметры</strong>: снять «Средствами ОС с помощью Сервера администрирования» и «Предварительно проверять версию ОС»</li>
+                    <li><strong>ОК</strong> → ПКМ по задаче → <strong>Запустить</strong></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">5</span>Перезагрузить компьютер</div>
+          <span class="env-tag">KSC 12</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li>Сервер администрирования
+              <ul>
+                <li><strong>Управляемые устройства</strong> → <strong>SRV-ws-206</strong>
+                  <ul>
+                    <li>ПКМ → <strong>Все задачи</strong> → <strong>Перезагрузить</strong></li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    const icons = {
+      sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+      check: '<polyline points="20 6 9 17 4 12"></polyline>'
+    };
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('kesl_runbook_theme', theme);
+      themeIcon.innerHTML = theme === 'dark' ? icons.sun : icons.moon;
+      themeLabel.textContent = theme === 'dark' ? 'Светлая' : 'Тёмная';
+    }
+
+    const saved = localStorage.getItem('kesl_runbook_theme');
+    const initial = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(initial);
+
+    toggleBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      btn.addEventListener('click', async () => {
+        const text = btn.closest('.code-card').querySelector('pre').textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        btn.classList.add('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.check}</svg>`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `<svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+        }, 1600);
+      });
+    });
+
+    document.querySelectorAll('.cmd-chip').forEach(chip => {
+      const cmd = chip.textContent.trim();
+      chip.innerHTML = `<span>${cmd}</span><svg viewBox="0 0 24 24">${icons.copy}</svg>`;
+      chip.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = cmd;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        chip.classList.add('copied');
+        chip.querySelector('svg').innerHTML = icons.check;
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          chip.querySelector('svg').innerHTML = icons.copy;
+        }, 1600);
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
