@@ -1,0 +1,3255 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KSC 12 · Windows — Паспорт, Лицензии и План чистки</title>
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS (1-TO-1 WITH LINUX REFERENCE PASSPORT + STATUS PALETTE)
+       ======================================================================== */
+    :root {
+      --bg: #f5f5f7;
+      --bg-sticky: rgba(245, 245, 247, 0.88);
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --code-head-bg: #f2f2f5;
+      --code-body-bg: #ffffff;
+      --chip-bg: #ffffff;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --border-accent: rgba(37, 99, 235, 0.45);
+      --border-accent-soft: rgba(37, 99, 235, 0.30);
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: rgba(31, 136, 61, 0.4);
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --err-border: rgba(220, 38, 38, 0.45);
+      --info-bg: #e8f2fc;
+      --info-text: #0066cc;
+      --info-border: rgba(0, 113, 227, 0.35);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --bg-sticky: rgba(56, 61, 70, 0.88);
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --code-head-bg: #313744;
+      --code-body-bg: #1b1f27;
+      --chip-bg: #3a4252;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --border-accent: rgba(96, 165, 250, 0.48);
+      --border-accent-soft: rgba(96, 165, 250, 0.34);
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --ok-bg: rgba(63, 185, 80, 0.18);
+      --ok-text: #86efac;
+      --ok-border: rgba(63, 185, 80, 0.45);
+      --err-bg: rgba(239, 68, 68, 0.2);
+      --err-text: #fca5a5;
+      --err-border: rgba(239, 68, 68, 0.5);
+      --info-bg: rgba(59, 130, 246, 0.18);
+      --info-text: #93c5fd;
+      --info-border: rgba(96, 165, 250, 0.45);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ========================================================================
+       BASE & COMFORTABLE TABLE CONTAINER (1140px)
+       ======================================================================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+    }
+
+    /* ========================================================================
+       STICKY FROSTED TOP BAR & SEGMENTED TABS
+       ======================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: var(--bg-sticky);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; }
+
+    /* ========================================================================
+       COLLAPSIBLE PLACEHOLDER PANEL (MANUAL, NO BITWARDEN TRIGGERS)
+       ======================================================================== */
+    .params-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .params-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .params-summary::-webkit-details-marker { display: none; }
+
+    .params-icon {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .params-chevron {
+      width: 15px;
+      height: 15px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+    .params-panel[open] .params-chevron { transform: rotate(90deg); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+    .status-pill.is-demo { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .status-pill.is-ready { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+
+    .params-preview {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .params-preview::-webkit-scrollbar { display: none; }
+
+    .preview-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 5px;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .params-body {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border-accent-soft);
+    }
+
+    .params-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+    @media (max-width: 820px) { .params-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .params-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 500; color: var(--text); }
+    .field-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0 5px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding-right: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .input-wrap:focus-within { border-color: var(--accent); background: var(--surface); }
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 6px 8px;
+    }
+    .input-wrap input::placeholder {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+    .secret-mask { -webkit-text-security: disc; text-security: disc; }
+
+    .field-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .field-icon-btn:hover { background: rgba(59, 130, 246, 0.12); color: var(--accent); }
+    .field-icon-btn.copied { color: var(--ok); }
+    .field-icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+    .ws-picks {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .ws-picks-label { font-size: 11.5px; font-weight: 500; color: var(--text-muted); margin-right: 2px; }
+
+    .ws-pick-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-code);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .ws-pick-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .ws-pick-btn.active { background: var(--badge-bg); color: var(--accent); border-color: var(--accent); }
+
+    .params-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .clear-btn:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.08); }
+
+    /* Dynamic placeholder tokens inside code blocks */
+    .ph-demo, .ph-set { display: inline; padding: 0 2px; border-radius: 4px; font-weight: 500; }
+    .ph-demo { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .ph-set { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+
+    /* ========================================================================
+       STEP CARDS, KPI STRIP & CALLOUTS
+       ======================================================================== */
+    .steps { flex-direction: column; gap: 12px; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpi-strip { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); }
+    .kpi-val { font-size: 20px; font-weight: 700; margin: 3px 0 2px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+    .kpi-ok .kpi-val { color: var(--ok); }
+    .kpi-warn .kpi-val { color: var(--warn-text); }
+    .kpi-err .kpi-val { color: var(--err-text); }
+    .kpi-accent .kpi-val { color: var(--accent); }
+
+    .callout {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      border: 1px solid var(--border-accent-soft);
+      background: var(--badge-bg);
+      color: var(--text);
+    }
+    .callout.c-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .callout.c-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .callout code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.06);
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .step.step-done { border-color: var(--ok-border); }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-accent);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .note { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+    .note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       FILTERS & PASSPORT TABLES
+       ======================================================================== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+      background: var(--surface-code);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .search-box:focus { border-color: var(--accent); background: var(--surface); }
+
+    .table-wrap {
+      margin-top: 4px;
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .passport-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.4px;
+      text-align: left;
+    }
+
+    .passport-table th, .passport-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .passport-table td.wrap-cell {
+      white-space: normal;
+      min-width: 190px;
+      max-width: 340px;
+      line-height: 1.4;
+    }
+    .passport-table th {
+      background: var(--code-head-bg);
+      font-size: 10.8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .passport-table tr:last-child td { border-bottom: none; }
+    .passport-table tbody tr { transition: background 0.12s ease; }
+    .passport-table tbody tr:hover { background: rgba(59, 130, 246, 0.04); }
+    .passport-table tbody tr.row-selected { background: rgba(59, 130, 246, 0.09); }
+
+    .sub-cell { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.8px; }
+    .fw { font-weight: 600; }
+
+    .host-select-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--badge-bg);
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, filter 0.15s ease;
+    }
+    .host-select-btn:hover { border-color: var(--accent); filter: brightness(0.96); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.8px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+    .badge-info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+    .badge-muted { background: var(--surface-code); color: var(--text-muted); border-color: var(--border); }
+
+    .table-note { margin-top: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .table-note code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text); }
+
+    /* Collapsible section inside a step card (e.g. 24 AD ghosts) */
+    details.sub-collapse { margin-top: 2px; }
+    details.sub-collapse > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    details.sub-collapse > summary::-webkit-details-marker { display: none; }
+    details.sub-collapse .sub-chev {
+      width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 2; transition: transform 0.15s ease;
+    }
+    details.sub-collapse[open] .sub-chev { transform: rotate(90deg); }
+    .sub-collapse-body { margin-top: 10px; }
+
+    /* ========================================================================
+       CHECKLISTS & ROADMAP PROGRESS
+       ======================================================================== */
+    .roadmap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+    }
+    .roadmap-progress-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+    .progress-track {
+      flex: 1;
+      max-width: 280px;
+      height: 7px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--ok); border-radius: 99px; transition: width 0.2s ease; }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .section-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      font-size: 12.8px;
+      line-height: 1.45;
+      transition: border-color 0.15s ease;
+    }
+    .check-item.is-done { border-color: var(--ok-border); }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-text { flex: 1; min-width: 0; color: var(--text); }
+    .check-item.is-done .check-text strong { color: var(--ok-text); text-decoration: line-through; }
+    .check-sub { display: block; margin-top: 2px; font-size: 11.8px; color: var(--text-muted); }
+    .step-check { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+
+    /* ========================================================================
+       1-LINE ACCORDION CODE CARD (ZERO HORIZONTAL SCROLL) + REAL OUTPUTS
+       ======================================================================== */
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--code-head-bg);
+      border-bottom: 1px solid var(--border-accent-soft);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .code-head:hover { filter: brightness(0.98); }
+    .code-head-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .code-chevron {
+      width: 14px; height: 14px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; transition: transform 0.16s ease;
+    }
+    .code-card.code-expanded .code-chevron { transform: rotate(90deg); }
+    .code-head-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .code-expand-hint { font-size: 11px; font-weight: 500; color: var(--accent); white-space: nowrap; }
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .code-body { padding: 10px 12px; background: var(--code-body-bg); overflow: hidden; }
+    .code-card:not(.code-expanded) .code-body { cursor: pointer; }
+    .code-card:not(.code-expanded) .code-body:hover { background: var(--surface-code); }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .code-body pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .code-card:not(.code-expanded) .code-body pre {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      overflow: hidden;
+    }
+    .code-card.code-expanded .code-body pre { display: block; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(59, 130, 246, 0.12); }
+    .copy-btn.copied { color: var(--ok); }
+    .copy-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+    .expected {
+      border: none;
+      border-top: 1px solid var(--border-accent-soft);
+      background: var(--code-head-bg);
+      font-size: 12.5px;
+    }
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+    .expected summary::-webkit-details-marker { display: none; }
+    .expected summary svg {
+      width: 14px; height: 14px; stroke: var(--accent); fill: none; stroke-width: 2; flex-shrink: 0; transition: transform 0.15s ease;
+    }
+    .expected[open] summary svg { transform: rotate(90deg); }
+    .expected-body { padding: 4px 12px 10px 30px; color: var(--text-muted); line-height: 1.55; }
+    .expected-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.8px; color: var(--text); }
+    .expected-body pre.real-out {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--code-body-bg);
+      border: 1px solid var(--border-code);
+      border-radius: 7px;
+      font-size: 11.4px;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    @media (max-width: 680px) {
+      .app-title { display: none; }
+      .header-inner { padding: 5px 10px; gap: 6px; }
+      .container { padding: 10px 10px 24px; }
+      .tab-btn { padding: 0 7px; font-size: 11.5px; gap: 4px; }
+      .tab-btn svg { width: 13px; height: 13px; }
+      .expected-body { padding: 4px 10px 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       STICKY TOP BAR
+       ====================================================================== -->
+  <header class="top-bar">
+    <div class="header-inner">
+      <h1 class="app-title">KSC 12 · Windows</h1>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы паспорта">
+        <button class="tab-btn active" type="button" data-tab="tab-licenses" role="tab" aria-selected="true" title="Паспорт KSC и Трек 1: Лицензии">
+          <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          <span>Лицензии</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-servers" role="tab" aria-selected="false" title="Трек 2: Windows-серверы (17+1)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+          <span>Серверы</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-ws" role="tab" aria-selected="false" title="Трек 3: Рабочие станции, Триаж и Призраки">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          <span>АРМ и Триаж</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-hygiene" role="tab" aria-selected="false" title="Пакеты, Задачи и Политики KSC 12">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          <span>Гигиена KSC</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-roadmap" role="tab" aria-selected="false" title="Аудит (выполнено) и план чистки (Этапы 0-5)">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Roadmap</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-checks" role="tab" aria-selected="false" title="Генератор SQL и CMD команд проверки">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>Проверки</span>
+        </button>
+      </nav>
+
+      <button class="theme-btn" id="themeToggle" type="button" title="Включить тёмную тему" aria-label="Включить тёмную тему">
+        <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ======================================================================
+         MANUAL PLACEHOLDER PANEL (NO BITWARDEN TRIGGERS, MEMORY-ONLY)
+         ====================================================================== -->
+    <details id="paramsDetails" class="params-panel">
+      <summary class="params-summary" title="Ручная подстановка санизированных параметров и выбор хоста">
+        <svg class="params-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        <span class="params-preview">
+          <span id="prevHost" class="preview-chip ph-demo">SRV-PX-002</span>
+          <span id="prevOct" class="preview-chip ph-demo">10.X.*</span>
+          <span id="prevKey" class="preview-chip ph-demo">KEY-NEW-01</span>
+        </span>
+        <span id="statusPill" class="status-pill is-demo">ДЕМО</span>
+        <svg class="params-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </summary>
+
+      <div class="params-body">
+        <div class="params-section-label">Переменные окружения и целевой хост (ручной ввод, без менеджера паролей)</div>
+
+        <div class="params-grid">
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="srv_prefix">Префикс хоста</label>
+              <span class="field-badge">скрытое</span>
+            </div>
+            <div class="input-wrap">
+              <input id="srv_prefix" type="text" autocomplete="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" class="secret-mask" placeholder="SRV">
+              <button type="button" class="field-icon-btn" data-toggle-mask="srv_prefix" title="Показать / скрыть"></button>
+              <button type="button" class="field-icon-btn" data-copy-input="srv_prefix" title="Копировать префикс"></button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="target_host">Целевой хост</label>
+              <span class="field-badge">host</span>
+            </div>
+            <div class="input-wrap">
+              <input id="target_host" type="text" autocomplete="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" placeholder="PX-002">
+              <button type="button" class="field-icon-btn" data-copy-input="target_host" title="Копировать хост"></button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="ip_octet">2-й октет IP</label>
+              <span class="field-badge">10.X.</span>
+            </div>
+            <div class="input-wrap">
+              <input id="ip_octet" type="text" autocomplete="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" placeholder="X">
+              <button type="button" class="field-icon-btn" data-copy-input="ip_octet" title="Копировать октет"></button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="key_new">Новый ключ</label>
+              <span class="field-badge">скрытое</span>
+            </div>
+            <div class="input-wrap">
+              <input id="key_new" type="text" autocomplete="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" class="secret-mask" placeholder="KEY-NEW-01">
+              <button type="button" class="field-icon-btn" data-toggle-mask="key_new" title="Показать / скрыть"></button>
+              <button type="button" class="field-icon-btn" data-copy-input="key_new" title="Копировать ключ"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ws-picks">
+          <span class="ws-picks-label">Быстрый выбор проблемных хостов:</span>
+          <button type="button" class="ws-pick-btn" data-pick-host="PX-002">PX-002 (без АВ)</button><button type="button" class="ws-pick-btn" data-pick-host="VS-001">VS-001 (молчит)</button><button type="button" class="ws-pick-btn" data-pick-host="VS-002">VS-002 (без АВ)</button><button type="button" class="ws-pick-btn" data-pick-host="AS-002">AS-002 (KES 11.9)</button><button type="button" class="ws-pick-btn" data-pick-host="as-004">as-004 (без Агента)</button><button type="button" class="ws-pick-btn" data-pick-host="WS-014">WS-014 (триаж)</button><button type="button" class="ws-pick-btn" data-pick-host="WS-005">WS-005 (триаж)</button><button type="button" class="ws-pick-btn" data-pick-host="WS-007">WS-007 (триаж)</button>
+        </div>
+
+        <div class="params-footer">
+          <span>Переменные хранятся только в памяти вкладки (в localStorage — только тема и чекбоксы). Клик по любому хосту в таблицах подставляет его в генератор проверок.</span>
+          <button type="button" id="clearFieldsBtn" class="clear-btn">Очистить поля</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- ======================================================================
+         TAB 1: ЛИЦЕНЗИИ И ПАСПОРТ KSC (ТРЕК 1)
+         ====================================================================== -->
+    <main id="tab-licenses" class="steps tab-panel active">
+      <div class="kpi-strip">
+        <div class="kpi-card kpi-accent">
+          <div class="kpi-lbl">Windows-парк (активные)</div>
+          <div class="kpi-val">29 <span style="font-size:13px;font-weight:500;color:var(--text-muted)">+ 1</span></div>
+          <div class="kpi-sub">17 серверов + 12 АРМ (+ <span class="dyn-srv">SRV</span>-as-004 без Агента)</div>
+        </div>
+        <div class="kpi-card kpi-ok">
+          <div class="kpi-lbl">Баланс <span class="dyn-keynew">KEY-NEW-01</span></div>
+          <div class="kpi-val">22 / 37</div>
+          <div class="kpi-sub">Резерв: <strong>15 лицензий</strong> (до 2029-12-11)</div>
+        </div>
+        <div class="kpi-card kpi-err">
+          <div class="kpi-lbl">Критичные точки</div>
+          <div class="kpi-val">3 + 6</div>
+          <div class="kpi-sub">3 сервера без АВ · 6 АРМ на истёкшем ключе</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-lbl">Диск C: и пакеты</div>
+          <div class="kpi-val">29.94 ГБ</div>
+          <div class="kpi-sub">Свободно из 149.66 ГБ (20%) · ~2 ГБ на очистку</div>
+        </div>
+      </div>
+
+      <div class="callout c-warn">
+        <strong>Главный риск до начала работ:</strong> на ключе <code><span class="dyn-keynew">KEY-NEW-01</span></code> включено автораспределение (<code>Auto = 1</code>), а выключенная станция <code><span class="dyn-srv">SRV</span>-WS-014</code> всё ещё числится в управляемой группе <code>Workstations</code>. Перед любыми действиями перенесите её в карантин и временно снимите флаг автораспределения ключа.
+      </div>
+
+      <!-- Card 1: KSC Server Passport -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Паспорт сервера управления KSC 12</div>
+          <span class="env-tag">Срез: 2026-12-08</span>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <tbody>
+              <tr><th>Хост / IP / Группа</th><td class="mono"><span class="dyn-srv">SRV</span>-AV-001 · 127.0.0.1 · Servers (7)</td><th>ОС</th><td>Windows Server 2012 R2 (Build 9600)</td></tr>
+              <tr><th>Версия KSC / Web</th><td class="mono">KSC 12.2.0.4376 (патч openssl) · Web Console 12.0.107</td><th>Локальный АВ</th><td class="mono">KSWS 11.0.1.897 (<span class="dyn-keynew">KEY-NEW-01</span>)</td></tr>
+              <tr><th>SQL Server / БД</th><td class="mono">.\KAV_CS_ADMIN_KIT · БД KAV (Win Auth -E)</td><th>Диск C:</th><td class="mono">29.94 ГБ свободно / 149.66 ГБ (20.0%)</td></tr>
+              <tr><th>Шара KLSHARE</th><td colspan="3" class="mono">C:\ProgramData\KasperskyLab\adminkit\1093\.working\share <span class="badge badge-muted">Все: READ</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 2: License Repository -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Хранилище лицензионных ключей KSC (v_lickey + v_lickey_installed)</div>
+          <span class="env-tag">Трек 1 · Репозиторий</span>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <thead>
+              <tr><th>ID</th><th>Серийник</th><th>Назначение</th><th>Лимит</th><th>Занято</th><th>Резерв</th><th>Auto</th><th>Срок</th><th>Решение</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono fw">30</td>
+                <td class="mono fw"><span class="dyn-keynew">KEY-NEW-01</span></td>
+                <td class="wrap-cell">KES для бизнеса — Расширенный (WS &amp; FS)</td>
+                <td class="mono">37</td>
+                <td class="mono fw">22</td>
+                <td class="mono fw">15</td>
+                <td><span class="badge badge-warn">1 (РИСК)</span></td>
+                <td class="mono">2029-12-11 <span class="badge badge-ok">OK</span></td>
+                <td class="wrap-cell"><span class="badge badge-ok">ОСТАВИТЬ</span> Временно снять Auto=1 на период триажа</td>
+              </tr>
+              <tr>
+                <td class="mono fw">24</td>
+                <td class="mono fw"><span class="dyn-keyold">KEY-MAIN-01</span></td>
+                <td class="wrap-cell">KES для бизнеса — Расширенный (WS &amp; FS)</td>
+                <td class="mono">50</td>
+                <td class="mono">6</td>
+                <td class="mono">0</td>
+                <td><span class="badge badge-muted">0</span></td>
+                <td class="mono">2026-11-11 <span class="badge badge-err">ИСТЁК</span></td>
+                <td class="wrap-cell"><span class="badge badge-err">УДАЛИТЬ</span> Удалить задачу 275 и убрать ключ с сервера</td>
+              </tr>
+              <tr>
+                <td class="mono fw">29</td>
+                <td class="mono fw"><span class="dyn-keyksc">KEY-MASKED</span></td>
+                <td class="wrap-cell">Лицензия: Security Center</td>
+                <td class="mono">37</td>
+                <td class="mono">—</td>
+                <td class="mono">—</td>
+                <td><span class="badge badge-info">1</span></td>
+                <td class="mono">2029-12-11 <span class="badge badge-ok">OK</span></td>
+                <td class="wrap-cell"><span class="badge badge-ok">ОСТАВИТЬ</span> Серверная лицензия KSC</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Резервных/неактивных привязок (<code>bIsCurrent = 0</code>) в таблице <code>v_lickeyhosts</code> нет (0 записей).</p>
+      </section>
+
+      <!-- Card 3: Reserve Math -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Сквозной баланс и математика резерва (Windows + Linux)</div>
+          <span class="env-tag">Лимит: 37 узлов</span>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <thead><tr><th>Статья расхода</th><th>Состав хостов</th><th>Узлы</th><th>Приоритет</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Уже занято (факт)</strong></td>
+                <td class="wrap-cell">13 серверов WSEE + 1 сервер KES (<code><span class="dyn-srv">SRV</span>-AS-002</code>) + 6 АРМ Win + 2 АРМ Linux (<code><span class="dyn-srv">SRV</span>-ws-203, 206</code>)</td>
+                <td class="mono fw">22</td>
+                <td><span class="badge badge-ok">Активно</span></td>
+              </tr>
+              <tr>
+                <td><strong>Серверы без АВ</strong></td>
+                <td class="wrap-cell"><code><span class="dyn-srv">SRV</span>-PX-002</code>, <code><span class="dyn-srv">SRV</span>-VS-002</code>, <code><span class="dyn-srv">SRV</span>-VS-001</code></td>
+                <td class="mono fw">+3</td>
+                <td><span class="badge badge-err">Обязательно</span></td>
+              </tr>
+              <tr>
+                <td><strong>Пограничный без Агента</strong></td>
+                <td class="wrap-cell"><code><span class="dyn-srv">SRV</span>-as-004</code> (живой в сети 2026-12-08 03:08)</td>
+                <td class="mono">0..1</td>
+                <td><span class="badge badge-warn">Проверить роль</span></td>
+              </tr>
+              <tr>
+                <td><strong>Linux без ключа в БД</strong></td>
+                <td class="wrap-cell"><code><span class="dyn-srv">SRV</span>-ws-207</code>, <code><span class="dyn-srv">SRV</span>-ws-210</code> (Workstations) + <code><span class="dyn-srv">SRV</span>-ws-222</code> (Нераспр.)</td>
+                <td class="mono">0..3</td>
+                <td><span class="badge badge-info">Linux-миграция</span></td>
+              </tr>
+              <tr>
+                <td><strong>Win АРМ на триаже</strong></td>
+                <td class="wrap-cell"><code><span class="dyn-srv">SRV</span>-WS-005, 007, 012, 013, 014, 019</code> (сейчас истёкший <span class="dyn-keyold">KEY-MAIN-01</span>)</td>
+                <td class="mono">0..6</td>
+                <td><span class="badge badge-warn">Только нужным</span></td>
+              </tr>
+              <tr>
+                <td><strong>Итоговый прогноз</strong></td>
+                <td class="wrap-cell">Даже при максимальном охвате остаётся запас минимум 2 лицензии до лимита 37</td>
+                <td class="mono fw">25..35 / 37</td>
+                <td><span class="badge badge-ok">Сходится</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 2: СЕРВЕРЫ (ТРЕК 2)
+         ====================================================================== -->
+    <main id="tab-servers" class="steps tab-panel">
+      <div class="callout">
+        <strong>Единый стандарт серверов:</strong> <code>Агент 15.0.0.12912</code> (пакет <code>Id 57</code>) + <code>KSWS 11.0.1.897</code> (пакет <code>Id 45</code>) + ключ <code><span class="dyn-keynew">KEY-NEW-01</span></code>. Детальный аудит ролей и возможная консолидация серверов вынесены в отдельный проект; на этом этапе все боевые серверы должны быть под рабочей защитой.
+      </div>
+
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Реестр Windows-серверов (17 активных + 1 без Агента)</div>
+          <span class="env-tag">Трек 2 · Клик = выбор хоста</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-box" placeholder="Поиск по хосту, IP, группе, продукту..." oninput="filterTable('srv-tbl', this.value)">
+          <button type="button" class="ws-pick-btn active" onclick="filterAttr('srv-tbl', 'data-status', 'all', this)">Все (18)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('srv-tbl', 'data-status', 'crit', this)">Критично (3)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('srv-tbl', 'data-status', 'warn', this)">Внимание (2)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('srv-tbl', 'data-status', 'ok', this)">OK (13)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table" id="srv-tbl">
+            <thead>
+              <tr><th>Хост</th><th>IP</th><th>ОС / Агент</th><th>Группа</th><th>АВ / Ключ</th><th>Базы</th><th>Связь</th><th>Статус</th><th>Примечание / Действие</th></tr>
+            </thead>
+            <tbody><tr data-host-key="AV-001" data-status="ok" data-search="srv-av-001 127.0.0.1 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 + ksc 12.2 сервер управления ksc 12 (патч openssl); участить задачу 329">
+      <td><button type="button" class="host-select-btn" data-pick-host="AV-001"><span class="dyn-srv">SRV</span>-AV-001</button></td>
+      <td class="mono">127.0.0.1</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">12.2.0.4376 (встр.)</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897 + KSC 12.2</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:46</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Сервер управления KSC 12 (патч openssl); участить задачу 329</td>
+    </tr><tr data-host-key="DMZ-MS-001" data-status="ok" data-search="dmz-ms-001 10.x.114.11 ws 2012 r2 (9600) dmz (13) ksws 11.0.1.897 эталон ksws; участить задачу 329">
+      <td><button type="button" class="host-select-btn" data-pick-host="DMZ-MS-001">DMZ-MS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.11</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>DMZ (13)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS; участить задачу 329</td>
+    </tr><tr data-host-key="DMZ-NS-001" data-status="ok" data-search="dmz-ns-001 10.x.114.10 ws 2012 r2 (9600) dmz (13) ksws 11.0.1.897 эталон ksws; участить задачу 329">
+      <td><button type="button" class="host-select-btn" data-pick-host="DMZ-NS-001">DMZ-NS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.10</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>DMZ (13)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS; участить задачу 329</td>
+    </tr><tr data-host-key="DMZ-PX-001" data-status="ok" data-search="dmz-px-001 10.x.114.12 ws 2012 r2 (9600) dmz (13) ksws 11.0.1.897 эталон ksws; базы полностью актуальны">
+      <td><button type="button" class="host-select-btn" data-pick-host="DMZ-PX-001">DMZ-PX-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.12</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>DMZ (13)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 22:06 <span class="badge badge-ok">OK</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS; базы полностью актуальны</td>
+    </tr><tr data-host-key="DMZ-OM-001" data-status="ok" data-search="dmz-om-001 10.x.114.90 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws (в группе servers, не dmz)">
+      <td><button type="button" class="host-select-btn" data-pick-host="DMZ-OM-001">DMZ-OM-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.90</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS (в группе Servers, не DMZ)</td>
+    </tr><tr data-host-key="AD-001" data-status="ok" data-search="srv-ad-001 10.x.114.92 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="AD-001"><span class="dyn-srv">SRV</span>-AD-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.92</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:45</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="AD-002" data-status="ok" data-search="srv-ad-002 10.x.114.91 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="AD-002"><span class="dyn-srv">SRV</span>-AD-002</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.91</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:42</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="AS-001" data-status="ok" data-search="srv-as-001 10.x.114.51 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws (+ рудимент консоль ksc 10.2.434 от 2015 г.)">
+      <td><button type="button" class="host-select-btn" data-pick-host="AS-001"><span class="dyn-srv">SRV</span>-AS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.51</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS (+ рудимент Консоль KSC 10.2.434 от 2015 г.)</td>
+    </tr><tr data-host-key="BS-001" data-status="ok" data-search="srv-bs-001 10.x.114.45 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="BS-001"><span class="dyn-srv">SRV</span>-BS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.45</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:42</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="DB-001" data-status="ok" data-search="srv-db-001 10.x.114.38 ws 2008 r2 (7601) db (16) ksws 11.0.1.897 ws 2008 r2 — совместим с ksws 11.0.1 и agent 15.0">
+      <td><button type="button" class="host-select-btn" data-pick-host="DB-001"><span class="dyn-srv">SRV</span>-DB-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.38</td>
+      <td><div>WS 2008 R2 (7601)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>DB (16)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">WS 2008 R2 — совместим с KSWS 11.0.1 и Agent 15.0</td>
+    </tr><tr data-host-key="FS-001" data-status="ok" data-search="srv-fs-001 10.x.114.46 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="FS-001"><span class="dyn-srv">SRV</span>-FS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.46</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="PS-001" data-status="ok" data-search="srv-ps-001 10.x.114.49 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="PS-001"><span class="dyn-srv">SRV</span>-PS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.49</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:43</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="SS-002" data-status="ok" data-search="srv-ss-002 10.x.114.37 ws 2012 r2 (9600) servers (7) ksws 11.0.1.897 эталон ksws">
+      <td><button type="button" class="host-select-btn" data-pick-host="SS-002"><span class="dyn-srv">SRV</span>-SS-002</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.37</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>KSWS 11.0.1.897</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 05:31 <span class="badge badge-warn">Inact=1</span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-ok">OK</span></td>
+      <td class="wrap-cell">Эталон KSWS</td>
+    </tr><tr data-host-key="AS-002" data-status="warn" data-search="srv-as-002 10.x.114.52 ws 2012 r2 (9600) apps (30) kes 11.9.0.351 eol kes 11.9 на сервере; после проверки роли заменить на ksws 11.0.1 (или kes 12.7)">
+      <td><button type="button" class="host-select-btn" data-pick-host="AS-002"><span class="dyn-srv">SRV</span>-AS-002</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.52</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>AppS (30)</td>
+      <td><div>KES 11.9.0.351</div><div class="sub-cell mono"><span class="dyn-keynew">KEY-NEW-01</span></div></td>
+      <td class="mono">2026-12-07 18:46 <span class="badge badge-ok">OK</span></td>
+      <td class="mono">2026-12-08 03:41</td>
+      <td><span class="badge badge-warn">Внимание</span></td>
+      <td class="wrap-cell">EOL KES 11.9 на сервере; после проверки роли заменить на KSWS 11.0.1 (или KES 12.7)</td>
+    </tr><tr data-host-key="PX-002" data-status="crit" data-search="srv-px-002 10.x.114.50 ws 2012 r2 (9600) servers (7) нет ав онлайн без защиты! поставить ksws 11.0.1.897 (+1 лицензия)">
+      <td><button type="button" class="host-select-btn" data-pick-host="PX-002"><span class="dyn-srv">SRV</span>-PX-002</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.50</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Servers (7)</td>
+      <td><div>НЕТ АВ</div><div class="sub-cell mono">—</div></td>
+      <td class="mono">—</td>
+      <td class="mono">2026-12-08 03:41</td>
+      <td><span class="badge badge-err">Критично</span></td>
+      <td class="wrap-cell">Онлайн без защиты! Поставить KSWS 11.0.1.897 (+1 лицензия)</td>
+    </tr><tr data-host-key="VS-002" data-status="crit" data-search="srv-vs-002 10.x.114.68 ws 2012 r2 (9600) vs (24) нет ав онлайн без защиты! поставить ksws 11.0.1.897 (+1 лицензия)">
+      <td><button type="button" class="host-select-btn" data-pick-host="VS-002"><span class="dyn-srv">SRV</span>-VS-002</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.68</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>VS (24)</td>
+      <td><div>НЕТ АВ</div><div class="sub-cell mono">—</div></td>
+      <td class="mono">—</td>
+      <td class="mono">2026-12-08 03:41</td>
+      <td><span class="badge badge-err">Критично</span></td>
+      <td class="wrap-cell">Онлайн без защиты! Поставить KSWS 11.0.1.897 (+1 лицензия)</td>
+    </tr><tr data-host-key="VS-001" data-status="crit" data-search="srv-vs-001 10.x.114.67 ws 2012 r2 (9600) vs (24) нет ав живой в сети, но агент молчит с 03.2025. починить klnagent + ksws 11.0.1 (+1 лицензия)">
+      <td><button type="button" class="host-select-btn" data-pick-host="VS-001"><span class="dyn-srv">SRV</span>-VS-001</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.67</td>
+      <td><div>WS 2012 R2 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>VS (24)</td>
+      <td><div>НЕТ АВ</div><div class="sub-cell mono">—</div></td>
+      <td class="mono">—</td>
+      <td class="mono">2025-03-19 (в сети 12-08)</td>
+      <td><span class="badge badge-err">Критично</span></td>
+      <td class="wrap-cell">Живой в сети, но Агент молчит с 03.2025. Починить klnagent + KSWS 11.0.1 (+1 лицензия)</td>
+    </tr><tr data-host-key="as-004" data-status="warn" data-search="srv-as-004 — &lt;microsoft windows&gt; нераспр. (1) нет онлайн без агента. проверить роль; если боевой — agent 15.0 + ksws (+1 лицензия)">
+      <td><button type="button" class="host-select-btn" data-pick-host="as-004"><span class="dyn-srv">SRV</span>-as-004</button></td>
+      <td class="mono">—</td>
+      <td><div>&lt;Microsoft Windows&gt;</div><div class="sub-cell mono">НЕТ (0)</div></td>
+      <td>Нераспр. (1)</td>
+      <td><div>НЕТ</div><div class="sub-cell mono">—</div></td>
+      <td class="mono">—</td>
+      <td class="mono">виден 2026-12-08 03:08</td>
+      <td><span class="badge badge-warn">Внимание</span></td>
+      <td class="wrap-cell">Онлайн без Агента. Проверить роль; если боевой — Agent 15.0 + KSWS (+1 лицензия)</td>
+    </tr></tbody>
+          </table>
+        </div>
+        <p class="table-note">У 12 из 13 серверов KSWS стоит флаг <code>Inact=1</code> (базы от <code>2026-12-07 05:31</code>), тогда как <code>DMZ-PX-001</code> обновился ночью (<code>Inact=0</code>) — проверьте расписание задачи <code>329</code>.</p>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 3: АРМ, ТРИАЖ И ПРИЗРАКИ (ТРЕК 3)
+         ====================================================================== -->
+    <main id="tab-ws" class="steps tab-panel">
+      <div class="callout c-err">
+        <strong>Зона триажа (6 Windows-станций на <span class="dyn-keyold">KEY-MAIN-01</span>):</strong> <code><span class="dyn-srv">SRV</span>-WS-005, 007, 012, 013, 014, 019</code> требуют изучения и решения — оставить в контуре или разобрать локальные данные и списать без расхода лицензии. <strong>Подтверждено аудитом:</strong> старый KES <code>11.9</code> не мешает смене ключа (на <code>WS-009/018</code> новый ключ работает штатно).
+      </div>
+
+      <!-- Card 1: Workstations -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Рабочие станции (12 Windows + 5 Linux для сквозного учёта)</div>
+          <span class="env-tag">Трек 3 · Клик = выбор хоста</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-box" placeholder="Поиск по станции, IP, ОС, версии KES..." oninput="filterTable('ws-tbl', this.value)">
+          <button type="button" class="ws-pick-btn active" onclick="filterAttr('ws-tbl', 'data-cat', 'all', this)">Все (17)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('ws-tbl', 'data-cat', 'triage', this)">ТРИАЖ (6)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('ws-tbl', 'data-cat', 'win_upd', this)">Обновить KES (3)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('ws-tbl', 'data-cat', 'win_ok', this)">Боевые OK (3)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('ws-tbl', 'data-cat', 'linux', this)">Linux (5)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table" id="ws-tbl">
+            <thead>
+              <tr><th>Хост</th><th>IP</th><th>ОС / Агент</th><th>Группа</th><th>АВ / Базы</th><th>Ключ</th><th>Связь</th><th>Категория</th><th>Примечание / Действие</th></tr>
+            </thead>
+            <tbody><tr data-host-key="ARMSECURITY" data-cat="win_ok" data-search="armsecurity 10.x.112.251 win 7 (7601) arm orion (6) kes 12.10.0.466 key-new-01 боевая арм (win 7); самый свежий kes (ручная установка)">
+      <td><button type="button" class="host-select-btn" data-pick-host="ARMSECURITY">ARMSECURITY</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.112.251</td>
+      <td><div>Win 7 (7601)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>ARM Orion (6)</td>
+      <td><div>KES 12.10.0.466</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-ok">Боевая OK</span></td>
+      <td class="wrap-cell">Боевая АРМ (Win 7); самый свежий KES (ручная установка)</td>
+    </tr><tr data-host-key="ZAKUP" data-cat="win_ok" data-search="srv-zakup 10.200.1.55 win 10/11 (26300) workstations (23) kes 12.7.0.533 key-new-01 боевая арм (подсеть 10.200.1.x); агент 15.3">
+      <td><button type="button" class="host-select-btn" data-pick-host="ZAKUP"><span class="dyn-srv">SRV</span>-ZAKUP</button></td>
+      <td class="mono">10.200.1.55</td>
+      <td><div>Win 10/11 (26300)</div><div class="sub-cell mono">15.3.0.392</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 12.7.0.533</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:40</td>
+      <td><span class="badge badge-ok">Боевая OK</span></td>
+      <td class="wrap-cell">Боевая АРМ (подсеть 10.200.1.x); Агент 15.3</td>
+    </tr><tr data-host-key="WS-003" data-cat="win_ok" data-search="srv-ws-003 10.x.113.12 win 8.1 (9600) workstations (23) kes 12.7.0.533 key-new-01 боевая арм; эталон agent 15.0 + kes 12.7">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-003"><span class="dyn-srv">SRV</span>-WS-003</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.12</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 12.7.0.533</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-ok">Боевая OK</span></td>
+      <td class="wrap-cell">Боевая АРМ; эталон Agent 15.0 + KES 12.7</td>
+    </tr><tr data-host-key="WS-010" data-cat="win_upd" data-search="srv-ws-010 10.x.113.116 win 8.1 (9600) workstations (23) kes 12.4.0.467 key-new-01 боевая арм; планово обновить kes 12.4 → 12.7.0.533">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-010"><span class="dyn-srv">SRV</span>-WS-010</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.116</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 12.4.0.467</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:46</td>
+      <td><span class="badge badge-warn">Обновить KES</span></td>
+      <td class="wrap-cell">Боевая АРМ; планово обновить KES 12.4 → 12.7.0.533</td>
+    </tr><tr data-host-key="WS-009" data-cat="win_upd" data-search="srv-ws-009 10.x.113.114 win 8.1 (9600) workstations (23) kes 11.9.0.351 key-new-01 боевая арм; eol kes 11.9 → обновить до 12.7.0.533">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-009"><span class="dyn-srv">SRV</span>-WS-009</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.114</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 11.9.0.351</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:41</td>
+      <td><span class="badge badge-warn">Обновить KES</span></td>
+      <td class="wrap-cell">Боевая АРМ; EOL KES 11.9 → обновить до 12.7.0.533</td>
+    </tr><tr data-host-key="WS-018" data-cat="win_upd" data-search="srv-ws-018 10.x.114.99 win 8.1 (9600) workstations (23) kes 11.9.0.351 key-new-01 боевая арм; eol kes 11.9 → обновить до 12.7.0.533">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-018"><span class="dyn-srv">SRV</span>-WS-018</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.99</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 11.9.0.351</div><div class="sub-cell mono">Базы: 2026-12-07 18:46</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 03:44</td>
+      <td><span class="badge badge-warn">Обновить KES</span></td>
+      <td class="wrap-cell">Боевая АРМ; EOL KES 11.9 → обновить до 12.7.0.533</td>
+    </tr><tr data-host-key="WS-014" data-cat="triage" data-search="srv-ws-014 10.x.114.100 win 8.1 (9600) workstations (23) kes 12.7.0.533 key-main-01 в workstations! перенести в карантин до решения, чтобы не забрал ключ при включении">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-014"><span class="dyn-srv">SRV</span>-WS-014</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.114.100</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KES 12.7.0.533</div><div class="sub-cell mono">Базы: 2026-11-09</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-12-04 03:11</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">В Workstations! Перенести в карантин до решения, чтобы не забрал ключ при включении</td>
+    </tr><tr data-host-key="WS-005" data-cat="triage" data-search="srv-ws-005 10.x.113.122 win 8.1 (9600) corp (4) kes 11.9.0.351 key-main-01 живая в нераспределённых. решить: в бой (+1 ключ + kes 12.7) или на вывод">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-005"><span class="dyn-srv">SRV</span>-WS-005</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.122</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>CORP (4)</td>
+      <td><div>KES 11.9.0.351</div><div class="sub-cell mono">Базы: 2026-11-09</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-12-06 07:20</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">Живая в Нераспределённых. Решить: в бой (+1 ключ + KES 12.7) или на вывод</td>
+    </tr><tr data-host-key="WS-007" data-cat="triage" data-search="srv-ws-007 10.x.113.17 win 8.1 (9600) corp (4) kes 12.7.0.533 key-main-01 живая в нераспределённых. решить: в бой (+1 ключ) или на вывод">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-007"><span class="dyn-srv">SRV</span>-WS-007</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.17</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>CORP (4)</td>
+      <td><div>KES 12.7.0.533</div><div class="sub-cell mono">Базы: 2026-11-09</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-12-06 07:13</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">Живая в Нераспределённых. Решить: в бой (+1 ключ) или на вывод</td>
+    </tr><tr data-host-key="WS-012" data-cat="triage" data-search="srv-ws-012 10.x.113.11 win 8.1 (9600) corp (4) kes 12.4.0.467 key-main-01 офлайн 2.5 мес. кандидат на разбор локальных данных и списание">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-012"><span class="dyn-srv">SRV</span>-WS-012</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.11</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>CORP (4)</td>
+      <td><div>KES 12.4.0.467</div><div class="sub-cell mono">Базы: 2026-07-23</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-09-22 04:35</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">Офлайн 2.5 мес. Кандидат на разбор локальных данных и списание</td>
+    </tr><tr data-host-key="WS-013" data-cat="triage" data-search="srv-ws-013 10.x.113.117 win 8.1 (9600) corp (4) kes 12.4.0.467 key-main-01 офлайн 4.5 мес. кандидат на списание и удаление из ksc">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-013"><span class="dyn-srv">SRV</span>-WS-013</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.117</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>CORP (4)</td>
+      <td><div>KES 12.4.0.467</div><div class="sub-cell mono">Базы: 2026-07-23</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-07-25 16:12</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">Офлайн 4.5 мес. Кандидат на списание и удаление из KSC</td>
+    </tr><tr data-host-key="WS-019" data-cat="triage" data-search="srv-ws-019 10.x.113.128 win 8.1 (9600) corp (4) kes 12.7.0.533 key-main-01 офлайн 2.5 мес. (агент 15.3). кандидат на разбор и списание">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-019"><span class="dyn-srv">SRV</span>-WS-019</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.128</td>
+      <td><div>Win 8.1 (9600)</div><div class="sub-cell mono">15.3.0.392</div></td>
+      <td>CORP (4)</td>
+      <td><div>KES 12.7.0.533</div><div class="sub-cell mono">Базы: 2026-08-11</div></td>
+      <td><span class="badge badge-err"><span class="dyn-keyold">KEY-MAIN-01</span> (ИСТЁК)</span></td>
+      <td class="mono">2026-09-22 07:05</td>
+      <td><span class="badge badge-err">ТРИАЖ</span></td>
+      <td class="wrap-cell">Офлайн 2.5 мес. (Агент 15.3). Кандидат на разбор и списание</td>
+    </tr><tr data-host-key="ws-203" data-cat="linux" data-search="srv-ws-203 10.x.113.125 linux workstations (23) kesl 12.0.0.6672 key-new-01 linux арм (смежный паспорт); ключ активен до 2029-12-10">
+      <td><button type="button" class="host-select-btn" data-pick-host="ws-203"><span class="dyn-srv">SRV</span>-ws-203</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.125</td>
+      <td><div>Linux</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KESL 12.0.0.6672</div><div class="sub-cell mono">Базы: 2026-12-06</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 04:27</td>
+      <td><span class="badge badge-info">Linux</span></td>
+      <td class="wrap-cell">Linux АРМ (смежный паспорт); ключ активен до 2029-12-10</td>
+    </tr><tr data-host-key="ws-206" data-cat="linux" data-search="srv-ws-206 10.x.113.129 linux workstations (23) kesl 12.0.0.6672 key-new-01 linux арм (смежный паспорт); ключ активен до 2029-12-10">
+      <td><button type="button" class="host-select-btn" data-pick-host="ws-206"><span class="dyn-srv">SRV</span>-ws-206</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.129</td>
+      <td><div>Linux</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KESL 12.0.0.6672</div><div class="sub-cell mono">Базы: 2026-12-07</div></td>
+      <td><span class="badge badge-ok"><span class="dyn-keynew">KEY-NEW-01</span></span></td>
+      <td class="mono">2026-12-08 04:22</td>
+      <td><span class="badge badge-info">Linux</span></td>
+      <td class="wrap-cell">Linux АРМ (смежный паспорт); ключ активен до 2029-12-10</td>
+    </tr><tr data-host-key="ws-207" data-cat="linux" data-search="srv-ws-207 10.x.113.13 linux workstations (23) kesl 11.3.0.7441 нет ключа linux арм; при миграции на 12.0 зарезервировать +1 лицензию">
+      <td><button type="button" class="host-select-btn" data-pick-host="ws-207"><span class="dyn-srv">SRV</span>-ws-207</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.13</td>
+      <td><div>Linux</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KESL 11.3.0.7441</div><div class="sub-cell mono">Базы: 2026-11-10</div></td>
+      <td><span class="badge badge-err">Нет ключа</span></td>
+      <td class="mono">2026-12-08 04:26</td>
+      <td><span class="badge badge-info">Linux</span></td>
+      <td class="wrap-cell">Linux АРМ; при миграции на 12.0 зарезервировать +1 лицензию</td>
+    </tr><tr data-host-key="ws-210" data-cat="linux" data-search="srv-ws-210 10.x.113.112 linux workstations (23) kesl 11.3.0.7441 нет ключа linux арм; при миграции на 12.0 зарезервировать +1 лицензию">
+      <td><button type="button" class="host-select-btn" data-pick-host="ws-210"><span class="dyn-srv">SRV</span>-ws-210</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.112</td>
+      <td><div>Linux</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>Workstations (23)</td>
+      <td><div>KESL 11.3.0.7441</div><div class="sub-cell mono">Базы: 2026-11-10</div></td>
+      <td><span class="badge badge-err">Нет ключа</span></td>
+      <td class="mono">2026-12-08 04:28</td>
+      <td><span class="badge badge-info">Linux</span></td>
+      <td class="wrap-cell">Linux АРМ; при миграции на 12.0 зарезервировать +1 лицензию</td>
+    </tr><tr data-host-key="ws-222" data-cat="linux" data-search="srv-ws-222 10.x.113.2 linux corp.local (21) kesl 11.3.0.7441 нет ключа linux арм в нераспределённых; офлайн с 12-04">
+      <td><button type="button" class="host-select-btn" data-pick-host="ws-222"><span class="dyn-srv">SRV</span>-ws-222</button></td>
+      <td class="mono">10.<span class="dyn-oct">X</span>.113.2</td>
+      <td><div>Linux</div><div class="sub-cell mono">15.0.0.12912</div></td>
+      <td>corp.local (21)</td>
+      <td><div>KESL 11.3.0.7441</div><div class="sub-cell mono">Базы: 2026-11-10</div></td>
+      <td><span class="badge badge-err">Нет ключа</span></td>
+      <td class="mono">2026-12-04 07:03</td>
+      <td><span class="badge badge-info">Linux</span></td>
+      <td class="wrap-cell">Linux АРМ в Нераспределённых; офлайн с 12-04</td>
+    </tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 2: Collapsible AD Ghosts / No-Agent Records -->
+      <section class="step">
+        <details class="sub-collapse">
+          <summary>
+            <div class="step-title">
+              <span class="num">2</span>
+              <span>Записи без Агента и «призраки» AD в Нераспределённых (24 записи)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-warn">1 онлайн</span>
+              <span class="badge badge-muted">23 мёртвых</span>
+              <svg class="sub-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+          </summary>
+          <div class="sub-collapse-body">
+            <div class="filter-bar">
+              <input type="text" class="search-box" placeholder="Фильтр записей без Агента..." oninput="filterTable('ghost-tbl', this.value)">
+            </div>
+            <div class="table-wrap">
+              <table class="passport-table" id="ghost-tbl">
+                <thead><tr><th>Хост</th><th>Группа</th><th>Последняя видимость</th><th>Статус</th><th>Комментарий</th></tr></thead>
+                <tbody><tr data-host-key="as-004" data-search="srv-as-004 нераспределенные (1) 2026-12-08 03:08 живой в сети сегодня! уточнить роль перед установкой/удалением">
+      <td><button type="button" class="host-select-btn" data-pick-host="as-004"><span class="dyn-srv">SRV</span>-as-004</button></td>
+      <td>Нераспределенные (1)</td>
+      <td class="mono">2026-12-08 03:08</td>
+      <td><span class="badge badge-warn">ОНЛАЙН</span></td>
+      <td class="wrap-cell">Живой в сети сегодня! Уточнить роль перед установкой/удалением</td>
+    </tr><tr data-host-key="Secure Mail Gateway" data-search="secure mail gateway secure mail gateway (22) 2021-03-31 06:05 мёртвая запись 2021 г. — кандидат на удаление">
+      <td><button type="button" class="host-select-btn" data-pick-host="Secure Mail Gateway">Secure Mail Gateway</button></td>
+      <td>Secure Mail Gateway (22)</td>
+      <td class="mono">2021-03-31 06:05</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Мёртвая запись 2021 г. — кандидат на удаление</td>
+    </tr><tr data-host-key="DESKTOP-0AON4NT" data-search="desktop-0aon4nt corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="DESKTOP-0AON4NT">DESKTOP-0AON4NT</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="AS-003" data-search="srv-as-003 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="AS-003"><span class="dyn-srv">SRV</span>-AS-003</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="AS-005" data-search="srv-as-005 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="AS-005"><span class="dyn-srv">SRV</span>-AS-005</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="MS-001" data-search="srv-ms-001 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="MS-001"><span class="dyn-srv">SRV</span>-MS-001</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="NB-015" data-search="srv-nb-015 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="NB-015"><span class="dyn-srv">SRV</span>-NB-015</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="PS-201" data-search="srv-ps-201 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="PS-201"><span class="dyn-srv">SRV</span>-PS-201</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="PX-001" data-search="srv-px-001 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="PX-001"><span class="dyn-srv">SRV</span>-PX-001</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="TERM" data-search="srv-term corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="TERM"><span class="dyn-srv">SRV</span>-TERM</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-002" data-search="srv-ws-002 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-002"><span class="dyn-srv">SRV</span>-WS-002</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-008" data-search="srv-ws-008 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-008"><span class="dyn-srv">SRV</span>-WS-008</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-015" data-search="srv-ws-015 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-015"><span class="dyn-srv">SRV</span>-WS-015</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-020" data-search="srv-ws-020 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-020"><span class="dyn-srv">SRV</span>-WS-020</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-030" data-search="srv-ws-030 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-030"><span class="dyn-srv">SRV</span>-WS-030</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-041" data-search="srv-ws-041 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-041"><span class="dyn-srv">SRV</span>-WS-041</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-042" data-search="srv-ws-042 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-042"><span class="dyn-srv">SRV</span>-WS-042</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-201" data-search="srv-ws-201 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-201"><span class="dyn-srv">SRV</span>-WS-201</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-202" data-search="srv-ws-202 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-202"><span class="dyn-srv">SRV</span>-WS-202</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-204" data-search="srv-ws-204 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-204"><span class="dyn-srv">SRV</span>-WS-204</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-205" data-search="srv-ws-205 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-205"><span class="dyn-srv">SRV</span>-WS-205</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-208" data-search="srv-ws-208 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-208"><span class="dyn-srv">SRV</span>-WS-208</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-209" data-search="srv-ws-209 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-209"><span class="dyn-srv">SRV</span>-WS-209</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr><tr data-host-key="WS-211" data-search="srv-ws-211 corp (4) null призрак ad / списан">
+      <td><button type="button" class="host-select-btn" data-pick-host="WS-211"><span class="dyn-srv">SRV</span>-WS-211</button></td>
+      <td>CORP (4)</td>
+      <td class="mono">NULL</td>
+      <td><span class="badge badge-muted">НЕТ СВЯЗИ</span></td>
+      <td class="wrap-cell">Призрак AD / списан</td>
+    </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 4: ГИГИЕНА KSC (ПАКЕТЫ, ЗАДАЧИ, ПОЛИТИКИ)
+         ====================================================================== -->
+    <main id="tab-hygiene" class="steps tab-panel">
+      <div class="callout">
+        <strong>Золотое правило чистки KSC 12:</strong> сначала бэкап (задача <code>104</code>) → затем <strong>Задачи</strong> → затем <strong>Пакеты</strong> (через консоль KSC) → затем 2 <strong>папки-сироты на диске</strong> → затем <strong>Политики</strong>. Эталон пакетов Windows: <code>45</code> (KSWS 11.0.1.897), <code>57</code> (Agent 15.0.0.12912), <code>64</code> (KES 12.7.0.533 RU Lite).
+      </div>
+
+      <!-- Card 1: Packages -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Инсталляционные пакеты (23 в БД Packages + 4 папки на диске вне БД)</div>
+          <span class="env-tag">~2 ГБ к очистке</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-box" placeholder="Поиск пакета, версии, папки..." oninput="filterTable('pkg-tbl', this.value)">
+          <button type="button" class="ws-pick-btn active" onclick="filterAttr('pkg-tbl', 'data-act', 'all', this)">Все (24)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pkg-tbl', 'data-act', 'keep', this)">Оставить (5)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pkg-tbl', 'data-act', 'delete', this)">Удалить (14)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pkg-tbl', 'data-act', 'review', this)">Проверить (5)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table" id="pkg-tbl">
+            <thead><tr><th>ID</th><th>Пакет / Папка KLSHARE\Packages</th><th>ОС</th><th>МБ</th><th>Решение</th><th>Обоснование</th></tr></thead>
+            <tbody><tr data-act="keep" data-search="45 kaspersky security for windows server (ru) 11.0.1.897 win server wsee_11.0.1.897 эталон серверов (13 хостов + раскатка на px-002, vs-001/002)">
+      <td class="mono fw">45</td>
+      <td class="wrap-cell"><div><strong>Kaspersky Security for Windows Server (RU) 11.0.1.897</strong></div><div class="sub-cell mono">WSEE_11.0.1.897</div></td>
+      <td>Win Server</td>
+      <td class="mono">350.3</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Эталон серверов (13 хостов + раскатка на PX-002, VS-001/002)</td>
+    </tr><tr data-act="keep" data-search="57 ksc 15 network agent (ru) 15.0.0.12912 windows netagent_15.0.0.12912(1) единый эталон агента windows (совместим с ksc 12.2 и win 7/8.1/2008 r2/2012 r2)">
+      <td class="mono fw">57</td>
+      <td class="wrap-cell"><div><strong>KSC 15 Network Agent (RU) 15.0.0.12912</strong></div><div class="sub-cell mono">NetAgent_15.0.0.12912(1)</div></td>
+      <td>Windows</td>
+      <td class="mono">69.7</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Единый эталон Агента Windows (совместим с KSC 12.2 и Win 7/8.1/2008 R2/2012 R2)</td>
+    </tr><tr data-act="keep" data-search="64 kes для windows (12.7.0) (ru) (lite) 12.7.0.533 win ws kes_12.7.0.533(1) целевой эталон kes для боевых арм">
+      <td class="mono fw">64</td>
+      <td class="wrap-cell"><div><strong>KES для Windows (12.7.0) (RU) (Lite) 12.7.0.533</strong></div><div class="sub-cell mono">KES_12.7.0.533(1)</div></td>
+      <td>Win WS</td>
+      <td class="mono">379.6</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Целевой эталон KES для боевых АРМ</td>
+    </tr><tr data-act="keep" data-search="55 kes 12.0 для linux (ru) 12.0.0.6672 linux kesl_12.0.0.6672 актуальный пакет linux (смежный проект)">
+      <td class="mono fw">55</td>
+      <td class="wrap-cell"><div><strong>KES 12.0 для Linux (RU) 12.0.0.6672</strong></div><div class="sub-cell mono">kesl_12.0.0.6672</div></td>
+      <td>Linux</td>
+      <td class="mono">684.0</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Актуальный пакет Linux (смежный проект)</td>
+    </tr><tr data-act="keep" data-search="56 ksc network agent linux x64 rpm (ru) 15.0.0.12912 linux netagent_15.0.0.12912 эталон агента linux x64">
+      <td class="mono fw">56</td>
+      <td class="wrap-cell"><div><strong>KSC Network Agent Linux x64 rpm (RU) 15.0.0.12912</strong></div><div class="sub-cell mono">NetAgent_15.0.0.12912</div></td>
+      <td>Linux</td>
+      <td class="mono">44.5</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Эталон Агента Linux x64</td>
+    </tr><tr data-act="review" data-search="58 kes 11.3.0 для linux (ru) 11.3.0.7441 linux kesl_11.3.0.7441 удалить после перевода 207/210/222 на kesl 12.0">
+      <td class="mono fw">58</td>
+      <td class="wrap-cell"><div><strong>KES 11.3.0 для Linux (RU) 11.3.0.7441</strong></div><div class="sub-cell mono">kesl_11.3.0.7441</div></td>
+      <td>Linux</td>
+      <td class="mono">641.8</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Удалить после перевода 207/210/222 на KESL 12.0</td>
+    </tr><tr data-act="review" data-search="44 redcheckagent-2.6.8.5890 сторонний executable_package сторонний пакет redcheck; оставить при использовании">
+      <td class="mono fw">44</td>
+      <td class="wrap-cell"><div><strong>RedCheckAgent-2.6.8.5890</strong></div><div class="sub-cell mono">executable_package</div></td>
+      <td>Сторонний</td>
+      <td class="mono">7.9</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Сторонний пакет RedCheck; оставить при использовании</td>
+    </tr><tr data-act="review" data-search="48 jacarta единый клиент 2.13.11.3194 сторонний executable_package(1) сторонний пакет jacarta; оставить при использовании">
+      <td class="mono fw">48</td>
+      <td class="wrap-cell"><div><strong>Jacarta Единый клиент 2.13.11.3194</strong></div><div class="sub-cell mono">executable_package(1)</div></td>
+      <td>Сторонний</td>
+      <td class="mono">37.4</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Сторонний пакет JaCarta; оставить при использовании</td>
+    </tr><tr data-act="review" data-search="66/67 fix kesl.ini chmod / kesl-fix linux executable_package(2), fix kesl.ini... временный фикс прав kesl.ini из linux-миграции">
+      <td class="mono fw">66/67</td>
+      <td class="wrap-cell"><div><strong>Fix kesl.ini chmod / kesl-fix</strong></div><div class="sub-cell mono">executable_package(2), Fix kesl.ini...</div></td>
+      <td>Linux</td>
+      <td class="mono">5.6</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Временный фикс прав kesl.ini из Linux-миграции</td>
+    </tr><tr data-act="delete" data-search="33 агент администрирования ksc 11 (11.0.0.1131) windows netagent_11.0.0.1131(2) древний пакет 2019 г. сначала удалить задачу 323!">
+      <td class="mono fw">33</td>
+      <td class="wrap-cell"><div><strong>Агент администрирования KSC 11 (11.0.0.1131)</strong></div><div class="sub-cell mono">NetAgent_11.0.0.1131(2)</div></td>
+      <td>Windows</td>
+      <td class="mono">44.3</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Древний пакет 2019 г. Сначала удалить задачу 323!</td>
+    </tr><tr data-act="delete" data-search="37 агент администрирования ksc 12 (12.0.0.7734) windows netagent_12.0.0.7734 устаревший пакет 2021 г. сначала удалить задачу 405">
+      <td class="mono fw">37</td>
+      <td class="wrap-cell"><div><strong>Агент администрирования KSC 12 (12.0.0.7734)</strong></div><div class="sub-cell mono">NetAgent_12.0.0.7734</div></td>
+      <td>Windows</td>
+      <td class="mono">63.6</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Устаревший пакет 2021 г. Сначала удалить задачу 405</td>
+    </tr><tr data-act="delete" data-search="60 агент администрирования ksc windows 15.3.0.392 windows netagent_15.3.0.392 избыточная ветка для ksc 12.2 (задача 681 с ошибкой); унификация на 15.0">
+      <td class="mono fw">60</td>
+      <td class="wrap-cell"><div><strong>Агент администрирования KSC Windows 15.3.0.392</strong></div><div class="sub-cell mono">NetAgent_15.3.0.392</div></td>
+      <td>Windows</td>
+      <td class="mono">71.1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Избыточная ветка для KSC 12.2 (задача 681 с ошибкой); унификация на 15.0</td>
+    </tr><tr data-act="delete" data-search="38 kaspersky security 11 for windows server 11.0.0.480 win server wsee_11.0.0.480 устаревшая сборка ksws (заменена на 11.0.1.897)">
+      <td class="mono fw">38</td>
+      <td class="wrap-cell"><div><strong>Kaspersky Security 11 for Windows Server 11.0.0.480</strong></div><div class="sub-cell mono">WSEE_11.0.0.480</div></td>
+      <td>Win Server</td>
+      <td class="mono">130.1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Устаревшая сборка KSWS (заменена на 11.0.1.897)</td>
+    </tr><tr data-act="delete" data-search="49 kes для windows 11.9.0 (ru strong) 11.9.0.351 win ws kes_11.9.0.351 устаревшая eol-версия; удалить после задачи 464">
+      <td class="mono fw">49</td>
+      <td class="wrap-cell"><div><strong>KES для Windows 11.9.0 (RU Strong) 11.9.0.351</strong></div><div class="sub-cell mono">KES_11.9.0.351</div></td>
+      <td>Win WS</td>
+      <td class="mono">350.6</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Устаревшая EOL-версия; удалить после задачи 464</td>
+    </tr><tr data-act="delete" data-search="54 kes для windows 12.4.0 (ru lite) 12.4.0.467 win ws kes_12.4.0.467 промежуточная версия; удалить после задачи 510">
+      <td class="mono fw">54</td>
+      <td class="wrap-cell"><div><strong>KES для Windows 12.4.0 (RU Lite) 12.4.0.467</strong></div><div class="sub-cell mono">KES_12.4.0.467</div></td>
+      <td>Win WS</td>
+      <td class="mono">362.8</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Промежуточная версия; удалить после задачи 510</td>
+    </tr><tr data-act="delete" data-search="63 kes for windows 12.7.0 (en lite) 12.7.0.533 win ws kes_12.7.0.533 англоязычный дубль 12.7.0.533">
+      <td class="mono fw">63</td>
+      <td class="wrap-cell"><div><strong>KES for Windows 12.7.0 (EN Lite) 12.7.0.533</strong></div><div class="sub-cell mono">KES_12.7.0.533</div></td>
+      <td>Win WS</td>
+      <td class="mono">363.8</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Англоязычный дубль 12.7.0.533</td>
+    </tr><tr data-act="delete" data-search="65 kes для windows 12.7.0 (ru strong) 12.7.0.533 win ws kes_12.7.0.533(2) дубль strong encryption (удалить, если fde не используется)">
+      <td class="mono fw">65</td>
+      <td class="wrap-cell"><div><strong>KES для Windows 12.7.0 (RU Strong) 12.7.0.533</strong></div><div class="sub-cell mono">KES_12.7.0.533(2)</div></td>
+      <td>Win WS</td>
+      <td class="mono">379.7</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Дубль Strong encryption (удалить, если FDE не используется)</td>
+    </tr><tr data-act="delete" data-search="35/36 сервер exchange activesync / ios mdm 12.0.0.7734 mdm mdm4exchange, mdm4ios неиспользуемые мобильные пакеты 2021 г.">
+      <td class="mono fw">35/36</td>
+      <td class="wrap-cell"><div><strong>Сервер Exchange ActiveSync / iOS MDM 12.0.0.7734</strong></div><div class="sub-cell mono">MDM4Exchange, MDM4IOS</div></td>
+      <td>MDM</td>
+      <td class="mono">50.1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Неиспользуемые мобильные пакеты 2021 г.</td>
+    </tr><tr data-act="delete" data-search="41 ksc 12 network agent x64 deb 12.0.0.51 linux netagent_12.0.0.51(1) устаревший deb-агент 2021 г.">
+      <td class="mono fw">41</td>
+      <td class="wrap-cell"><div><strong>KSC 12 Network Agent x64 deb 12.0.0.51</strong></div><div class="sub-cell mono">NetAgent_12.0.0.51(1)</div></td>
+      <td>Linux</td>
+      <td class="mono">9.1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Устаревший deb-агент 2021 г.</td>
+    </tr><tr data-act="delete" data-search="59 ksc network agent linux aarch64 rpm 16.0.0.254 linux arm netagent_16.0.0.254 arm64 пакет (нет aarch64 хостов)">
+      <td class="mono fw">59</td>
+      <td class="wrap-cell"><div><strong>KSC Network Agent Linux aarch64 rpm 16.0.0.254</strong></div><div class="sub-cell mono">NetAgent_16.0.0.254</div></td>
+      <td>Linux ARM</td>
+      <td class="mono">78.9</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">ARM64 пакет (нет aarch64 хостов)</td>
+    </tr><tr data-act="delete" data-search="61 ksc network agent linux x64 rpm 15.3.0.392 linux netagent_15.3.0.392(1) дубль linux-агента (единый стандарт 15.0.0.12912)">
+      <td class="mono fw">61</td>
+      <td class="wrap-cell"><div><strong>KSC Network Agent Linux x64 rpm 15.3.0.392</strong></div><div class="sub-cell mono">NetAgent_15.3.0.392(1)</div></td>
+      <td>Linux</td>
+      <td class="mono">79.4</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Дубль Linux-агента (единый стандарт 15.0.0.12912)</td>
+    </tr><tr data-act="delete" data-search="disk [сирота] kes_11.1.0.15914(1) win ws kes_11.1.0.15914(1) нет в бд packages! удалить вручную с диска после бэкапа">
+      <td class="mono fw">DISK</td>
+      <td class="wrap-cell"><div><strong>[СИРОТА] KES_11.1.0.15914(1)</strong></div><div class="sub-cell mono">KES_11.1.0.15914(1)</div></td>
+      <td>Win WS</td>
+      <td class="mono">—</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Нет в БД Packages! Удалить вручную с диска после бэкапа</td>
+    </tr><tr data-act="delete" data-search="disk [сирота] ksc10_kes10sp1 windows ksc10_kes10sp1 нет в бд packages! рудимент ksc 10 — удалить вручную после бэкапа">
+      <td class="mono fw">DISK</td>
+      <td class="wrap-cell"><div><strong>[СИРОТА] KSC10_KES10SP1</strong></div><div class="sub-cell mono">KSC10_KES10SP1</div></td>
+      <td>Windows</td>
+      <td class="mono">—</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Нет в БД Packages! Рудимент KSC 10 — удалить вручную после бэкапа</td>
+    </tr><tr data-act="review" data-search="disk [служебные] webconsole / webconsole_1 ksc 12 webconsole, webconsole_1 нет в бд packages; служебные каталоги web console — не трогать">
+      <td class="mono fw">DISK</td>
+      <td class="wrap-cell"><div><strong>[СЛУЖЕБНЫЕ] WebConsole / WebConsole_1</strong></div><div class="sub-cell mono">WebConsole, WebConsole_1</div></td>
+      <td>KSC 12</td>
+      <td class="mono">—</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Нет в БД Packages; служебные каталоги Web Console — не трогать</td>
+    </tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 2: Tasks -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Ключевые задачи KSC 12 (зависшие, на удаление и рабочие)</div>
+          <span class="env-tag">Сначала задачи!</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-box" placeholder="Поиск задачи по ID или названию..." oninput="filterTable('tsk-tbl', this.value)">
+          <button type="button" class="ws-pick-btn active" onclick="filterAttr('tsk-tbl', 'data-act', 'all', this)">Все (12)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('tsk-tbl', 'data-act', 'delete', this)">Удалить (6)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('tsk-tbl', 'data-act', 'review', this)">Исправить (3)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('tsk-tbl', 'data-act', 'keep', this)">Оставить (3)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table" id="tsk-tbl">
+            <thead><tr><th>ID</th><th>Группа</th><th>Задача / Тип</th><th>Состояние</th><th>Решение</th><th>Комментарий</th></tr></thead>
+            <tbody><tr data-act="delete" data-search="275 управляемые добавление ключа kes windows 8.1 fail=7 (ошибка) 7× «ключ уже активен», на ws-014 — «истек срок». остановить и удалить">
+      <td class="mono fw">275</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Добавление ключа KES Windows 8.1</strong></div><div class="sub-cell mono">InstallKey (KES)</div></td>
+      <td class="mono">Fail=7 (ошибка)</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">7× «Ключ уже активен», на WS-014 — «Истек срок». Остановить и удалить</td>
+    </tr><tr data-act="delete" data-search="323 управляемые установка агента администрирования (11.0.0.1131) sch=4, ok=23, warn=1 древний агент 2019 г. в расписании (стучится на 4 linux). удалить перед пакетом 33">
+      <td class="mono fw">323</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Установка агента администрирования (11.0.0.1131)</strong></div><div class="sub-cell mono">Remote Install</div></td>
+      <td class="mono">Sch=4, Ok=23, Warn=1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Древний агент 2019 г. в расписании (стучится на 4 Linux). Удалить ПЕРЕД пакетом 33</td>
+    </tr><tr data-act="delete" data-search="405 набор устр. удаленная установка программы агент 12 ok=19, warn=1 устаревшая задача ksc 12. удалить перед пакетом 37">
+      <td class="mono fw">405</td>
+      <td>Набор устр.</td>
+      <td class="wrap-cell"><div><strong>Удаленная установка программы Агент 12</strong></div><div class="sub-cell mono">Remote Install</div></td>
+      <td class="mono">Ok=19, Warn=1</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Устаревшая задача KSC 12. Удалить ПЕРЕД пакетом 37</td>
+    </tr><tr data-act="delete" data-search="681 набор устр. установка агент ksc windows 15.3.0.392 fail=1 (srv-zakup) разовая неудавшаяся задача. удалить перед пакетом 60">
+      <td class="mono fw">681</td>
+      <td>Набор устр.</td>
+      <td class="wrap-cell"><div><strong>Установка Агент KSC Windows 15.3.0.392</strong></div><div class="sub-cell mono">Remote Install</div></td>
+      <td class="mono">Fail=1 (SRV-ZAKUP)</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Разовая неудавшаяся задача. Удалить ПЕРЕД пакетом 60</td>
+    </tr><tr data-act="delete" data-search="460 управляемые установка требуемых обновлений (vbox) fail=28 систематически падает на всех 28 устройствах">
+      <td class="mono fw">460</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Установка требуемых обновлений (Vbox)</strong></div><div class="sub-cell mono">SYSPATCH2</div></td>
+      <td class="mono">Fail=28</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Систематически падает на всех 28 устройствах</td>
+    </tr><tr data-act="delete" data-search="464, 510, ... разные разовые задачи kes 11.9 / 12.4 / отката / деинсталляции (132,330,340,348,530,668) неактивны разблокирует удаление пакетов 49 и 54">
+      <td class="mono fw">464, 510, ...</td>
+      <td>Разные</td>
+      <td class="wrap-cell"><div><strong>Разовые задачи KES 11.9 / 12.4 / отката / деинсталляции (132,330,340,348,530,668)</strong></div><div class="sub-cell mono">Install/Deinst</div></td>
+      <td class="mono">Неактивны</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+      <td class="wrap-cell">Разблокирует удаление пакетов 49 и 54</td>
+    </tr><tr data-act="review" data-search="536 управляемые установка ksc 15 network agent 15.0.0.12912 sch=8, ok=19, warn=1 эталон агента, но снять авторасписание на всю группу (стучится на linux)">
+      <td class="mono fw">536</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Установка KSC 15 Network Agent 15.0.0.12912</strong></div><div class="sub-cell mono">Remote Install</div></td>
+      <td class="mono">Sch=8, Ok=19, Warn=1</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Эталон Агента, но снять авторасписание на всю группу (стучится на Linux)</td>
+    </tr><tr data-act="review" data-search="329 servers обновление баз servers 11.0.1.897 ok=13 (inact=1 у 12) участить расписание (каждые 4–6 ч) для снятия флага inact=1">
+      <td class="mono fw">329</td>
+      <td>Servers</td>
+      <td class="wrap-cell"><div><strong>Обновление баз Servers 11.0.1.897</strong></div><div class="sub-cell mono">UpdateBases (WSEE)</div></td>
+      <td class="mono">Ok=13 (Inact=1 у 12)</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Участить расписание (каждые 4–6 ч) для снятия флага Inact=1</td>
+    </tr><tr data-act="review" data-search="398 сервер ksc рассылка отчетов fail=1 проверить smtp или отключить">
+      <td class="mono fw">398</td>
+      <td>Сервер KSC</td>
+      <td class="wrap-cell"><div><strong>Рассылка отчетов</strong></div><div class="sub-cell mono">EMAIL_REPORT</div></td>
+      <td class="mono">Fail=1</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+      <td class="wrap-cell">Проверить SMTP или отключить</td>
+    </tr><tr data-act="keep" data-search="491 управляемые активация программы servers 11 ok=13 рабочая активация ksws (сверить, что привязан key-new-01)">
+      <td class="mono fw">491</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Активация программы Servers 11</strong></div><div class="sub-cell mono">InstallKey (WSEE)</div></td>
+      <td class="mono">Ok=13</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Рабочая активация KSWS (сверить, что привязан KEY-NEW-01)</td>
+    </tr><tr data-act="keep" data-search="327 управляемые обновление арм ok=7 рабочее обновление баз kes">
+      <td class="mono fw">327</td>
+      <td>Управляемые</td>
+      <td class="wrap-cell"><div><strong>Обновление АРМ</strong></div><div class="sub-cell mono">updater (KES)</div></td>
+      <td class="mono">Ok=7</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Рабочее обновление баз KES</td>
+    </tr><tr data-act="keep" data-search="104, 105, 315 сервер ksc резервное копирование (104), загрузка баз (105), обслуживание бд (315) ok=1 критичные системные задачи; 104 запустить перед этапом 1!">
+      <td class="mono fw">104, 105, 315</td>
+      <td>Сервер KSC</td>
+      <td class="wrap-cell"><div><strong>Резервное копирование (104), Загрузка баз (105), Обслуживание БД (315)</strong></div><div class="sub-cell mono">System KSC</div></td>
+      <td class="mono">Ok=1</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+      <td class="wrap-cell">Критичные системные задачи; 104 запустить перед Этапом 1!</td>
+    </tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 3: Policies -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Политики KSC 12 (19 ACTIVE · 8 inactive)</div>
+          <span class="env-tag">13 к удалению</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-box" placeholder="Поиск политики по группе или продукту..." oninput="filterTable('pol-tbl', this.value)">
+          <button type="button" class="ws-pick-btn active" onclick="filterAttr('pol-tbl', 'data-act', 'all', this)">Все (27)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pol-tbl', 'data-act', 'delete', this)">Удалить (13)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pol-tbl', 'data-act', 'keep', this)">Оставить (9)</button>
+          <button type="button" class="ws-pick-btn" onclick="filterAttr('pol-tbl', 'data-act', 'review', this)">Пустые/Проверить (5)</button>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table" id="pol-tbl">
+            <thead><tr><th>PolId</th><th>Группа</th><th>Статус</th><th>Продукт</th><th>Название политики</th><th>Решение</th></tr></thead>
+            <tbody><tr data-act="keep" data-search="2 управляемые (0) 1103 agent (1.0) агент администрирования kaspersky security center active">
+      <td class="mono fw">2</td>
+      <td>Управляемые (0)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">1103 Agent (1.0)</td>
+      <td class="wrap-cell">Агент администрирования Kaspersky Security Center</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="37 arm orion (6) [1] kes (11.0) политика арм орион для kes 11.1.0 active">
+      <td class="mono fw">37</td>
+      <td>ARM Orion (6) [1]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика АРМ Орион для KES 11.1.0</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="40 servers (7) [10] wsee (10.1) политика для серверов(общая) active">
+      <td class="mono fw">40</td>
+      <td>Servers (7) [10]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">WSEE (10.1)</td>
+      <td class="wrap-cell">Политика для серверов(общая)</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="56 dmz (13) [3] wsee (10.1) политика для серверов(dmz) active">
+      <td class="mono fw">56</td>
+      <td>DMZ (13) [3]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">WSEE (10.1)</td>
+      <td class="wrap-cell">Политика для серверов(DMZ)</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="41 db (16) [1] wsee (10.1) политика для серверов 1c active">
+      <td class="mono fw">41</td>
+      <td>DB (16) [1]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">WSEE (10.1)</td>
+      <td class="wrap-cell">Политика для серверов 1C</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="85 workstations (23) [10] kes (11.0) kaspersky endpoint security для windows 12.7.0 active">
+      <td class="mono fw">85</td>
+      <td>Workstations (23) [10]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Kaspersky Endpoint Security для Windows 12.7.0</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="78 workstations (23) kesl (11.3) kes 11.3.0 для linux active">
+      <td class="mono fw">78</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">kesl (11.3)</td>
+      <td class="wrap-cell">KES 11.3.0 для Linux</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="82 workstations (23) kesl (12.0) kes 12.0 для linux active">
+      <td class="mono fw">82</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">kesl (12.0)</td>
+      <td class="wrap-cell">KES 12.0 для Linux</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="keep" data-search="74 apps (30) [1] kes (11.0) политика для appservers active">
+      <td class="mono fw">74</td>
+      <td>AppS (30) [1]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика для AppServers</td>
+      <td><span class="badge badge-ok">ОСТАВИТЬ</span></td>
+    </tr><tr data-act="review" data-search="79 управляемые (0) kesl (11.3) групповая политика active">
+      <td class="mono fw">79</td>
+      <td>Управляемые (0)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">kesl (11.3)</td>
+      <td class="wrap-cell">Групповая политика</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+    </tr><tr data-act="review" data-search="36 orion (5) [пустая] kes (11.0) политика сервера орион для kes 11.5.0 active">
+      <td class="mono fw">36</td>
+      <td>Orion (5) [пустая]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика сервера Орион для KES 11.5.0</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+    </tr><tr data-act="review" data-search="38 admins (14) [пустая] kes (11.0) политика для admins (kes 11.5.0) active">
+      <td class="mono fw">38</td>
+      <td>Admins (14) [пустая]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика для Admins (KES 11.5.0)</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+    </tr><tr data-act="review" data-search="35 top-managers (17) [пустая] kes (11.0) политика для рабочих станций tm (kes 11.5.0) active">
+      <td class="mono fw">35</td>
+      <td>Top-managers (17) [пустая]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика для рабочих станций TM (KES 11.5.0)</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+    </tr><tr data-act="review" data-search="67 guests (26) [пустая] kes (11.0) kes для windows (12.0.0)_guest active">
+      <td class="mono fw">67</td>
+      <td>Guests (26) [пустая]</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">KES для Windows (12.0.0)_guest</td>
+      <td><span class="badge badge-warn">ПРОВЕРИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="59 servers (7) wsee (10.0) политика для серверов(общая)10.0 [дубль] active">
+      <td class="mono fw">59</td>
+      <td>Servers (7)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">WSEE (10.0)</td>
+      <td class="wrap-cell">Политика для серверов(общая)10.0 [дубль]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="6 servers (7) kes (10.2.1) политика для серверов [лишний kes] active">
+      <td class="mono fw">6</td>
+      <td>Servers (7)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (10.2.1)</td>
+      <td class="wrap-cell">Политика для серверов [лишний KES]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="71 servers (7) kes (11.0) kes для windows (12.0.0)_ws_2023 [лишний kes] active">
+      <td class="mono fw">71</td>
+      <td>Servers (7)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">KES для Windows (12.0.0)_WS_2023 [лишний KES]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="61 db (16) wsee (10.0) политика для серверов 1c 10.0 [дубль] active">
+      <td class="mono fw">61</td>
+      <td>DB (16)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">WSEE (10.0)</td>
+      <td class="wrap-cell">Политика для серверов 1C 10.0 [дубль]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="77 workstations (23) kesl (11.2) kes 11.2.0 для linux ws [устарела] active">
+      <td class="mono fw">77</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-ok">ACTIVE</span></td>
+      <td class="mono">kesl (11.2)</td>
+      <td class="wrap-cell">KES 11.2.0 для Linux WS [устарела]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="49 управляемые (0) kes (11.0) kes 10 mr1 для windows (конвертированная) inactive">
+      <td class="mono fw">49</td>
+      <td>Управляемые (0)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">KES 10 MR1 для Windows (конвертированная)</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="66 управляемые (0) kesl (11.2) групповая политика inactive">
+      <td class="mono fw">66</td>
+      <td>Управляемые (0)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">kesl (11.2)</td>
+      <td class="wrap-cell">Групповая политика</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="80 управляемые (0) kesl (12.1) групповая политика inactive">
+      <td class="mono fw">80</td>
+      <td>Управляемые (0)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">kesl (12.1)</td>
+      <td class="wrap-cell">Групповая политика</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="69 workstations (23) kes (11.0) kes для windows (12.0.0)_ws_2023 inactive">
+      <td class="mono fw">69</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">KES для Windows (12.0.0)_WS_2023</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="84 workstations (23) kes (11.0) kes для windows (12.7.0) [дубль] inactive">
+      <td class="mono fw">84</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">KES для Windows (12.7.0) [дубль]</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="76 workstations (23) kes (11.0) политика для рабочих станций (kes 12.5.0) inactive">
+      <td class="mono fw">76</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика для рабочих станций (KES 12.5.0)</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="81 workstations (23) kesl (11.4) kes 11.4.0 для linux inactive">
+      <td class="mono fw">81</td>
+      <td>Workstations (23)</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">kesl (11.4)</td>
+      <td class="wrap-cell">KES 11.4.0 для Linux</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr><tr data-act="delete" data-search="64 uninstall (25) [пустая] kes (11.0) политика для traning рабочих станций (kes 11.5.0) inactive">
+      <td class="mono fw">64</td>
+      <td>Uninstall (25) [пустая]</td>
+      <td><span class="badge badge-muted">inactive</span></td>
+      <td class="mono">KES (11.0)</td>
+      <td class="wrap-cell">Политика для Traning рабочих станций (KES 11.5.0)</td>
+      <td><span class="badge badge-err">УДАЛИТЬ</span></td>
+    </tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 5: ROADMAP (ВЫПОЛНЕННЫЙ АУДИТ + ЭТАПЫ 0-5 ЧИСТКИ И СТАНДАРТИЗАЦИИ)
+         ====================================================================== -->
+    <main id="tab-roadmap" class="steps tab-panel">
+      <div class="roadmap-bar">
+        <div class="roadmap-progress-wrap">
+          <strong>Общий прогресс:</strong>
+          <div class="progress-track"><div id="roadmapFill" class="progress-fill"></div></div>
+          <span id="roadmapCount" class="mono">7 / 28</span>
+        </div>
+        <button type="button" id="resetChecksBtn" class="clear-btn">Сбросить отметки</button>
+      </div>
+
+      <div class="section-divider">План безопасной чистки и стандартизации (Этапы 0–5)</div>
+      
+      <section class="step" data-phase-card="0">
+        <div class="step-head">
+          <div class="step-title"><span class="num">0</span>Этап 0. Подготовка и точка отката (обязательно до правок)</div>
+          <span class="env-tag">Safety First</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s0_1">
+            <span class="check-text">
+              <strong>Запустить задачу 104 («Резервное копирование данных Сервера администрирования»)</strong>
+              <span class="check-sub">Дождаться статуса «Выполнено» — это точка отката БД KAV, ключей, задач и политик.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s0_2">
+            <span class="check-text">
+              <strong>Проверить наличие файла бэкапа и зафиксировать базу по месту на C: (29.94 ГБ)</strong>
+              <span class="check-sub">Контрольная точка перед очисткой ~2 ГБ устаревших инсталляционных пакетов.</span>
+            </span>
+          </li></ul>
+      </section>
+      <section class="step" data-phase-card="1">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Этап 1. Трек 1 — Защита резерва лицензий и ликвидация KEY-MAIN-01</div>
+          <span class="env-tag">Трек 1 · Лицензии</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s1_1">
+            <span class="check-text">
+              <strong>Перенести <span class="dyn-srv">SRV</span>-WS-014 из Workstations (23) в Нераспределённые / карантин</strong>
+              <span class="check-sub">Критично: машина выключена с 2026-12-04; при включении в Workstations может забрать лицензию до триажа.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s1_2">
+            <span class="check-text">
+              <strong>В свойствах ключа <span class="dyn-keynew">KEY-NEW-01</span> (nId=30) временно СНЯТЬ автораспределение (Auto=1 → 0)</strong>
+              <span class="check-sub">Защищает резерв из 15 лицензий от случайного расхода на пограничные машины.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s1_3">
+            <span class="check-text">
+              <strong>Остановить и полностью удалить задачу 275 («Добавление ключа KES Windows 8.1»)</strong>
+              <span class="check-sub">Убирает 7 постоянных ошибок «Ключ уже активен» и хвосты старой активации.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s1_4">
+            <span class="check-text">
+              <strong>Проверить задачу 491 («Активация программы Servers 11»): привязан именно <span class="dyn-keynew">KEY-NEW-01</span></strong>
+              <span class="check-sub">Исключает возврат истёкшего ключа на серверы.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s1_5">
+            <span class="check-text">
+              <strong>Удалить истёкший ключ <span class="dyn-keyold">KEY-MAIN-01</span> (nId=24) из хранилища лицензий KSC 12</strong>
+              <span class="check-sub">Подтвердить удаление из хранилища, чтобы старый ключ полностью исчез с сервера.</span>
+            </span>
+          </li></ul>
+      </section>
+      <section class="step" data-phase-card="2">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Этап 2. Трек 2 — Защита серверов и обновление баз KSWS</div>
+          <span class="env-tag">Трек 2 · Серверы</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s2_1">
+            <span class="check-text">
+              <strong>Участить расписание задачи 329 («Обновление баз Servers 11.0.1.897») до 1 раза в 4–6 ч</strong>
+              <span class="check-sub">Запустить вручную и убедиться, что флаг Inact=1 снялся со всех 13 серверов KSWS.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s2_2">
+            <span class="check-text">
+              <strong>Установить KSWS 11.0.1.897 (пакет Id=45) на <span class="dyn-srv">SRV</span>-PX-002 и <span class="dyn-srv">SRV</span>-VS-002 + <span class="dyn-keynew">KEY-NEW-01</span></strong>
+              <span class="check-sub">Закрывает критичную брешь на двух живых серверах (+2 лицензии).</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s2_3">
+            <span class="check-text">
+              <strong>Восстановить связь Агента на <span class="dyn-srv">SRV</span>-VS-001 (молчит с 03.2025) и установить KSWS 11.0.1.897</strong>
+              <span class="check-sub">Проверить службу klnagent / klnagchk / переустановить пакет Id=57 Agent 15.0 (+1 лицензия).</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s2_4">
+            <span class="check-text">
+              <strong>Проверить роль <span class="dyn-srv">SRV</span>-as-004 (живой 2026-12-08 без Агента)</strong>
+              <span class="check-sub">Если сервер в работе — поставить Agent 15.0 (Id=57) + KSWS 11.0.1.897 (+1 лицензия).</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s2_5">
+            <span class="check-text">
+              <strong>По <span class="dyn-srv">SRV</span>-AS-002 (AppS, EOL KES 11.9.0.351): перевести на KSWS 11.0.1 (или KES 12.7)</strong>
+              <span class="check-sub">После сверки исключений приложений (лицензия <span class="dyn-keynew">KEY-NEW-01</span> уже активна, доп. ключ не нужен).</span>
+            </span>
+          </li></ul>
+      </section>
+      <section class="step" data-phase-card="3">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Этап 3. Гигиена KSC (строгий порядок: Задачи → Пакеты → Диск → Политики)</div>
+          <span class="env-tag">Гигиена KSC</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s3_1">
+            <span class="check-text">
+              <strong>Удалить устаревшие и сломанные задачи (323, 405, 681, 460, 464, 510, 132, 330, 340, 348, 530, 668)</strong>
+              <span class="check-sub">Сначала задачи, чтобы разблокировать удаление связанных с ними пакетов.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s3_2">
+            <span class="check-text">
+              <strong>В задаче 536 (Agent 15.0.0.12912, Sch=8) отключить авторасписание на всю группу «Управляемые»</strong>
+              <span class="check-sub">Останавливает холостые попытки установки Windows-агента на Linux-хосты.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s3_3">
+            <span class="check-text">
+              <strong>Удалить устаревшие пакеты через KSC: Id 33, 37, 60, 38, 49, 54, 63, 65 (если FDE не нужен), 35, 36, 41, 59, 61</strong>
+              <span class="check-sub">Оставляет 3 эталона Windows (45, 57, 64) и освобождает ~2 ГБ на диске C:.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s3_4">
+            <span class="check-text">
+              <strong>Вручную удалить 2 папки-сироты с диска: KES_11.1.0.15914(1) и KSC10_KES10SP1</strong>
+              <span class="check-sub">В каталоге KLSHARE\Packages. Папки WebConsole и WebConsole_1 НЕ трогать.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s3_5">
+            <span class="check-text">
+              <strong>Удалить 8 неактивных политик (49, 66, 80, 69, 84, 76, 81, 64) и дубли (59, 6, 71, 61, 77)</strong>
+              <span class="check-sub">Оставляет по одной понятной рабочей политике на продукт в каждой группе.</span>
+            </span>
+          </li></ul>
+      </section>
+      <section class="step" data-phase-card="4">
+        <div class="step-head">
+          <div class="step-title"><span class="num">4</span>Этап 4. Трек 3 — Стандартизация боевых АРМ и триаж пограничных станций</div>
+          <span class="env-tag">Трек 3 · АРМ</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s4_1">
+            <span class="check-text">
+              <strong>Обновить KES на 3 боевых станциях до 12.7.0.533 (Id=64): <span class="dyn-srv">SRV</span>-WS-009, <span class="dyn-srv">SRV</span>-WS-018, <span class="dyn-srv">SRV</span>-WS-010</strong>
+              <span class="check-sub">Закрывает EOL 11.9 и 12.4; ключи <span class="dyn-keynew">KEY-NEW-01</span> на них уже активны.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s4_2">
+            <span class="check-text">
+              <strong>Провести инвентаризацию 6 пограничных АРМ: <span class="dyn-srv">SRV</span>-WS-005, 007, 012, 013, 014, 019</strong>
+              <span class="check-sub">По каждой принять решение: в бой (+<span class="dyn-keynew">KEY-NEW-01</span> + KES 12.7) или на разбор данных и списание без ключа.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s4_3">
+            <span class="check-text">
+              <strong>Вычистить 22 AD-призрака в CORP (4) и запись Secure Mail Gateway (2021 г.)</strong>
+              <span class="check-sub">После сверки с Active Directory.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="s4_4">
+            <span class="check-text">
+              <strong>Сверить лицензии Linux-хостов <span class="dyn-srv">SRV</span>-ws-207, <span class="dyn-srv">SRV</span>-ws-210 и <span class="dyn-srv">SRV</span>-ws-222</strong>
+              <span class="check-sub">В резерве заложено до 2–3 ключей <span class="dyn-keynew">KEY-NEW-01</span>.</span>
+            </span>
+          </li></ul>
+      </section>
+      <section class="step" data-phase-card="5">
+        <div class="step-head">
+          <div class="step-title"><span class="num">5</span>Этап 5. Финальная верификация (Read-Only)</div>
+          <span class="env-tag">Контроль</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="s5_1">
+            <span class="check-text">
+              <strong>Выполнить контрольный SQL-срез из вкладки «Проверки» (блок 5)</strong>
+              <span class="check-sub">Подтвердить: 0 записей <span class="dyn-keyold">KEY-MAIN-01</span>, 100% серверов на KSWS 11.0.1 с Inact=0, чистый список Packages.</span>
+            </span>
+          </li></ul>
+      </section>
+
+      <div class="section-divider">Выполненный Read-Only аудит (Шаги 1–8 · Итоговые команды и выводы)</div>
+      
+      <section class="step step-done" data-rm-step="rm_a1">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a1" checked>
+            <span>Шаг 1. Первичный срез активных Windows-хостов и лицензий (v_akpub_host, v_lickeyhosts)</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a1" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a1"></pre>
+          </div>
+          <details class="expected" open>
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Выявлено 29 активных Windows-хостов (17 серверов + 12 АРМ) и 1 запись с <code>Nagent=0</code> (<code>SRV-as-004</code>). На 6 станциях Win 8.1 висит истёкший ключ, на 3 серверах ключ отсутствует.
+              <pre class="real-out">ActiveWinHosts = 29 (16 WS 2012 R2, 1 WS 2008 R2, 1 Win 7, 10 Win 8.1, 1 Win 10/11 build 26300); UpdAgt = 0
+InactiveWinCount = 1 (SRV-as-004)
+KEY-MAIN-01 | KES  | 2026-11-11 | 6 hosts (SRV-WS-005, 007, 012, 013, 014, 019)
+KEY-NEW-01  | KES  | 2029-12-11 | 7 hosts
+KEY-NEW-01  | WSEE | 2029-12-11 | 13 hosts
+Без ключа (NULL): SRV-PX-002, SRV-VS-001, SRV-VS-002</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a2">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a2" checked>
+            <span>Шаг 2. Инвентаризация установленных продуктов Kaspersky (v_akpub_application)</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a2" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a2"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Серверы почти полностью унифицированы на <code>KSWS 11.0.1.897</code> (13 шт.), на станциях — 4 ветки KES (<code>11.9 / 12.4 / 12.7 / 12.10</code>) и 2 ветки Агента (<code>15.0 / 15.3</code>). 3 сервера без АВ.
+              <pre class="real-out">KSWS 11.0.1.897 : 13 серверов (DMZ-MS/NS/OM/PX-001, SRV-AD-001/002, SRV-AS-001, SRV-AV-001, SRV-BS/DB/FS/PS-001, SRV-SS-002)
+KES Windows     : 12.10.0.466 (ARMSECURITY), 12.7.0.533 (5 АРМ), 12.4.0.467 (3 АРМ), 11.9.0.351 (SRV-AS-002 + 3 АРМ)
+Только Агент    : SRV-PX-002, SRV-VS-001, SRV-VS-002 (АВ отсутствует)
+Неактивная      : nId=151 SRV-as-004 &lt;Microsoft Windows&gt; Nagent=0</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a4">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a4" checked>
+            <span>Шаг 4. Статус защиты/баз (RTP, Inact) и реестр задач KSC</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a4" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a4"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Все 7 хостов с KES + новым ключом актуальны (<code>St=3, Inact=0</code>). У 12 из 13 серверов KSWS висит <code>Inact=1</code> (обновляются раз в сутки). Найдены проблемные задачи <code>275, 323, 460, 536, 681</code>.
+              <pre class="real-out">KES + KEY-NEW-01 (7)  : St=3, RTP=1, BasesDate=2026-12-07 18:46, Inact=0
+KSWS 11.0.1.897 (13)  : St=3, RTP=1; DMZ-PX-001 Inact=0 (22:06), 12 серверов Inact=1 (05:31)
+KES + KEY-MAIN-01 (6) : St=0, Inact=1; базы заморожены (2026-11-09 / 2026-07-23 / 2026-08-11)
+Задачи с ошибками/Sch : 275 (Fail=7), 323 (Agent 11, Sch=4), 536 (Agent 15.0, Sch=8), 460 (Vbox, Fail=28), 681 (Fail=1)</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a5">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a5" checked>
+            <span>Шаг 5. Хранилище ключей (v_lickey), инсталляционные пакеты (Packages) и политики</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a5" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a5"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              У <code>KEY-NEW-01</code> лимит 37, занято 22, резерв 15, включён риск-флаг <code>Auto=1</code>. В БД 23 пакета (~3.45 ГБ, включая 4 версии Агента Windows) и 27 политик.
+              <pre class="real-out">nId=24 | KEY-MAIN-01 | Lim=50 | Exp=2026-11-11 | Inst=0 | Auto=0 | Allow=1 | CurHst=6
+nId=29 | KEY-MASKED  | Lim=37 | Exp=2029-12-11 | Inst=1 | Auto=1 | Allow=1 | Security Center
+nId=30 | KEY-NEW-01  | Lim=37 | Exp=2029-12-11 | Inst=1 | Auto=1 | Allow=1 | CurHst=22 (резерв 15)
+Packages: 23 пакета (4 Агента Win, 5 KES Win, 2 KSWS, 2 MDM, 8 Linux, 2 сторонних) | Policies: 27 шт.</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a6">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a6" checked>
+            <span>Шаг 6. Сквозной баланс лицензий (Win+Linux) и расшифровка ошибок задач 275/681/323</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a6" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a6"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Баланс сошёлся до единицы: 22 занятых ключа = 20 Windows + 2 Linux (<code>203, 206</code>). 5 из 6 станций со старым ключом изолированы в <code>CORP (4)</code>, и только <code>WS-014</code> сидит в <code>Workstations</code>.
+              <pre class="real-out">KEY-NEW-01 (22): 13 WSEE + 1 KES (SRV-AS-002) + 6 KES WS + 2 kesl Linux (SRV-ws-203, 206)
+KEY-MAIN-01 (6): 5 в GrpId=4 CORP (WS-005/007/012/013/019) + 1 в GrpId=23 Workstations (WS-014)
+Task 275: 7× «Ключ уже активен» (2026-12-07), WS-014 «Истек срок действия лицензии» (2026-12-02)
+Task 323 (Agent 11): 23× установлена, 1× в составе KSC 12, 4× «Неподдерживаемая версия ОС» (Linux)</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a7">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a7" checked>
+            <span>Шаг 7. Дерево групп, нераспределённая зона, активные политики и резервные ключи</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a7" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a7"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Резервных привязок ключей (<code>Cur=0</code>) нет. Выделены 8 полностью отключённых политик и 5 пустых управляемых групп. В <code>CORP (4)</code> найдены 22 «призрака» без Агента, а <code>SRV-as-004</code> живой в сети.
+              <pre class="real-out">Reserve key bindings (Cur=0): 0
+Policies: 19 ACTIVE, 8 inactive (PolId 49, 66, 80, 69, 84, 76, 81, 64)
+Empty groups: Orion (5), Admins (14), Top-managers (17), Uninstall (25), Guests (26)
+No-Agent hosts: SRV-as-004 (vis 2026-12-08), Secure Mail Gateway (2021-03-31), 22 AD-призрака в CORP (4)</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="step step-done" data-rm-step="rm_a8">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_a8" checked>
+            <span>Шаг 8. Ревизия шары KLSHARE, свободного места на C: и папок-сирот на диске</span>
+          </div>
+          <span class="env-tag">KSC · CMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · DIR/FSUTIL ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_a8" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_a8"></pre>
+          </div>
+          <details class="expected" open>
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              На диске <code>C:</code> свободно <code>29.94 ГБ</code> из <code>149.66 ГБ</code> (20%). В <code>KLSHARE\Packages</code> обнаружено 27 папок против 23 в БД: 2 папки-сироты на удаление + 2 служебных каталога WebConsole.
+              <pre class="real-out">KLSHARE : C:\ProgramData\KasperskyLab\adminkit\1093\.working\share (Все, READ)
+Disk C: : 32 146 845 696 / 160 692 170 752 байт свободно (~29.94 / 149.66 ГБ, 20.0%)
+Вне БД  : KES_11.1.0.15914(1) [сирота], KSC10_KES10SP1 [сирота], WebConsole, WebConsole_1 [не трогать]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 6: ГЕНЕРАТОР КОМАНД ПРОВЕРКИ (ИЗ ПЛЕЙСХОЛДЕРОВ)
+         ====================================================================== -->
+    <main id="tab-checks" class="steps tab-panel">
+      <!-- Check 1: Single-host SQL passport -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Точечный SQL-срез выбранного хоста (группа, агент, АВ, базы, ключ, ошибки задач)</div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <p class="note">Динамически подставляет выбранный хост из панели плейсхолдеров (или клика по таблице). Выводит данные в консоль и копирует в буфер обмена.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_host_sql" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_host_sql"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый эталон после работ</summary>
+            <div class="expected-body">
+              Целевая группа (<code>Servers/DMZ/DB/VS</code> или <code>Workstations</code>), <code>Nagent = 15.0.0.12912</code>, <code>St = 3</code>, <code>RTP = 1</code>, <code>Inact = 0</code>, ключ <code><span class="dyn-keynew">KEY-NEW-01</span></code> (до <code>2029-12-11</code>).
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 2: License balance Win + Linux -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Быстрая сверка баланса лицензий и автораспределения (Win + Linux)</div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <p class="note">Запускать после Этапа 1 (удаление <code><span class="dyn-keyold">KEY-MAIN-01</span></code> и снятие <code>Auto=1</code>) и после каждой выдачи ключа на серверы или АРМ.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_lic_bal" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_lic_bal"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат после Этапа 1</summary>
+            <div class="expected-body">
+              Ключ <code><span class="dyn-keyold">KEY-MAIN-01</span></code> (<code>nId=24</code>) отсутствует в <code>v_lickey</code>; у <code><span class="dyn-keynew">KEY-NEW-01</span></code> стоит <code>Auto=0</code>, и количество <code>CurHst</code> растёт только на те хосты, куда вы выдали ключ вручную.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 3: Network & Agent Diagnostics (for SRV-VS-001 etc.) -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Диагностика сетевой доступности и Агента (для молчащих хостов вроде VS-001)</div>
+          <span class="env-tag">CMD · Сеть / klnagchk</span>
+        </div>
+        <p class="note">Блок А выполняется с сервера KSC до выбранного хоста (проверка DNS/ICMP/SMB). Блок Б — локально в <code>cmd.exe</code> на проблемном Windows-сервере (статус службы <code>klnagent</code> и утилита <code>klnagchk</code>).</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ БЛОК А · С KSC ДО ВЫБРАННОГО ХОСТА · CMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_net_ksc" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_net_ksc"></pre>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ БЛОК Б · ЛОКАЛЬНО НА ПРОБЛЕМНОМ СЕРВЕРЕ · CMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_klnagchk" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_klnagchk"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Что смотреть в выводе klnagchk</summary>
+            <div class="expected-body">
+              Служба <code>klnagent</code> в состоянии <code>RUNNING</code>, попытка соединения с сервером администрирования (порты <code>13000</code>/<code>14000</code>) завершена успешно, версия Агента <code>15.0.0.12912</code>. Если сломан сертификат или служба не стартует — переустановить поверх пакетом <code>Id=57</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 4: KLSHARE & Disk Space -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">4</span>Контроль диска C: и каталога KLSHARE\Packages после чистки пакетов</div>
+          <span class="env-tag">KSC · CMD</span>
+        </div>
+        <p class="note">Показывает освобождённый объём на диске <code>C:</code> и подтверждает отсутствие папок-сирот <code>KES_11.1.0.15914(1)</code> и <code>KSC10_KES10SP1</code>.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · FSUTIL + DIR ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_klshare" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_klshare"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Check 5: Final Post-Cleanup Audit SQL -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">5</span>Финальная верификация (Этап 5): лицензии, пакеты и защита всего Windows-парка</div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <p class="note">Итоговый read-only срез после завершения всех этапов плана для закрытия работ и обновления паспорта.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · FINAL VERIFY ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_final_sql" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_final_sql"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Критерии приёмки</summary>
+            <div class="expected-body">
+              1) <code><span class="dyn-keyold">KEY-MAIN-01</span></code> отсутствует в <code>v_lickey</code>.<br>
+              2) Все 17 Windows-серверов под защитой <code>KSWS 11.0.1.897</code>, <code>St=3</code>, <code>Inact=0</code>, ключ <code><span class="dyn-keynew">KEY-NEW-01</span></code>.<br>
+              3) В <code>Packages</code> остались только эталонные дистрибутивы Windows (<code>45, 57, 64</code>) + актуальные Linux/сторонние.<br>
+              4) На боевых АРМ нет EOL-версий <code>KES 11.9 / 12.4</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+<script>
+    (function () {
+      'use strict';
+
+      const THEME_STORAGE_KEY = 'ksc12_win_passport_theme_v2';
+      const CHECKS_STORAGE_KEY = 'ksc12_win_passport_checks_v2';
+
+      const DEFAULTS = {
+        srv_prefix: 'SRV',
+        target_host: 'PX-002',
+        ip_octet: 'X',
+        key_new: 'KEY-NEW-01'
+      };
+
+      const DEFAULT_CHECKS = {"rm_a1": true, "rm_a2": true, "rm_a4": true, "rm_a5": true, "rm_a6": true, "rm_a7": true, "rm_a8": true, "s0_1": false, "s0_2": false, "s1_1": false, "s1_2": false, "s1_3": false, "s1_4": false, "s1_5": false, "s2_1": false, "s2_2": false, "s2_3": false, "s2_4": false, "s2_5": false, "s3_1": false, "s3_2": false, "s3_3": false, "s3_4": false, "s3_5": false, "s4_1": false, "s4_2": false, "s4_3": false, "s4_4": false, "s5_1": false};
+      const CMDS = {"rm_a1": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. ACTIVE WINDOWS HOSTS ==='; SELECT nId, wstrDisplayName AS Host, CAST((CAST(nIp AS bigint) & CAST(4278190080 AS bigint))/16777216 AS varchar)+'.'+CAST((CAST(nIp AS bigint) & 16711680)/65536 AS varchar)+'.'+CAST((CAST(nIp AS bigint) & 65280)/256 AS varchar)+'.'+CAST((CAST(nIp AS bigint) & 255) AS varchar) AS IP, wstrOSName AS OS, nOsBuildNumber AS Build, nOsReleaseID AS Rel, qwNagentBuild AS Nagent, CONVERT(varchar(16), tmLastNagentConnected, 120) AS LastConn, bHasUpadateAgent AS UpdAgt FROM v_akpub_host WHERE qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(wstrOSName,'')) > 0 ORDER BY wstrDisplayName; PRINT ''; PRINT '=== 2. INACTIVE WINDOWS RECORDS COUNT ==='; SELECT COUNT(*) AS InactiveWinCount FROM v_akpub_host WHERE ISNULL(qwNagentBuild,0) = 0 AND CHARINDEX('Windows', ISNULL(wstrOSName,'')) > 0; PRINT ''; PRINT '=== 3. ACTIVE WINDOWS LICENSES (SUMMARY) ==='; SELECT l.strSerial, l.strProduct, CONVERT(varchar(10), l.tmExpirationTime, 120) AS ExpDate, COUNT(*) AS Hosts FROM v_lickeyhosts l INNER JOIN v_akpub_host h ON l.wstrHostDisplayName = h.wstrDisplayName WHERE l.bIsCurrent = 1 AND h.qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(h.wstrOSName,'')) > 0 GROUP BY l.strSerial, l.strProduct, CONVERT(varchar(10), l.tmExpirationTime, 120) ORDER BY ExpDate, l.strSerial; PRINT ''; PRINT '=== 4. ACTIVE KEYS BY HOST ==='; SELECT h.wstrDisplayName AS Host, l.strSerial, l.strProduct, CONVERT(varchar(10), l.tmExpirationTime, 120) AS ExpDate FROM v_akpub_host h LEFT JOIN v_lickeyhosts l ON l.wstrHostDisplayName = h.wstrDisplayName AND l.bIsCurrent = 1 WHERE h.qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(h.wstrOSName,'')) > 0 ORDER BY h.wstrDisplayName, l.strProduct;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a2": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. INSTALLED KASPERSKY PRODUCTS (ACTIVE WIN HOSTS) ==='; SELECT h.wstrDisplayName AS Host, a.wstrDisplayName AS Product, a.wstrBuild AS Build, CONVERT(varchar(10), a.tmInstallDate, 120) AS InstDate FROM v_akpub_host h LEFT JOIN v_akpub_application a ON a.nHostId = h.nId AND (a.wstrPublisher LIKE '%Kaspersky%' OR a.wstrDisplayName LIKE '%Kaspersky%') WHERE h.qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(h.wstrOSName,'')) > 0 ORDER BY h.wstrDisplayName, a.wstrDisplayName; PRINT ''; PRINT '=== 2. INACTIVE WINDOWS RECORD ==='; SELECT nId, wstrDisplayName AS Host, wstrOSName AS OS, qwNagentBuild AS Nagent, CONVERT(varchar(16), tmLastNagentConnected, 120) AS LastConn FROM v_akpub_host WHERE ISNULL(qwNagentBuild,0) = 0 AND CHARINDEX('Windows', ISNULL(wstrOSName,'')) > 0;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a4": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. AV PROTECTION & BASES STATUS (ACTIVE WIN HOSTS) ==='; SELECT h.wstrDisplayName AS Host, p.wstrProductDisplayName AS Product, p.wstrProductBuildNumber AS Build, p.nState AS St, p.bHasRtp AS RTP, p.bRebootRequired AS Reb, CONVERT(varchar(16), p.tmAvbasesDate, 120) AS BasesDate, CONVERT(varchar(16), p.tmLastUpdate, 120) AS LastUpd, i.bHasInactualAvBases AS Inact FROM v_akpub_host h LEFT JOIN v_akpub_hst_prdstate p ON p.nHost = h.nId AND p.bAvProduct = 1 LEFT JOIN v_hst_avbases_inactual i ON i.nId = h.nId WHERE h.qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(h.wstrOSName,'')) > 0 ORDER BY h.wstrDisplayName; PRINT ''; PRINT '=== 2. ALL KSC TASKS & EXECUTION STATES ==='; SELECT t.task_id AS Id, ISNULL(g.wstrGroupName, '(global/set)') AS Grp, t.task_display_name AS TaskName, ISNULL(g.strTaskTypeName, t.component_name) AS Type, t.product_name AS Prod, a.task_new_state AS St, a.hsInProgress AS Run, a.hsScheduled AS Sch, a.hsFinishedOk AS Ok, a.hsFinishedWarning AS Warn, a.hsFinishedFail AS Fail FROM v_akpub_tsk_task t LEFT JOIN v_group_tasks g ON g.nGroupTaskId = t.task_id LEFT JOIN v_tsk_host_state_aggregate a ON a.task_id = t.task_id ORDER BY Grp, t.task_display_name;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a5": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. LICENSE KEYS IN KSC REPOSITORY ==='; SELECT l.nId, l.strSerial, l.strName, l.nLicCount AS Cnt, l.bKeyInstalled AS Inst, l.bAutoKeyOnly AS Auto, l.bAllowed AS Allow, CONVERT(varchar(10), l.tmExpirationLimit, 120) AS ExpLimit, ISNULL(i.nHostsCurrent,0) AS CurHst, ISNULL(i.nHostsNext,0) AS NextHst, ISNULL(i.nUsedByAdmSrv,0) AS AdmSrv, (SELECT COUNT(*) FROM hst_autokey a WHERE a.nKeyId = l.nId) AS AutoMap FROM v_lickey l LEFT JOIN v_lickey_installed i ON i.nKeyId = l.nId ORDER BY ExpLimit, l.nId; PRINT ''; PRINT '=== 2. INSTALLATION PACKAGES IN KSC ==='; SELECT package_id AS Id, wstrName AS PkgName, wstrProductDisplName AS Prod, wstrProductDisplVersion AS Ver, (CAST(ISNULL(llSizeHigh,0) AS bigint)*4294967296 + CASE WHEN llSizeLow < 0 THEN CAST(llSizeLow AS bigint)+4294967296 ELSE CAST(ISNULL(llSizeLow,0) AS bigint) END)/1048576 AS SizeMB, CONVERT(varchar(10), tCreationTime, 120) AS Created, CONVERT(varchar(10), tmLastBasesUpdate, 120) AS BasesUpd, wstrPackagePath AS RelPath FROM Packages ORDER BY wstrProductDisplName, wstrName; PRINT ''; PRINT '=== 3. POLICIES IN KSC ==='; SELECT policy_id AS Id, group_id AS GrpId, display_name AS PolicyName, product_name AS Prod, product_version AS Ver, bAcceptParent AS Inherit, bForceDistrib2Children AS ForceChild FROM v_pol_policy ORDER BY group_id, display_name;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a6": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. ALL ACTIVE LICENSE HOLDERS (WIN + LINUX) ==='; SELECT l.strSerial, l.strProduct, CONVERT(varchar(10), l.tmExpirationTime, 120) AS ExpDate, l.wstrHostDisplayName AS Host, ISNULL(h.wstrOSName,'(not in host view)') AS OS, vh.nGroup AS GrpId, CONVERT(varchar(16), h.tmLastNagentConnected, 120) AS LastConn FROM v_lickeyhosts l LEFT JOIN v_akpub_host h ON h.wstrDisplayName = l.wstrHostDisplayName LEFT JOIN v_hosts vh ON vh.nId = h.nId WHERE l.bIsCurrent = 1 ORDER BY l.strSerial, vh.nGroup, l.wstrHostDisplayName; PRINT ''; PRINT '=== 2. TASK DETAILS (275, 681) & SUMMARY (323, 329, 405, 536) ==='; SELECT s.task_id AS TskId, t.task_display_name AS TaskName, s.hostdn AS Host, s.state_code AS Code, CONVERT(varchar(16), s.finish_time, 120) AS FinTime, LEFT(ISNULL(s.state_descr,''), 110) AS Descr FROM v_tsk_host_state_with_host_dn s INNER JOIN v_akpub_tsk_task t ON t.task_id = s.task_id WHERE s.task_id IN (275, 681) ORDER BY s.task_id, s.hostdn; SELECT s.task_id AS TskId, t.task_display_name AS TaskName, s.state_code AS Code, COUNT(*) AS Cnt, LEFT(ISNULL(s.state_descr,''), 90) AS Descr FROM v_tsk_host_state_with_host_dn s INNER JOIN v_akpub_tsk_task t ON t.task_id = s.task_id WHERE s.task_id IN (323, 329, 405, 536) GROUP BY s.task_id, t.task_display_name, s.state_code, LEFT(ISNULL(s.state_descr,''), 90) ORDER BY s.task_id, s.state_code;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a7": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. ADMIN GROUPS TREE & HOST COUNTS ==='; SELECT g.nId AS GrpId, g.nParentId AS ParentId, g.wstrName AS GroupName, SUM(CASE WHEN h.nId IS NOT NULL AND ISNULL(h.bRemoved,0)=0 AND ISNULL(h.qwNagentBuild,0)>0 THEN 1 ELSE 0 END) AS WithNagent, SUM(CASE WHEN h.nId IS NOT NULL AND ISNULL(h.bRemoved,0)=0 AND ISNULL(h.qwNagentBuild,0)=0 AND h.strDisplayName NOT LIKE '%~~%' THEN 1 ELSE 0 END) AS NoNagent FROM v_akpub_adm_group g LEFT JOIN v_hosts h ON h.nGroup = g.nId GROUP BY g.nId, g.nParentId, g.wstrName ORDER BY g.nParentId, g.nId; PRINT ''; PRINT '=== 2. POLICIES: ACTIVE VS INACTIVE ==='; SELECT p.policy_id AS PolId, p.group_id AS GrpId, ISNULL(g.wstrName, '(root)') AS GroupName, CASE WHEN a.policy_id IS NOT NULL THEN 'ACTIVE' ELSE 'inactive' END AS State, p.product_name AS Prod, p.product_version AS Ver, p.display_name AS PolicyName FROM v_pol_policy p LEFT JOIN v_pol_active_policy a ON a.policy_id = p.policy_id LEFT JOIN v_akpub_adm_group g ON g.nId = p.group_id ORDER BY p.group_id, State, p.product_name, p.display_name; PRINT ''; PRINT '=== 3. UNASSIGNED / QUARANTINE HOSTS ==='; SELECT h.nGroup AS GrpId, ISNULL(g.wstrName,'(unassigned)') AS GroupName, h.strDisplayName AS Host, CASE WHEN ISNULL(h.qwNagentBuild,0)>0 THEN 'YES' ELSE 'NO' END AS Nagent, CONVERT(varchar(16), h.tmLastNagentConnected, 120) AS LastConn, CONVERT(varchar(16), h.tmLastVisible, 120) AS LastVis FROM v_hosts h LEFT JOIN v_akpub_adm_group g ON g.nId = h.nGroup WHERE ISNULL(h.bRemoved,0)=0 AND h.strDisplayName NOT LIKE '%~~%' AND (h.nGroup IN (4, 21) OR ISNULL(h.qwNagentBuild,0)=0) ORDER BY h.nGroup, h.strDisplayName;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "rm_a8": "(echo === 1. KLSHARE PATH === & net share KLSHARE & echo. & echo === 2. DISK C: FREE SPACE === & fsutil volume diskfree C: & echo. & echo === 3. KLSHARE\\Packages FOLDERS === & dir /a:d /o:n \"\\\\127.0.0.1\\KLSHARE\\Packages\") > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "chk_host_sql_p1": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== HOST STATUS ==='; SELECT h.wstrDisplayName AS Host, g.wstrName AS Grp, h.wstrOSName AS OS, p.wstrProductDisplayName AS AV, p.wstrProductBuildNumber AS Ver, p.nState AS St, p.bHasRtp AS RTP, CONVERT(varchar(16), p.tmAvbasesDate, 120) AS Bases, i.bHasInactualAvBases AS Inact, l.strSerial AS KeySerial, CONVERT(varchar(10), l.tmExpirationTime, 120) AS ExpDate, CONVERT(varchar(16), h.tmLastNagentConnected, 120) AS LastConn FROM v_akpub_host h INNER JOIN v_hosts vh ON vh.nId = h.nId LEFT JOIN v_akpub_adm_group g ON g.nId = vh.nGroup LEFT JOIN v_akpub_hst_prdstate p ON p.nHost = h.nId AND p.bAvProduct = 1 LEFT JOIN v_hst_avbases_inactual i ON i.nId = h.nId LEFT JOIN v_lickeyhosts l ON l.wstrHostDisplayName = h.wstrDisplayName AND l.bIsCurrent = 1 WHERE h.wstrDisplayName LIKE '%", "chk_host_sql_p2": "%'; PRINT ''; PRINT '=== RECENT TASK STATES ==='; SELECT TOP 10 s.task_id AS Id, t.task_display_name AS TaskName, s.state_code AS Code, CONVERT(varchar(16), s.finish_time, 120) AS FinTime, LEFT(ISNULL(s.state_descr,''), 95) AS Descr FROM v_tsk_host_state_with_host_dn s INNER JOIN v_akpub_tsk_task t ON t.task_id = s.task_id WHERE s.hostdn LIKE '%", "chk_host_sql_p3": "%' ORDER BY s.finish_time DESC;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "chk_lic_bal": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== REPOSITORY ==='; SELECT l.nId, l.strSerial, l.nLicCount AS Lim, l.bAutoKeyOnly AS Auto, ISNULL(i.nHostsCurrent,0) AS CurHst, (l.nLicCount - ISNULL(i.nHostsCurrent,0)) AS FreeCnt, CONVERT(varchar(10), l.tmExpirationLimit, 120) AS Exp FROM v_lickey l LEFT JOIN v_lickey_installed i ON i.nKeyId = l.nId ORDER BY l.tmExpirationLimit, l.nId; PRINT ''; PRINT '=== HOLDERS BY KEY & PRODUCT ==='; SELECT strSerial, strProduct, COUNT(*) AS Hosts FROM v_lickeyhosts WHERE bIsCurrent = 1 GROUP BY strSerial, strProduct ORDER BY strSerial, strProduct;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "chk_net_ksc_p1": "(echo === DNS & PING === & ping -n 2 ", "chk_net_ksc_p2": " & echo. & echo === REMOTE SERVICE klnagent === & sc \\\\", "chk_net_ksc_p3": " query klnagent) > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "chk_klnagchk": "sc query klnagent & if exist \"%ProgramFiles(x86)%\\Kaspersky Lab\\NetworkAgent\\klnagchk.exe\" (\"%ProgramFiles(x86)%\\Kaspersky Lab\\NetworkAgent\\klnagchk.exe\") else (\"%ProgramFiles%\\Kaspersky Lab\\NetworkAgent\\klnagchk.exe\")", "chk_klshare": "(echo === DISK C: FREE === & fsutil volume diskfree C: & echo. & echo === KLSHARE\\Packages === & dir /a:d /o:n \"\\\\127.0.0.1\\KLSHARE\\Packages\") > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\"", "chk_final_sql": "sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q \"SET NOCOUNT ON; PRINT '=== 1. LICENSES CHECK ==='; SELECT l.nId, l.strSerial, l.nLicCount AS Lim, l.bAutoKeyOnly AS Auto, ISNULL(i.nHostsCurrent,0) AS CurHst, CONVERT(varchar(10), l.tmExpirationLimit, 120) AS Exp FROM v_lickey l LEFT JOIN v_lickey_installed i ON i.nKeyId = l.nId; PRINT ''; PRINT '=== 2. PACKAGES LIST ==='; SELECT package_id AS Id, wstrName AS PkgName, wstrProductDisplVersion AS Ver FROM Packages ORDER BY wstrProductDisplName, wstrName; PRINT ''; PRINT '=== 3. WINDOWS FLEET AV STATUS ==='; SELECT h.wstrDisplayName AS Host, g.wstrName AS Grp, p.wstrProductDisplayName AS AV, p.wstrProductBuildNumber AS Ver, p.nState AS St, i.bHasInactualAvBases AS Inact, l.strSerial FROM v_akpub_host h INNER JOIN v_hosts vh ON vh.nId = h.nId LEFT JOIN v_akpub_adm_group g ON g.nId = vh.nGroup LEFT JOIN v_akpub_hst_prdstate p ON p.nHost = h.nId AND p.bAvProduct = 1 LEFT JOIN v_hst_avbases_inactual i ON i.nId = h.nId LEFT JOIN v_lickeyhosts l ON l.wstrHostDisplayName = h.wstrDisplayName AND l.bIsCurrent = 1 WHERE h.qwNagentBuild > 0 AND CHARINDEX('Windows', ISNULL(h.wstrOSName,'')) > 0 ORDER BY g.wstrName, h.wstrDisplayName;\" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command \"Write-Host '[OK -> CLIP]' -ForegroundColor Green\""};
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+        check: '<polyline points="20 6 9 17 4 12"></polyline>',
+        eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>',
+        eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+      };
+
+      const plainCommands = {};
+
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const statusPill = document.getElementById('statusPill');
+      const prevHost = document.getElementById('prevHost');
+      const prevOct = document.getElementById('prevOct');
+      const prevKey = document.getElementById('prevKey');
+      const clearFieldsBtn = document.getElementById('clearFieldsBtn');
+      const resetChecksBtn = document.getElementById('resetChecksBtn');
+      const roadmapFill = document.getElementById('roadmapFill');
+      const roadmapCount = document.getElementById('roadmapCount');
+
+      const inputs = {
+        srv_prefix: document.getElementById('srv_prefix'),
+        target_host: document.getElementById('target_host'),
+        ip_octet: document.getElementById('ip_octet'),
+        key_new: document.getElementById('key_new')
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\x22/g, '&quot;');
+      }
+
+      function buildToken(raw, fallback, maskedDisplay) {
+        const trimmed = String(raw || '').trim();
+        const filled = trimmed.length > 0;
+        const val = filled ? trimmed : fallback;
+        const cls = filled ? 'ph-set' : 'ph-demo';
+        const visibleText = (filled && maskedDisplay) ? '•••' : val;
+        return {
+          filled: filled,
+          text: val,
+          html: '<span class="' + cls + '">' + escapeHtml(visibleText) + '</span>'
+        };
+      }
+
+      function isStandaloneHost(name) {
+        const u = name.toUpperCase();
+        return u.startsWith('DMZ-') || u === 'ARMSECURITY' || u.startsWith('DESKTOP-') || u.startsWith('SECURE ');
+      }
+
+      function renderPre(id, parts) {
+        let plain = '';
+        let html = '';
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (typeof part === 'string') {
+            plain += part;
+            html += escapeHtml(part);
+          } else {
+            plain += part.text;
+            html += part.html;
+          }
+        }
+        plainCommands[id] = plain;
+        const el = document.getElementById('pre_' + id);
+        if (el) el.innerHTML = html;
+      }
+
+      function copyText(text) {
+        return new Promise(function (resolve) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (copied) { resolve(true); return; }
+          } catch (e) {}
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { resolve(true); }, function () { resolve(false); });
+          } else {
+            resolve(false);
+          }
+        });
+      }
+
+      function flashCopied(btn) {
+        btn.classList.add('copied');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.innerHTML = ICONS.check;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove('copied');
+          if (svg) svg.innerHTML = ICONS.copy;
+        }, 1500);
+      }
+
+      function applyTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+        themeIcon.innerHTML = next === 'dark' ? ICONS.sun : ICONS.moon;
+        const label = next === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+        themeToggle.setAttribute('title', label);
+        themeToggle.setAttribute('aria-label', label);
+      }
+
+      window.filterTable = function (tblId, query) {
+        const q = (query || '').trim().toLowerCase();
+        document.querySelectorAll('#' + tblId + ' tbody tr').forEach(function (r) {
+          const hay = (r.getAttribute('data-search') || r.textContent).toLowerCase();
+          const attrHidden = r.getAttribute('data-attr-hidden') === '1';
+          r.style.display = (!attrHidden && hay.includes(q)) ? '' : 'none';
+        });
+      };
+
+      window.filterAttr = function (tblId, attrName, val, btn) {
+        const bar = btn.parentElement;
+        bar.querySelectorAll('.ws-pick-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        const inp = bar.querySelector('.search-box');
+        const q = inp ? inp.value.trim().toLowerCase() : '';
+        document.querySelectorAll('#' + tblId + ' tbody tr').forEach(function (r) {
+          const okAttr = (val === 'all') || (r.getAttribute(attrName) === val);
+          r.setAttribute('data-attr-hidden', okAttr ? '0' : '1');
+          const hay = (r.getAttribute('data-search') || r.textContent).toLowerCase();
+          r.style.display = (okAttr && hay.includes(q)) ? '' : 'none';
+        });
+      };
+
+      function renderAll() {
+        const isSrvMasked = inputs.srv_prefix.classList.contains('secret-mask');
+        const isKeyMasked = inputs.key_new.classList.contains('secret-mask');
+
+        const tSrv = buildToken(inputs.srv_prefix.value, DEFAULTS.srv_prefix, isSrvMasked);
+        const tHost = buildToken(inputs.target_host.value, DEFAULTS.target_host, false);
+        const tOct = buildToken(inputs.ip_octet.value, DEFAULTS.ip_octet, false);
+        const tKey = buildToken(inputs.key_new.value, DEFAULTS.key_new, isKeyMasked);
+
+        const anyReal = tSrv.filled || tOct.filled || tKey.filled;
+        statusPill.textContent = anyReal ? 'ГОТОВО' : 'ДЕМО';
+        statusPill.className = 'status-pill ' + (anyReal ? 'is-ready' : 'is-demo');
+
+        const srvPreview = tSrv.filled ? (isSrvMasked ? '•••' : tSrv.text) : DEFAULTS.srv_prefix;
+        const keyPreview = tKey.filled ? (isKeyMasked ? '•••' : tKey.text) : DEFAULTS.key_new;
+        const standalone = isStandaloneHost(tHost.text);
+
+        prevHost.textContent = standalone ? tHost.text : (srvPreview + '-' + tHost.text);
+        prevHost.className = 'preview-chip ' + ((tSrv.filled || tHost.filled) ? 'ph-set' : 'ph-demo');
+
+        prevOct.textContent = '10.' + tOct.text + '.*';
+        prevOct.className = 'preview-chip ' + (tOct.filled ? 'ph-set' : 'ph-demo');
+
+        prevKey.textContent = keyPreview;
+        prevKey.className = 'preview-chip ' + (tKey.filled ? 'ph-set' : 'ph-demo');
+
+        document.querySelectorAll('.dyn-srv').forEach(function (el) { el.textContent = srvPreview; });
+        document.querySelectorAll('.dyn-oct').forEach(function (el) { el.textContent = tOct.text; });
+        document.querySelectorAll('.dyn-keynew').forEach(function (el) { el.textContent = keyPreview; });
+
+        const activeHost = tHost.text;
+        document.querySelectorAll('.ws-picks [data-pick-host]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-pick-host') === activeHost);
+        });
+        document.querySelectorAll('tbody tr[data-host-key]').forEach(function (tr) {
+          tr.classList.toggle('row-selected', tr.getAttribute('data-host-key') === activeHost);
+        });
+
+        const fullHostParts = standalone ? [tHost] : [tSrv, '-', tHost];
+        const sqlLikeParts = (standalone || !tSrv.filled) ? [tHost] : [tSrv, '-', tHost];
+
+        renderPre('rm_a1', [CMDS.rm_a1]);
+        renderPre('rm_a2', [CMDS.rm_a2]);
+        renderPre('rm_a4', [CMDS.rm_a4]);
+        renderPre('rm_a5', [CMDS.rm_a5]);
+        renderPre('rm_a6', [CMDS.rm_a6]);
+        renderPre('rm_a7', [CMDS.rm_a7]);
+        renderPre('rm_a8', [CMDS.rm_a8]);
+
+        renderPre('chk_host_sql', [CMDS.chk_host_sql_p1].concat(sqlLikeParts, [CMDS.chk_host_sql_p2], sqlLikeParts, [CMDS.chk_host_sql_p3]));
+        renderPre('chk_lic_bal', [CMDS.chk_lic_bal]);
+        renderPre('chk_net_ksc', [CMDS.chk_net_ksc_p1].concat(fullHostParts, [CMDS.chk_net_ksc_p2], fullHostParts, [CMDS.chk_net_ksc_p3]));
+        renderPre('chk_klnagchk', [CMDS.chk_klnagchk]);
+        renderPre('chk_klshare', [CMDS.chk_klshare]);
+        renderPre('chk_final_sql', [CMDS.chk_final_sql]);
+      }
+
+      function loadChecks() {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(CHECKS_STORAGE_KEY) || '{}') || {}; } catch (e) {}
+        return Object.assign({}, DEFAULT_CHECKS, saved);
+      }
+
+      function saveChecks() {
+        const state = {};
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          state[cb.getAttribute('data-chk')] = cb.checked;
+        });
+        try { localStorage.setItem(CHECKS_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function syncCheckVisuals() {
+        let total = 0;
+        let done = 0;
+        document.querySelectorAll('#tab-roadmap input[type="checkbox"][data-chk]').forEach(function (cb) {
+          total++;
+          if (cb.checked) done++;
+          const li = cb.closest('.check-item');
+          if (li) li.classList.toggle('is-done', cb.checked);
+          const sec = cb.closest('[data-rm-step]');
+          if (sec) sec.classList.toggle('step-done', cb.checked);
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        if (roadmapFill) roadmapFill.style.width = pct + '%';
+        if (roadmapCount) roadmapCount.textContent = done + ' / ' + total + ' (' + pct + '%)';
+      }
+
+      function init() {
+        let savedTheme = 'light';
+        try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light'; } catch (e) {}
+        applyTheme(savedTheme);
+        themeToggle.addEventListener('click', function () {
+          applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.copy + '</svg>';
+        });
+        document.querySelectorAll('[data-copy-input]').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.copy + '</svg>';
+        });
+        document.querySelectorAll('[data-toggle-mask]').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.eye + '</svg>';
+        });
+
+        Object.keys(inputs).forEach(function (key) {
+          const el = inputs[key];
+          if (!el) return;
+          el.addEventListener('input', renderAll);
+          el.addEventListener('change', renderAll);
+        });
+
+        document.querySelectorAll('[data-toggle-mask]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = document.getElementById(btn.getAttribute('data-toggle-mask'));
+            if (!target) return;
+            const isMasked = target.classList.toggle('secret-mask');
+            const svg = btn.querySelector('svg');
+            if (svg) svg.innerHTML = isMasked ? ICONS.eye : ICONS.eyeOff;
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('[data-copy-input]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-copy-input');
+            const el = inputs[id];
+            if (!el) return;
+            const val = el.value.trim() || DEFAULTS[id] || '';
+            if (!val) return;
+            copyText(val).then(function (ok) { if (ok) flashCopied(btn); });
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          const pickBtn = e.target.closest('[data-pick-host]');
+          if (pickBtn) {
+            inputs.target_host.value = pickBtn.getAttribute('data-pick-host');
+            renderAll();
+          }
+        });
+
+        clearFieldsBtn.addEventListener('click', function () {
+          Object.keys(inputs).forEach(function (k) { inputs[k].value = ''; });
+          renderAll();
+          inputs.srv_prefix.focus();
+        });
+
+        document.querySelectorAll('.copy-btn[data-copy-cmd]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-copy-cmd');
+            const text = plainCommands[id] || '';
+            if (!text) return;
+            copyText(text).then(function (ok) { if (ok) flashCopied(btn); });
+          });
+        });
+
+        function setCodeExpanded(card, expanded) {
+          card.classList.toggle('code-expanded', expanded);
+          const head = card.querySelector('.code-head');
+          const hint = card.querySelector('.code-expand-hint');
+          if (head) head.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          if (hint) hint.textContent = expanded ? 'Свернуть' : 'Развернуть';
+        }
+
+        document.querySelectorAll('.code-card').forEach(function (card) {
+          const head = card.querySelector('.code-head');
+          const body = card.querySelector('.code-body');
+          if (head) {
+            head.addEventListener('click', function (e) {
+              if (e.target.closest('.copy-btn')) return;
+              setCodeExpanded(card, !card.classList.contains('code-expanded'));
+            });
+            head.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setCodeExpanded(card, !card.classList.contains('code-expanded'));
+              }
+            });
+          }
+          if (body) {
+            body.addEventListener('click', function () {
+              if (!card.classList.contains('code-expanded')) setCodeExpanded(card, true);
+            });
+          }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.tab-btn').forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById(btn.getAttribute('data-tab'));
+            if (panel) panel.classList.add('active');
+            if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        const savedChecks = loadChecks();
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          const key = cb.getAttribute('data-chk');
+          if (typeof savedChecks[key] === 'boolean') cb.checked = savedChecks[key];
+          cb.addEventListener('change', function () {
+            saveChecks();
+            syncCheckVisuals();
+          });
+        });
+
+        if (resetChecksBtn) {
+          resetChecksBtn.addEventListener('click', function () {
+            document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+              cb.checked = !!DEFAULT_CHECKS[cb.getAttribute('data-chk')];
+            });
+            saveChecks();
+            syncCheckVisuals();
+          });
+        }
+
+        syncCheckVisuals();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
