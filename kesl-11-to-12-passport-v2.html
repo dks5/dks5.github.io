@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KESL 11.3 → 12.0 — Паспорт и план миграции</title>
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS (1-TO-1 WITH REFERENCE + STATUS PALETTE)
+       ======================================================================== */
+    :root {
+      --bg: #f5f5f7;
+      --bg-sticky: rgba(245, 245, 247, 0.88);
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --code-head-bg: #f2f2f5;
+      --code-body-bg: #ffffff;
+      --chip-bg: #ffffff;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --border-accent: rgba(37, 99, 235, 0.45);
+      --border-accent-soft: rgba(37, 99, 235, 0.30);
+      --tree-line: rgba(37, 99, 235, 0.75);
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: rgba(31, 136, 61, 0.4);
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --err-border: rgba(220, 38, 38, 0.45);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --bg-sticky: rgba(56, 61, 70, 0.88);
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --code-head-bg: #313744;
+      --code-body-bg: #1b1f27;
+      --chip-bg: #3a4252;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --border-accent: rgba(96, 165, 250, 0.48);
+      --border-accent-soft: rgba(96, 165, 250, 0.34);
+      --tree-line: rgba(96, 165, 250, 0.78);
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --ok-bg: rgba(63, 185, 80, 0.18);
+      --ok-text: #86efac;
+      --ok-border: rgba(63, 185, 80, 0.45);
+      --err-bg: rgba(239, 68, 68, 0.2);
+      --err-text: #fca5a5;
+      --err-border: rgba(239, 68, 68, 0.5);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ========================================================================
+       BASE & LAYOUT
+       ======================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 12px 16px 28px;
+    }
+
+    /* ========================================================================
+       STICKY TOP BAR
+       ======================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: var(--bg-sticky);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================================
+       TABS
+       ======================================================================== */
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      min-width: 34px;
+      padding: 0 10px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* ========================================================================
+       COLLAPSIBLE PLACEHOLDER PANEL (MANUAL 3-FIELD)
+       ======================================================================== */
+    .params-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: visible;
+    }
+
+    .params-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .params-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .params-icon {
+      width: 16px;
+      height: 16px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .params-chevron {
+      width: 15px;
+      height: 15px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .params-panel[open] .params-chevron {
+      transform: rotate(90deg);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-demo {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .status-pill.is-ready {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .params-preview {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .params-preview::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preview-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 5px;
+      line-height: 1.4;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .params-body {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border-accent-soft);
+      border-radius: 0 0 11px 11px;
+    }
+
+    .params-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .params-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 660px) {
+      .params-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .field-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0 5px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding-right: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 6px 8px;
+    }
+
+    .input-wrap input::placeholder {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .secret-mask {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+
+    .field-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .field-icon-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--accent);
+    }
+
+    .field-icon-btn.copied {
+      color: var(--ok);
+    }
+
+    .field-icon-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    /* Quick-pick machine numbers row */
+    .ws-picks {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ws-picks-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .ws-pick-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-code);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .ws-pick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ws-pick-btn.active {
+      background: var(--badge-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .params-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    /* ========================================================================
+       DYNAMIC PLACEHOLDER TOKENS
+       ======================================================================== */
+    .ph-demo,
+    .ph-set {
+      display: inline;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .ph-demo {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .ph-set {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    /* ========================================================================
+       STEP CARDS
+       ======================================================================== */
+    .steps {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-accent);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       PASSPORT TABLE & STATUS BADGES
+       ======================================================================== */
+    .table-wrap {
+      margin-top: 6px;
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .passport-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    .passport-table th,
+    .passport-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .passport-table th {
+      background: var(--code-head-bg);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .passport-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .passport-table tbody tr {
+      transition: background 0.12s ease;
+    }
+
+    .passport-table tbody tr.row-selected {
+      background: rgba(59, 130, 246, 0.07);
+    }
+
+    .host-select-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--badge-bg);
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, filter 0.15s ease;
+    }
+
+    .host-select-btn:hover {
+      border-color: var(--accent);
+      filter: brightness(0.96);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .badge-muted {
+      background: var(--surface-code);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .table-note {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .table-note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       CHECKLISTS & ROADMAP PROGRESS
+       ======================================================================== */
+    .roadmap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+    }
+
+    .roadmap-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 240px;
+      height: 7px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .check-item.is-done {
+      border-color: var(--ok-border);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+    }
+
+    .check-item.is-done .check-text strong {
+      color: var(--ok-text);
+    }
+
+    .check-text code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .check-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .step-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step.step-done {
+      border-color: var(--ok-border);
+    }
+
+    /* ========================================================================
+       CODE CARD & EXPECTED RESULT DETAILS
+       ======================================================================== */
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--code-head-bg);
+      border-bottom: 1px solid var(--border-accent-soft);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .code-head:hover {
+      filter: brightness(0.98);
+    }
+
+    .code-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .code-chevron {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .code-card.code-expanded .code-chevron {
+      transform: rotate(90deg);
+    }
+
+    .code-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .code-expand-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .code-body {
+      padding: 10px 12px;
+      background: var(--code-body-bg);
+      overflow: hidden;
+    }
+
+    .code-card:not(.code-expanded) .code-body {
+      cursor: pointer;
+    }
+
+    .code-card:not(.code-expanded) .code-body:hover {
+      background: var(--surface-code);
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .code-body pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .code-card:not(.code-expanded) .code-body pre {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      overflow: hidden;
+    }
+
+    .code-card.code-expanded .code-body pre {
+      display: block;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid var(--border-accent-soft);
+      border-radius: 0;
+      background: var(--code-head-bg);
+      font-size: 12.5px;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 4px 12px 10px 30px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .expected-body pre.real-out {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--code-body-bg);
+      border: 1px solid var(--border-code);
+      border-radius: 7px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .expected-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       TREE BOX
+       ======================================================================== */
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--chip-bg);
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid var(--tree-line);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: var(--tree-line);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    /* ========================================================================
+       RESPONSIVE
+       ======================================================================== */
+    @media (max-width: 540px) {
+      .container {
+        padding: 10px 10px 24px;
+      }
+
+      .header-inner {
+        padding: 5px 10px;
+        gap: 6px;
+      }
+
+      .app-title {
+        display: none;
+      }
+
+      .tabs {
+        flex: 1;
+        min-width: 0;
+        gap: 2px;
+        padding: 2px;
+      }
+
+      .tab-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 6px;
+        gap: 4px;
+        font-size: 11.5px;
+      }
+
+      .tab-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .expected-body {
+        padding: 4px 10px 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       STICKY TOP BAR
+       ====================================================================== -->
+  <header class="top-bar">
+    <div class="header-inner">
+      <h1 class="app-title">KESL 11 → 12</h1>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы паспорта">
+        <button class="tab-btn active" type="button" data-tab="tab-passport" role="tab" aria-selected="true" title="Сводный паспорт и план раскатки">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <span>Паспорт</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-roadmap" role="tab" aria-selected="false" title="Roadmap аудита и миграции">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Roadmap</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-checks" role="tab" aria-selected="false" title="Команды проверки в терминале">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>Проверки</span>
+        </button>
+      </nav>
+
+      <button class="theme-btn" id="themeToggle" type="button" title="Включить тёмную тему" aria-label="Включить тёмную тему">
+        <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ======================================================================
+         MANUAL 3-FIELD PLACEHOLDER PANEL
+         ====================================================================== -->
+    <details id="paramsDetails" class="params-panel" open>
+      <summary class="params-summary" title="Переменные для генерации команд">
+        <svg class="params-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        <span class="params-preview">
+          <span id="prevHost" class="preview-chip ph-demo">SRV-ws-203</span>
+          <span id="prevUser" class="preview-chip ph-demo">user</span>
+        </span>
+        <span id="statusPill" class="status-pill is-demo">ДЕМО</span>
+        <svg class="params-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </summary>
+
+      <div class="params-body">
+        <div class="params-section-head">
+          <div class="params-section-label">Переменные хоста и SSH (ручной ввод)</div>
+        </div>
+
+        <div class="params-grid">
+          <!-- 1. Hidden SRV Prefix -->
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="srv_prefix">Префикс хоста (SRV)</label>
+              <span class="field-badge">скрытое</span>
+            </div>
+            <div class="input-wrap">
+              <input id="srv_prefix" type="text" autocomplete="off" class="secret-mask" placeholder="SRV">
+              <button type="button" class="field-icon-btn" data-toggle-mask="srv_prefix" title="Показать / скрыть"></button>
+              <button type="button" class="field-icon-btn" data-copy-input="srv_prefix" title="Копировать префикс"></button>
+            </div>
+          </div>
+
+          <!-- 2. Machine Number -->
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="ws_num">Номер машины (ws-NNN)</label>
+              <span class="field-badge">ws_num</span>
+            </div>
+            <div class="input-wrap">
+              <input id="ws_num" type="text" autocomplete="off" placeholder="203">
+              <button type="button" class="field-icon-btn" data-copy-input="ws_num" title="Копировать номер"></button>
+            </div>
+          </div>
+
+          <!-- 3. SSH Username -->
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="ssh_user">Имя пользователя SSH</label>
+              <span class="field-badge">ssh_user</span>
+            </div>
+            <div class="input-wrap">
+              <input id="ssh_user" type="text" autocomplete="off" placeholder="admin">
+              <button type="button" class="field-icon-btn" data-copy-input="ssh_user" title="Копировать логин"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick-pick machine numbers -->
+        <div class="ws-picks">
+          <span class="ws-picks-label">Быстрый выбор машины:</span>
+          <button type="button" class="ws-pick-btn" data-pick-ws="203">203</button>
+          <button type="button" class="ws-pick-btn" data-pick-ws="206">206</button>
+          <button type="button" class="ws-pick-btn" data-pick-ws="207">207</button>
+          <button type="button" class="ws-pick-btn" data-pick-ws="210">210</button>
+          <button type="button" class="ws-pick-btn" data-pick-ws="222">222</button>
+        </div>
+
+        <div class="params-footer">
+          <span>Переменные хранятся только в памяти вкладки (в localStorage — тема и отметки чекбоксов)</span>
+          <button type="button" id="clearFieldsBtn" class="clear-btn">Очистить поля</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- ======================================================================
+         TAB 1: СВОДНЫЙ ПАСПОРТ И ПЛАНЫ
+         ====================================================================== -->
+    <main id="tab-passport" class="steps tab-panel active">
+      <!-- Card 1: Passport Table -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Сводный паспорт Linux-хостов (Workstations)</div>
+          <span class="env-tag">Срез: 2026-12-07</span>
+        </div>
+        <p class="note">Нажмите на имя хоста в таблице, чтобы сразу подставить его номер в панель плейсхолдера и сформировать команды проверки.</p>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <thead>
+              <tr>
+                <th>Хост</th>
+                <th>IP-адрес</th>
+                <th>KESL</th>
+                <th>kesl-gui</th>
+                <th>kesl.ini</th>
+                <th>Базы</th>
+                <th>Лицензия</th>
+                <th>Связь</th>
+              </tr>
+            </thead>
+            <tbody id="passportTbody">
+              <tr data-ws="203">
+                <td><button type="button" class="host-select-btn" data-pick-ws="203"><span class="dyn-srv">SRV</span>-ws-203</button></td>
+                <td class="mono">10.X.113.125</td>
+                <td><span class="badge badge-ok">12.0.0.6672</span></td>
+                <td><span class="badge badge-err">Нет (SSH)</span></td>
+                <td><span class="badge badge-ok">-rw-r--r--</span></td>
+                <td class="mono">2026-12-06</td>
+                <td><span class="badge badge-ok">KEY-NEW-01</span></td>
+                <td><span class="badge badge-ok">Онлайн</span></td>
+              </tr>
+              <tr data-ws="206">
+                <td><button type="button" class="host-select-btn" data-pick-ws="206"><span class="dyn-srv">SRV</span>-ws-206</button></td>
+                <td class="mono">10.X.113.129</td>
+                <td><span class="badge badge-ok">12.0.0.6672</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td class="mono">2026-12-07</td>
+                <td><span class="badge badge-ok">KEY-NEW-01</span></td>
+                <td><span class="badge badge-ok">Онлайн</span></td>
+              </tr>
+              <tr data-ws="207">
+                <td><button type="button" class="host-select-btn" data-pick-ws="207"><span class="dyn-srv">SRV</span>-ws-207</button></td>
+                <td class="mono">10.X.113.13</td>
+                <td><span class="badge badge-warn">11.3.0.7441</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">2026-11-10</span></td>
+                <td><span class="badge badge-err">Нет ключа</span></td>
+                <td><span class="badge badge-ok">Онлайн</span></td>
+              </tr>
+              <tr data-ws="210">
+                <td><button type="button" class="host-select-btn" data-pick-ws="210"><span class="dyn-srv">SRV</span>-ws-210</button></td>
+                <td class="mono">10.X.113.112</td>
+                <td><span class="badge badge-warn">11.3.0.7441</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">2026-11-10</span></td>
+                <td><span class="badge badge-err">Нет ключа</span></td>
+                <td><span class="badge badge-ok">Онлайн</span></td>
+              </tr>
+              <tr data-ws="222">
+                <td><button type="button" class="host-select-btn" data-pick-ws="222"><span class="dyn-srv">SRV</span>-ws-222</button></td>
+                <td class="mono">10.X.113.2</td>
+                <td><span class="badge badge-warn">11.3.0.7441</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">Нет пароля</span></td>
+                <td><span class="badge badge-warn">2026-11-10</span></td>
+                <td><span class="badge badge-err">Нет ключа</span></td>
+                <td><span class="badge badge-err">Офлайн 12-04</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          <strong>Общее для всех 5 хостов:</strong> Агент администрирования <code>klnagent64 15.0.0</code> (<code>qwNagentBuild = 4222124650672752</code>). Срок действия ключа <code>KEY-NEW-01</code> — до <code>2029-12-10</code>. Реестр программ KSC (<code>v_akpub_application</code>) для проверки <code>kesl-gui</code> ненадёжен (устаревшие/пустые данные).
+        </p>
+      </section>
+
+      <!-- Card 2: Safe Rollout Plan -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>План безопасной раскатки KESL 12.0 (через KSC 12)</div>
+          <span class="env-tag">KSC 12 · Волны</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="plan_203_gui">
+            <span class="check-text">
+              <strong>Этап 0 — Закрыть <span class="dyn-srv">SRV</span>-ws-203 (доустановка GUI)</strong>
+              <span class="check-sub">Запустить задачу установки пакета KESL 12.0 (опция GUI включена), <strong>сняв галку</strong> «Не устанавливать программу, если она уже установлена». При сбросе прав на <code>kesl.ini</code> прогнать <code>C:\kesl-fix</code>.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="plan_w1_remove">
+            <span class="check-text">
+              <strong>Волна 1 (<span class="dyn-srv">SRV</span>-ws-207 и <span class="dyn-srv">SRV</span>-ws-210) — Деинсталляция KESL 11.3.0</strong>
+              <span class="check-sub">Задача <code>Удаленная деинсталляция программы 11 Linux</code> с параметром «С помощью Агента администрирования», без перезагрузки.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="plan_w1_install">
+            <span class="check-text">
+              <strong>Волна 1 (<span class="dyn-srv">SRV</span>-ws-207 и <span class="dyn-srv">SRV</span>-ws-210) — Чистая установка KESL 12.0 + GUI</strong>
+              <span class="check-sub">Задача установки KESL 12.0 с включённой опцией «Установить графический пользовательский интерфейс (GUI)».</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="plan_w1_fix">
+            <span class="check-text">
+              <strong>Волна 1 (<span class="dyn-srv">SRV</span>-ws-207 и <span class="dyn-srv">SRV</span>-ws-210) — Накатка C:\kesl-fix и контроль SQL</strong>
+              <span class="check-sub">Пакет <code>fix-ini.sh</code> (сняты галки «Средствами ОС с помощью Сервера администрирования» и «Предварительно проверять версию ОС»). Затем проверить в SQL подхват <code>KEY-NEW-01</code> и обновление баз с <code>2026-11-10</code>.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="plan_w2_222">
+            <span class="check-text">
+              <strong>Волна 2 (<span class="dyn-srv">SRV</span>-ws-222) — Миграция после выхода в сеть</strong>
+              <span class="check-sub">Машина офлайн с <code>2026-12-04 07:03</code>. Как только появится в KSC, выполнить цикл Волны 1: удаление 11.3.0 → чистая установка 12.0 (GUI) → <code>C:\kesl-fix</code> → контроль SQL.</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Card 3: Additional Actions for Hosts Without SSH Password -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Доп. действия для машин без SSH-пароля (206, 207, 210, 222)</div>
+          <span class="env-tag">Допаспортизация</span>
+        </div>
+        <p class="note">Миграцию через KSC 12 можно выполнять без локальных паролей (через Агента администрирования 15.0.0), но для 100% закрытия паспорта по <code>kesl-gui</code> и правам <code>kesl.ini</code> требуется локальная/SSH-проверка.</p>
+        <ul class="checklist">
+          <li class="check-item">
+            <input type="checkbox" data-chk="nopwd_creds">
+            <span class="check-text">
+              <strong>1. Получить или восстановить учётные данные локального администратора</strong>
+              <span class="check-sub">Запросить актуальный пароль у владельцев/ответственных за <code>206</code>, <code>207</code>, <code>210</code>, <code>222</code> либо согласовать разовую проверку в сессии пользователя.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="nopwd_206">
+            <span class="check-text">
+              <strong>2. Проверить <span class="dyn-srv">SRV</span>-ws-206 (уже на 12.0.0.6672)</strong>
+              <span class="check-sub">Прогнать read-only SSH-команду из вкладки <strong>Проверки</strong>: убедиться, что стоят оба пакета (<code>kesl</code> + <code>kesl-gui</code>) и права <code>kesl.ini</code> равны <code>-rw-r--r--</code>. Если GUI нет — доустановить поверх через KSC.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="nopwd_post_ssh">
+            <span class="check-text">
+              <strong>3. Post-check на <span class="dyn-srv">SRV</span>-ws-207, 210, 222 после миграции</strong>
+              <span class="check-sub">После получения доступа подтвердить наличие <code>kesl-gui-12.0.0</code>, права <code>kesl.ini</code> и статус лицензии через <code>kesl-control -L --query &amp;&amp; kesl-control --app-info</code>.</span>
+            </span>
+          </li>
+          <li class="check-item">
+            <input type="checkbox" data-chk="nopwd_fallback">
+            <span class="check-text">
+              <strong>4. Если пароли не появятся к моменту раскатки (план Б)</strong>
+              <span class="check-sub">Принудительно прогнать пакет <code>C:\kesl-fix</code> на <code>206</code>, <code>207</code>, <code>210</code>, <code>222</code> через KSC (идемпотентная команда <code>chmod a+r</code> не ломает уже исправленные права), а версию, базы и ключ <code>KEY-NEW-01</code> контролировать через SQL.</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 2: ROADMAP (DONE AUDIT WITH REAL OUTPUTS + NEXT STEPS)
+         ====================================================================== -->
+    <main id="tab-roadmap" class="steps tab-panel">
+      <div class="roadmap-bar">
+        <div class="roadmap-progress-wrap">
+          <strong>Прогресс Roadmap:</strong>
+          <div class="progress-track"><div id="roadmapFill" class="progress-fill"></div></div>
+          <span id="roadmapCount" class="mono">4 / 8</span>
+        </div>
+        <button type="button" id="resetChecksBtn" class="clear-btn">Сбросить отметки</button>
+      </div>
+
+      <!-- RM 1 (Done): Licenses -->
+      <section class="step step-done" data-rm-step="rm_lic">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_lic" checked>
+            <span>Срез по лицензиям и ключам (v_lickeyhosts)</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_lic" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_lic"></pre>
+          </div>
+          <details class="expected" open>
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Ключ <code>KEY-NEW-01</code> активен только на <code>203</code> и <code>206</code> (до <code>2029-12-10</code>). На <code>207</code>, <code>210</code>, <code>222</code> активный ключ отсутствует — этим объясняется остановка баз на <code>2026-11-10</code>.
+              <pre class="real-out">TotalRows
+---------
+28
+Host       Cur KeySerial  ExpDate    Product
+----       --- ---------  -------    -------
+SRV-ws-203 1   KEY-NEW-01 2029-12-10 kesl
+SRV-ws-206 1   KEY-NEW-01 2029-12-10 kesl</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- RM 2 (Done): Applications Registry -->
+      <section class="step step-done" data-rm-step="rm_apps">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_apps" checked>
+            <span>Проверка реестра программ (v_akpub_application) на наличие kesl-gui</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_apps" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_apps"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              Реестр программ KSC ненадёжен для проверки <code>kesl-gui</code>: на <code>203</code> висят старые записи от <code>11.3.0</code>, на <code>206</code>/<code>222</code> виден только Агент, а у <code>207</code>/<code>210</code> инвентаризация ПО пустая (0 записей).
+              <pre class="real-out">Host       App        Ver    InstDate
+----       ---        ---    --------
+SRV-ws-203 kesl       11.3.0 NULL
+SRV-ws-203 kesl-gui   11.3.0 NULL
+SRV-ws-203 klnagent64 15.0.0 NULL
+SRV-ws-206 klnagent64 15.0.0 NULL
+SRV-ws-222 klnagent64 15.0.0 NULL</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- RM 3 (Done): Host Passport (IP, DNS, OS, Agent) -->
+      <section class="step step-done" data-rm-step="rm_hosts">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_hosts" checked>
+            <span>Снятие паспортных данных хостов: IP, DNS, ОС, Агент (v_akpub_host)</span>
+          </div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_hosts" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_hosts"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита</summary>
+            <div class="expected-body">
+              У всех 5 рабочих Linux-хостов одинаковый Агент администрирования <code>15.0.0</code>. <code>203</code>, <code>206</code>, <code>207</code>, <code>210</code> — онлайн; <code>222</code> — офлайн с <code>2026-12-04</code>.
+              <pre class="real-out">Host       IP           DNS        OS    AgentBuild       LastConn
+----       --           ---        --    ----------       --------
+SRV-ws-203 10.X.113.125 SRV-ws-203 Linux 4222124650672752 2026-12-07 17:15
+SRV-ws-206 10.X.113.129 SRV-ws-206 Linux 4222124650672752 2026-12-07 17:16
+SRV-ws-207 10.X.113.13  SRV-ws-207 Linux 4222124650672752 2026-12-07 17:14
+SRV-ws-210 10.X.113.112 SRV-ws-210 Linux 4222124650672752 2026-12-07 17:16
+SRV-ws-222 10.X.113.2   SRV-ws-222 Linux 4222124650672752 2026-12-04 07:03</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- RM 4 (Done): SSH check on 203 -->
+      <section class="step step-done" data-rm-step="rm_ssh203">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_ssh203" checked>
+            <span>Read-only SSH-проверка 203: пакеты KESL и права kesl.ini</span>
+          </div>
+          <span class="env-tag">CMD · OpenSSH</span>
+        </div>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SSH ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="rm_ssh203" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_rm_ssh203"></pre>
+          </div>
+          <details class="expected" open>
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Фактический результат аудита (203)</summary>
+            <div class="expected-body">
+              Подтверждено: на <code>203</code> стоит только <code>kesl-12.0.0-6672.x86_64</code> (<code>kesl-gui</code> отсутствует), права на <code>kesl.ini</code> в норме (<code>-rw-r--r--</code>).
+              <pre class="real-out">SRV-ws-203.corp.local
+kesl-12.0.0-6672.x86_64
+-rw-r--r-- 1 root root 803 дек  7 13:52 /var/opt/kaspersky/kesl/common/kesl.ini</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- RM 5..8 (Pending rollout milestones) -->
+      <section class="step" data-rm-step="rm_fix203">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_fix203">
+            <span>Доустановить kesl-gui на 203 через KSC 12 и перепроверить по SSH</span>
+          </div>
+          <span class="env-tag">Этап 0</span>
+        </div>
+        <p class="note">В задаче установки KESL 12.0 снять галку «Не устанавливать программу, если она уже установлена». После установки убедиться, что <code>kesl-gui-12.0.0</code> появился и права на <code>kesl.ini</code> остались <code>-rw-r--r--</code>.</p>
+      </section>
+
+      <section class="step" data-rm-step="rm_wave1">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_wave1">
+            <span>Волна 1: мигрировать 207 и 210 (11.3.0 → 12.0 + GUI + fix-ini)</span>
+          </div>
+          <span class="env-tag">Волна 1</span>
+        </div>
+        <p class="note">Удаление 11.3.0 без перезагрузки → чистая установка KESL 12.0 (GUI) → пакет <code>C:\kesl-fix</code> → проверка ключа <code>KEY-NEW-01</code> и даты баз в SQL.</p>
+      </section>
+
+      <section class="step" data-rm-step="rm_wave2">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_wave2">
+            <span>Волна 2: мигрировать 222 после выхода машины на связь</span>
+          </div>
+          <span class="env-tag">Волна 2</span>
+        </div>
+        <p class="note">Повторить сценарий Волны 1, когда <code>222</code> появится в сети (последняя связь — <code>2026-12-04 07:03</code>).</p>
+      </section>
+
+      <section class="step" data-rm-step="rm_ssh_rest">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="rm_ssh_rest">
+            <span>Закрыть SSH-допаспортизацию 206, 207, 210, 222 после получения паролей</span>
+          </div>
+          <span class="env-tag">Финал</span>
+        </div>
+        <p class="note">Проверить наличие <code>kesl-gui</code>, права <code>kesl.ini</code> и статус лицензии <code>kesl-control -L --query</code> на оставшихся хостах.</p>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 3: ГЕНЕРАТОР КОМАНД ПРОВЕРКИ (ИЗ ПЛЕЙСХОЛДЕРОВ)
+         ====================================================================== -->
+    <main id="tab-checks" class="steps tab-panel">
+      <!-- Check 1: Fast Read-Only SSH check from Windows Server -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Read-only проверка пакетов KESL и прав kesl.ini (SSH с KSC)</div>
+          <span class="env-tag">CMD · OpenSSH</span>
+        </div>
+        <p class="note">Основная команда паспортизации: запрашивает SSH-пароль прямо в консоли CMD, выводит результат на экран и копирует в буфер обмена.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SSH → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_ssh" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_ssh"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат (эталон)</summary>
+            <div class="expected-body">
+              В выводе должны быть оба пакета <code>kesl-12.0.0-6672.x86_64</code> и <code>kesl-gui-12.0.0-6672.x86_64</code>, а права файла <code>kesl.ini</code> — <code>-rw-r--r--</code> (разрешено чтение всем для работы туннеля).
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 2: Extended SSH check with sudo kesl-control -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Полная проверка по SSH: пакеты + kesl.ini + лицензия (sudo)</div>
+          <span class="env-tag">CMD · SSH -t</span>
+        </div>
+        <p class="note">Ключ <code>-t</code> выделяет псевдотерминал для ввода пароля <code>sudo</code>. Используется для финальной приёмки машины после миграции.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SSH -T ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_ssh_full" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_ssh_full"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+            <div class="expected-body">
+              <code>kesl-control -L --query</code> показывает активный ключ <code>KEY-NEW-01</code> (действителен до <code>2029-12-10</code>), <code>kesl-control --app-info</code> — версию <code>12.0.0.6672</code> и свежую дату баз.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 3: Local Linux terminal command -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Контрольная проверка локально на Linux-машине</div>
+          <span class="env-tag">Linux · Bash</span>
+        </div>
+        <p class="note">Если вы работаете непосредственно за консолью рабочей станции или в сессии пользователя.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ LINUX · BASH · VERIFY ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_linux" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_linux"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Если права kesl.ini неверны</summary>
+            <div class="expected-body">
+              При отсутствии права чтения для остальных пользователей (<code>-rw-------</code>) выполните локально: <code>sudo chmod a+r /var/opt/kaspersky/kesl/common/kesl.ini</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Check 4: SQL post-migration check for selected host -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">4</span>SQL-контроль выбранной машины в базе KSC 12</div>
+          <span class="env-tag">KSC · SQLCMD</span>
+        </div>
+        <p class="note">Показывает актуальную версию KESL, дату баз, время последней связи и активный ключ из базы <code>KAV</code> по выбранному номеру машины.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WIN SERVER · CMD · SQLCMD ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="chk_sql_one" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_chk_sql_one"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат после миграции</summary>
+            <div class="expected-body">
+              Версия <code>12.0.0.6672</code>, актуальная дата баз, активный ключ <code>KEY-NEW-01</code> (<code>Cur = 1</code>, <code>ExpDate = 2029-12-10</code>).
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_STORAGE_KEY = 'kesl_passport_theme';
+      const CHECKS_STORAGE_KEY = 'kesl_passport_checks';
+
+      const DEFAULTS = {
+        srv_prefix: 'SRV',
+        ws_num: '203',
+        ssh_user: 'admin'
+      };
+
+      const DEFAULT_CHECKS = {
+        rm_lic: true,
+        rm_apps: true,
+        rm_hosts: true,
+        rm_ssh203: true,
+        rm_fix203: false,
+        rm_wave1: false,
+        rm_wave2: false,
+        rm_ssh_rest: false,
+        plan_203_gui: false,
+        plan_w1_remove: false,
+        plan_w1_install: false,
+        plan_w1_fix: false,
+        plan_w2_222: false,
+        nopwd_creds: false,
+        nopwd_206: false,
+        nopwd_post_ssh: false,
+        nopwd_fallback: false
+      };
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+        check: '<polyline points="20 6 9 17 4 12"></polyline>',
+        eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>',
+        eyeOff: '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+      };
+
+      const plainCommands = {};
+
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const statusPill = document.getElementById('statusPill');
+      const prevHost = document.getElementById('prevHost');
+      const prevUser = document.getElementById('prevUser');
+      const clearFieldsBtn = document.getElementById('clearFieldsBtn');
+      const resetChecksBtn = document.getElementById('resetChecksBtn');
+      const roadmapFill = document.getElementById('roadmapFill');
+      const roadmapCount = document.getElementById('roadmapCount');
+
+      const inputs = {
+        srv_prefix: document.getElementById('srv_prefix'),
+        ws_num: document.getElementById('ws_num'),
+        ssh_user: document.getElementById('ssh_user')
+      };
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildToken(raw, fallback, maskedDisplay) {
+        const trimmed = String(raw || '').trim();
+        const filled = trimmed.length > 0;
+        const val = filled ? trimmed : fallback;
+        const cls = filled ? 'ph-set' : 'ph-demo';
+        const visibleText = (filled && maskedDisplay) ? '•••' : val;
+        return {
+          filled: filled,
+          text: val,
+          html: '<span class="' + cls + '">' + escapeHtml(visibleText) + '</span>'
+        };
+      }
+
+      function renderPre(id, parts) {
+        let plain = '';
+        let html = '';
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          if (typeof part === 'string') {
+            plain += part;
+            html += escapeHtml(part);
+          } else {
+            plain += part.text;
+            html += part.html;
+          }
+        }
+        plainCommands[id] = plain;
+        const el = document.getElementById('pre_' + id);
+        if (el) el.innerHTML = html;
+      }
+
+      function copyText(text) {
+        return new Promise(function (resolve) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (copied) {
+              resolve(true);
+              return;
+            }
+          } catch (e) {}
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () { resolve(true); },
+              function () { resolve(false); }
+            );
+          } else {
+            resolve(false);
+          }
+        });
+      }
+
+      function flashCopied(btn) {
+        btn.classList.add('copied');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.innerHTML = ICONS.check;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove('copied');
+          if (svg) svg.innerHTML = ICONS.copy;
+        }, 1600);
+      }
+
+      function applyTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch (e) {}
+        themeIcon.innerHTML = next === 'dark' ? ICONS.sun : ICONS.moon;
+        const label = next === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+        themeToggle.setAttribute('title', label);
+        themeToggle.setAttribute('aria-label', label);
+      }
+
+      function renderAll() {
+        const srvRaw = inputs.srv_prefix.value;
+        const wsRaw = inputs.ws_num.value;
+        const userRaw = inputs.ssh_user.value;
+
+        const isSrvMasked = inputs.srv_prefix.classList.contains('secret-mask');
+        const tSrv = buildToken(srvRaw, DEFAULTS.srv_prefix, isSrvMasked);
+        const tWs = buildToken(wsRaw, DEFAULTS.ws_num, false);
+        const tUser = buildToken(userRaw, DEFAULTS.ssh_user, false);
+
+        const allFilled = srvRaw.trim().length > 0 && wsRaw.trim().length > 0 && userRaw.trim().length > 0;
+        statusPill.textContent = allFilled ? 'ГОТОВО' : 'ДЕМО';
+        statusPill.className = 'status-pill ' + (allFilled ? 'is-ready' : 'is-demo');
+
+        // Summary preview chips
+        const srvPreview = tSrv.filled ? (isSrvMasked ? '•••' : tSrv.text) : DEFAULTS.srv_prefix;
+        prevHost.textContent = srvPreview + '-ws-' + tWs.text;
+        prevHost.className = 'preview-chip ' + ((tSrv.filled || tWs.filled) ? 'ph-set' : 'ph-demo');
+
+        prevUser.textContent = tUser.text;
+        prevUser.className = 'preview-chip ' + (tUser.filled ? 'ph-set' : 'ph-demo');
+
+        // Dynamic SRV label in passport/plans (stays masked if SRV is filled & hidden)
+        document.querySelectorAll('.dyn-srv').forEach(function (el) {
+          el.textContent = srvPreview;
+        });
+
+        // Highlight active quick-pick button & passport row
+        const activeWs = tWs.text;
+        document.querySelectorAll('.ws-pick-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-pick-ws') === activeWs);
+        });
+        document.querySelectorAll('#passportTbody tr').forEach(function (tr) {
+          tr.classList.toggle('row-selected', tr.getAttribute('data-ws') === activeWs);
+        });
+
+        /* --- ROADMAP RESULTING COMMANDS --- */
+        renderPre('rm_lic', [
+          'sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q "SET NOCOUNT ON; SELECT COUNT(*) AS TotalRows FROM v_lickeyhosts; SELECT TOP 10 wstrHostDisplayName AS Host, bIsCurrent AS Cur, strSerial AS KeySerial, CONVERT(varchar(10), tmExpirationTime, 120) AS ExpDate, strProduct AS Product FROM v_lickeyhosts WHERE CHARINDEX(\'ws-2\', wstrHostDisplayName)>0 OR CHARINDEX(\'KESL\', strProduct)>0;" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+
+        renderPre('rm_apps', [
+          'sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q "SET NOCOUNT ON; SELECT h.wstrDisplayName AS Host, a.wstrDisplayName AS App, a.wstrBuild AS Ver, CONVERT(varchar(10), a.tmInstallDate, 120) AS InstDate FROM v_akpub_application a JOIN v_akpub_host h ON a.nHostId = h.nId WHERE CHARINDEX(\'ws-2\', h.wstrDisplayName) > 0 AND (CHARINDEX(\'kes\', LOWER(a.wstrDisplayName)) > 0 OR CHARINDEX(\'kln\', LOWER(a.wstrDisplayName)) > 0 OR CHARINDEX(\'kasp\', LOWER(ISNULL(a.wstrPublisher,\'\'))) > 0) ORDER BY h.wstrDisplayName, a.wstrDisplayName;" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+
+        renderPre('rm_hosts', [
+          'sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q "SET NOCOUNT ON; SELECT wstrDisplayName AS Host, CAST((CAST(nIp AS bigint) & CAST(4278190080 AS bigint))/16777216 AS varchar)+\'.\'+CAST((CAST(nIp AS bigint) & 16711680)/65536 AS varchar)+\'.\'+CAST((CAST(nIp AS bigint) & 65280)/256 AS varchar)+\'.\'+CAST(CAST(nIp AS bigint) & 255 AS varchar) AS IP, wstrDnsName AS DNS, wstrOSName AS OS, qwNagentBuild AS AgentBuild, CONVERT(varchar(16), tmLastNagentConnected, 120) AS LastConn FROM v_akpub_host WHERE CHARINDEX(\'ws-2\', wstrDisplayName) > 0 AND CHARINDEX(\'Windows\', ISNULL(wstrOSName,\'\')) = 0 ORDER BY wstrDisplayName;" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+
+        renderPre('rm_ssh203', [
+          'ssh -o StrictHostKeyChecking=no ', tUser, '@', tSrv, '-ws-203 "hostname; rpm -qa | grep -i kesl | sort; ls -l /var/opt/kaspersky/kesl/common/kesl.ini 2>&1" > %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+
+        /* --- TAB 3: DYNAMIC TERMINAL CHECK COMMANDS --- */
+        renderPre('chk_ssh', [
+          'ssh -o StrictHostKeyChecking=no ', tUser, '@', tSrv, '-ws-', tWs, ' "hostname; rpm -qa | grep -i kesl | sort; ls -l /var/opt/kaspersky/kesl/common/kesl.ini 2>&1" > %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+
+        renderPre('chk_ssh_full', [
+          'ssh -t -o StrictHostKeyChecking=no ', tUser, '@', tSrv, '-ws-', tWs, ' "hostname; rpm -qa | grep -i kesl | sort; ls -l /var/opt/kaspersky/kesl/common/kesl.ini; sudo kesl-control -L --query && sudo kesl-control --app-info"'
+        ]);
+
+        renderPre('chk_linux', [
+          'hostname\n',
+          'rpm -qa | grep -i kesl | sort\n',
+          'ls -l /var/opt/kaspersky/kesl/common/kesl.ini\n',
+          'sudo kesl-control -L --query && sudo kesl-control --app-info'
+        ]);
+
+        renderPre('chk_sql_one', [
+          'sqlcmd -S .\\KAV_CS_ADMIN_KIT -d KAV -E -W -Q "SET NOCOUNT ON; SELECT h.wstrDisplayName AS Host, p.strProductName AS Product, p.strProductVersion AS Ver, CONVERT(varchar(16), p.tmLastBasesUpdate, 120) AS Bases, CONVERT(varchar(16), h.tmLastNagentConnected, 120) AS LastConn, l.strSerial AS KeySerial, CONVERT(varchar(10), l.tmExpirationTime, 120) AS ExpDate FROM v_akpub_host h LEFT JOIN v_akpub_hst_prdstate p ON p.nIdHost = h.nId LEFT JOIN v_lickeyhosts l ON l.nHostId = h.nId AND l.bIsCurrent = 1 WHERE CHARINDEX(\'ws-', tWs, '\', h.wstrDisplayName) > 0 AND h.qwNagentBuild > 0;" > %TEMP%\\ksc.txt 2>&1 && type %TEMP%\\ksc.txt && type %TEMP%\\ksc.txt | clip && powershell -NoProfile -Command "Write-Host \'[OK -> CLIP]\' -ForegroundColor Green"'
+        ]);
+      }
+
+      /* ======================================================================
+         CHECKBOX PERSISTENCE & ROADMAP PROGRESS
+         ====================================================================== */
+      function loadChecks() {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(CHECKS_STORAGE_KEY) || '{}') || {};
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_CHECKS, saved);
+      }
+
+      function saveChecks() {
+        const state = {};
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          state[cb.getAttribute('data-chk')] = cb.checked;
+        });
+        try {
+          localStorage.setItem(CHECKS_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function syncCheckVisuals() {
+        document.querySelectorAll('.check-item').forEach(function (item) {
+          const cb = item.querySelector('input[type="checkbox"]');
+          if (cb) item.classList.toggle('is-done', cb.checked);
+        });
+
+        let rmTotal = 0;
+        let rmDone = 0;
+        document.querySelectorAll('[data-rm-step]').forEach(function (sec) {
+          const cb = sec.querySelector('.step-check');
+          if (!cb) return;
+          rmTotal++;
+          if (cb.checked) rmDone++;
+          sec.classList.toggle('step-done', cb.checked);
+        });
+
+        const pct = rmTotal ? Math.round((rmDone / rmTotal) * 100) : 0;
+        if (roadmapFill) roadmapFill.style.width = pct + '%';
+        if (roadmapCount) roadmapCount.textContent = rmDone + ' / ' + rmTotal;
+      }
+
+      function init() {
+        // 1. Theme
+        let savedTheme = 'light';
+        try {
+          savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+        } catch (e) {}
+        applyTheme(savedTheme);
+
+        themeToggle.addEventListener('click', function () {
+          applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        // 2. Icons
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.copy + '</svg>';
+        });
+        document.querySelectorAll('[data-copy-input]').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.copy + '</svg>';
+        });
+        document.querySelectorAll('[data-toggle-mask]').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.eye + '</svg>';
+        });
+
+        // 3. Inputs listeners
+        Object.keys(inputs).forEach(function (key) {
+          const el = inputs[key];
+          if (!el) return;
+          el.addEventListener('input', renderAll);
+          el.addEventListener('change', renderAll);
+        });
+
+        // 4. Mask toggle for SRV prefix
+        document.querySelectorAll('[data-toggle-mask]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const target = document.getElementById(btn.getAttribute('data-toggle-mask'));
+            if (!target) return;
+            const isMasked = target.classList.toggle('secret-mask');
+            const svg = btn.querySelector('svg');
+            if (svg) svg.innerHTML = isMasked ? ICONS.eye : ICONS.eyeOff;
+            renderAll();
+          });
+        });
+
+        // 5. Copy input buttons
+        document.querySelectorAll('[data-copy-input]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-copy-input');
+            const el = inputs[id];
+            if (!el) return;
+            const val = el.value.trim() || DEFAULTS[id] || '';
+            if (!val) return;
+            copyText(val).then(function (ok) {
+              if (ok) flashCopied(btn);
+            });
+          });
+        });
+
+        // 6. Quick-pick ws buttons (both in panel & passport table)
+        document.addEventListener('click', function (e) {
+          const pickBtn = e.target.closest('[data-pick-ws]');
+          if (pickBtn) {
+            inputs.ws_num.value = pickBtn.getAttribute('data-pick-ws');
+            renderAll();
+          }
+        });
+
+        // 7. Clear fields
+        clearFieldsBtn.addEventListener('click', function () {
+          inputs.srv_prefix.value = '';
+          inputs.ws_num.value = '';
+          inputs.ssh_user.value = '';
+          renderAll();
+          inputs.srv_prefix.focus();
+        });
+
+        // 8. Copy command cards (stopPropagation so it never toggles accordion)
+        document.querySelectorAll('.copy-btn[data-copy-cmd]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-copy-cmd');
+            const text = plainCommands[id] || '';
+            if (!text) return;
+            copyText(text).then(function (ok) {
+              if (ok) flashCopied(btn);
+            });
+          });
+        });
+
+        // 8b. Code cards accordion (1-line preview -> full wrapped code)
+        function setCodeExpanded(card, expanded) {
+          card.classList.toggle('code-expanded', expanded);
+          const head = card.querySelector('.code-head');
+          const hint = card.querySelector('.code-expand-hint');
+          if (head) head.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          if (hint) hint.textContent = expanded ? 'Свернуть' : 'Развернуть';
+        }
+
+        document.querySelectorAll('.code-card').forEach(function (card) {
+          const head = card.querySelector('.code-head');
+          const body = card.querySelector('.code-body');
+
+          if (head) {
+            head.addEventListener('click', function (e) {
+              if (e.target.closest('.copy-btn')) return;
+              setCodeExpanded(card, !card.classList.contains('code-expanded'));
+            });
+            head.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setCodeExpanded(card, !card.classList.contains('code-expanded'));
+              }
+            });
+          }
+
+          if (body) {
+            body.addEventListener('click', function () {
+              if (!card.classList.contains('code-expanded')) {
+                setCodeExpanded(card, true);
+              }
+            });
+          }
+        });
+
+        // 9. Tabs
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.tab-btn').forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(function (p) {
+              p.classList.remove('active');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById(btn.getAttribute('data-tab'));
+            if (panel) panel.classList.add('active');
+            if (window.scrollY > 0) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        });
+
+        // 10. Checkboxes load & wire
+        const savedChecks = loadChecks();
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          const key = cb.getAttribute('data-chk');
+          if (typeof savedChecks[key] === 'boolean') {
+            cb.checked = savedChecks[key];
+          }
+          cb.addEventListener('change', function () {
+            saveChecks();
+            syncCheckVisuals();
+          });
+        });
+
+        if (resetChecksBtn) {
+          resetChecksBtn.addEventListener('click', function () {
+            document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+              const key = cb.getAttribute('data-chk');
+              cb.checked = !!DEFAULT_CHECKS[key];
+            });
+            saveChecks();
+            syncCheckVisuals();
+          });
+        }
+
+        syncCheckVisuals();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
