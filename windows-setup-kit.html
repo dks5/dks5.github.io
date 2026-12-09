@@ -2042,7 +2042,7 @@
 
                     <div class="result-pane">
                         <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Путь в строке изменится на <code>...\Microsoft Office\Office16></code></div>
+                        <div>Ожидаемый результат: Путь в строке изменится на <code>...\Microsoft Office\Office16&gt;</code></div>
                     </div>
                 </div>
 
@@ -2353,7 +2353,7 @@
                     </div>
 
                     <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Все критические строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к <code>rdp-profile.json</code>. Красные <code>[FIX ]</code> чинит <strong>Шаг 2</strong>; жёлтые <code>[WARN]</code> на сне или WoL настраиваются в <strong>Шаге 5</strong>.</div>
+                        <div><strong>Ожидаемый результат:</strong> Все критические строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к <code>rdp-profile.json</code>. Красные <code>[FIX ]</code> чинит <strong>Шаг 2</strong>; жёлтые <code>[WARN]</code> на сне или WoL настраиваются в разделе <strong>«3. Питание»</strong> (Шаг 5).</div>
                     </div>
                 </div>
 
@@ -2476,7 +2476,7 @@
                     </div>
 
                     <ol class="rdp-steps-list">
-                        <li><strong>Быстрый способ (через импорт файла):</strong> нажмите <strong>«Скачать .rdp для Windows App»</strong> выше → в <strong>Windows App</strong> откройте меню <strong>Connections → Import from RDP file…</strong> (или просто кликните по файлу дважды) → выберите скачанный <code>.rdp</code>. Адрес, порт, логин, буфер обмена, звук и динамическое разрешение подставятся сами.</li>
+                        <li><strong>Быстрый способ (через импорт файла):</strong> нажмите <strong>«Скачать .rdp»</strong> в панели профиля выше → в <strong>Windows App</strong> откройте меню <strong>Connections → Import from RDP file…</strong> (или просто кликните по файлу дважды) → выберите скачанный <code>.rdp</code>. Адрес, порт, логин, буфер обмена, звук и динамическое разрешение подставятся сами.</li>
                         <li><strong>Пароль:</strong> формат <code>.rdp</code> на macOS по соображениям безопасности не хранит пароль — введите его при первом подключении (или через <strong>Configure PC… / ⌘E → Credentials</strong>), чтобы сохранить в связке ключей macOS. При первом входе подтвердите сертификат кнопкой <strong>Continue</strong>.</li>
                         <li><strong>Ручной способ (если нужен без файла):</strong> нажмите <strong>+ → Add PC</strong>, скопируйте значения из карточки выше (для LAN рекомендуется закрепить IP за Windows в DHCP роутера).</li>
                     </ol>
@@ -2856,7 +2856,7 @@
                                 </button>
                             </div>
                             <div class="code-container" id="rdp-out-wol-py">
-                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\033[0m\n"
                             </div>
                         </div>
 
@@ -2903,7 +2903,7 @@
                                 </button>
                             </div>
                             <div class="code-container" id="rdp-out-wol-install">
-                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\033[0m\n"
                             </div>
                         </div>
 
@@ -2931,7 +2931,7 @@
                                 </button>
                             </div>
                             <div class="code-container" id="rdp-out-wol-zshrc">
-                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\033[0m\n"
+                                printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\033[0m\n"
                             </div>
                         </div>
 
@@ -3291,7 +3291,9 @@
             }
             document.getElementById('rdp-out-diag').textContent = buildMacDiagCmd(targetHost, targetPort);
 
-            const wolTarget = hostLocal || lanIp || '';
+            const wolTarget = (rdpLanAddrMode === 'ip')
+                ? (lanIp || hostLocal || '')
+                : (hostLocal || lanIp || '');
             const wolPort = (rdpMode === 'lan') ? targetPort : port;
             document.getElementById('rdp-out-wol-py').textContent = buildMacWolPyCmd(wolTarget, wolPort, mac, broadcastIp);
             document.getElementById('rdp-out-wol-install').textContent = buildMacWolInstallCmd(wolTarget, wolPort, mac);
@@ -3408,6 +3410,10 @@
                     statusEl.textContent = 'Загружен: ' + file.name + (rdpGeneratedAt ? ' · ' + rdpGeneratedAt : '');
 
                     setRdpMode(data.mode || rdpMode);
+                    const serverPane = document.getElementById('rdp-sub-server');
+                    if (serverPane && serverPane.classList.contains('active')) {
+                        setRdpSubTab('client');
+                    }
                 } catch (err) {
                     alert('Не удалось прочитать JSON: ' + err.message);
                 } finally {
@@ -3454,7 +3460,7 @@
                 'case "$H" in *[!0-9.]*) IP=$(dscacheutil -q host -a name "$H" 2>/dev/null | awk \'/^ip_address:/{print $2; exit}\'); ' +
                 'if [ -n "$IP" ]; then printf "${G}[OK  ] DNS / mDNS     : %s -> %s (IPv4)${N}\\n" "$H" "$IP"; ' +
                 'else printf "${R}[FIX ] DNS / mDNS     : Не удалось разрешить %s в IPv4 (ПК в сне или отключен mDNS)${N}\\n" "$H"; ' +
-                'printf "${R}=== ИТОГ: ОШИБКА — ХОСТ НЕ НАЙДЕН (если ПК в сне, разбудите в разделе 3) ===${N}\\n"; fi;; esac; ' +
+                'printf "${R}=== ИТОГ: ОШИБКА — ХОСТ НЕ НАЙДЕН (если ПК в сне, разбудите в разделе «3. Питание») ===${N}\\n"; fi;; esac; ' +
                 'if [ -n "$IP" ]; then ' +
                 'RT=$(route -n get "$IP" 2>&1); ' +
                 'IF=$(printf "%s\\n" "$RT" | awk \'/interface:/{print $2; exit}\'); ' +
@@ -3476,7 +3482,7 @@
                 'if [ "$RDP_RC" -eq 0 ]; then printf "${G}[OK  ] RDP L7 (X.224) : Порт %s ответил X.224 Connection Confirm${N}\\n" "$P"; ' +
                 'printf "${G}=== ИТОГ: УСПЕХ — СЛУЖБА RDP ДОСТУПНА, МОЖНО ПОДКЛЮЧАТЬСЯ В WINDOWS APP ===${N}\\n"; ' +
                 'else printf "${R}[FIX ] RDP L7 (X.224) : Нет ответа RDP (%s)${N}\\n" "$RDP_OUT"; ' +
-                'printf "${R}=== ИТОГ: ОШИБКА — RDP НЕДОСТУПЕН (если ПК уснул, разбудите в разделе 3) ===${N}\\n"; fi; fi';
+                'printf "${R}=== ИТОГ: ОШИБКА — RDP НЕДОСТУПЕН (если ПК уснул, разбудите в разделе «3. Питание») ===${N}\\n"; fi; fi';
         }
 
         function formatWolMac(mac) {
@@ -3490,7 +3496,7 @@
             const safePort = port.replace(/[^0-9]/g, '') || '3389';
             const safeMac = formatWolMac(mac);
             if (!safeMac) {
-                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\\033[0m\\n"';
             }
             const safeBcast = (bcast && bcast !== '255.255.255.255') ? bcast.replace(/[^0-9.]/g, '') : '';
             return 'M="' + safeMac + '"; B="' + safeBcast + '"; H="' + safeHost + '"; P="' + safePort + '"; ' +
@@ -3502,7 +3508,7 @@
                 'else printf "${Y}[WAIT] Ожидание RDP (X.224) на %s:%s (до 30 сек)...${N}\\n" "$H" "$P"; ' +
                 'OK=0; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do if python3 -c \'import socket,sys; s=socket.create_connection((sys.argv[1],int(sys.argv[2])),1.5); s.settimeout(1.5); s.sendall(bytes.fromhex("030000130ee000000000000100080003000000")); r=s.recv(19); s.close(); sys.exit(0 if len(r)>=6 and r[:2]==b"\\x03\\x00" and r[5]==0xd0 else 1)\' "$H" "$P" >/dev/null 2>&1; then OK=1; break; fi; sleep 1; done; ' +
                 'if [ "$OK" -eq 1 ]; then printf "${G}=== ИТОГ: ПК ПРОСНУЛСЯ — RDP (X.224) НА ПОРТУ %s ОТВЕТИЛ ===${N}\\n" "$P"; ' +
-                'else printf "${R}=== ИТОГ: ТАЙМАУТ — RDP НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и Шаг 5) ===${N}\\n"; fi; fi; ' +
+                'else printf "${R}=== ИТОГ: ТАЙМАУТ — RDP НЕ ОТВЕТИЛ (проверьте кабель Ethernet, BIOS WoL/ErP и пункт 1 выше) ===${N}\\n"; fi; fi; ' +
                 'else printf "${R}[FIX ] Ошибка отправки Magic Packet (проверьте MAC и наличие python3)${N}\\n"; fi';
         }
 
@@ -3511,7 +3517,7 @@
             const safePort = port.replace(/[^0-9]/g, '') || '3389';
             const safeMac = formatWolMac(mac);
             if (!safeMac) {
-                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\\033[0m\\n"';
             }
             return 'mkdir -p "$HOME/.local/bin" && ' +
                 'python3 -c \'import os,sys; m,h,p=sys.argv[1:4]; ' +
@@ -3552,7 +3558,7 @@
             const safePort = port.replace(/[^0-9]/g, '') || '3389';
             const safeMac = formatWolMac(mac);
             if (!safeMac) {
-                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в Шаге 3\\033[0m\\n"';
+                return 'printf "\\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\\033[0m\\n"';
             }
             return 'python3 -c \'import os,re,sys; m,h,p=sys.argv[1:4]; ' +
                 'f=os.path.expanduser("~/.zshrc"); ' +
@@ -3592,9 +3598,17 @@
         }
 
         function exportRdpFile() {
+            const hostVal = document.getElementById('rdp-host').value.trim();
+            const lanIpVal = document.getElementById('rdp-lan-ip').value.trim();
+            const wanIpVal = document.getElementById('rdp-wan-ip').value.trim();
+            const hasAddress = (rdpMode === 'wan') ? Boolean(wanIpVal) : Boolean(hostVal || lanIpVal);
+            if (!hasAddress) {
+                alert('Не задан адрес ПК — загрузите rdp-profile.json или заполните имя ПК / IP в разделе «2. Клиент».');
+                return;
+            }
             const pcValue = document.getElementById('rdp-out-pc').textContent.trim();
             const userValue = document.getElementById('rdp-out-user').textContent.trim();
-            const host = document.getElementById('rdp-host').value.trim() || 'Win10-Corp';
+            const host = hostVal || 'Win10-Corp';
             const suffix = (rdpMode === 'wan') ? 'WAN' : 'LAN';
             const fileName = host.replace(/[^a-zA-Z0-9._-]/g, '_') + '-' + suffix + '.rdp';
 
