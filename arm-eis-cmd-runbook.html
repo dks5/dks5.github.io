@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АРМ ЕИС (223-ФЗ) — CMD Runbook паспортизации и поиска конфликтов</title>
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS (LIGHT / DARK + STATUS PALETTE)
+       ======================================================================== */
+    :root {
+      --bg: #f5f5f7;
+      --bg-sticky: rgba(245, 245, 247, 0.88);
+      --surface: #ffffff;
+      --surface-code: #f2f2f5;
+      --code-head-bg: #f2f2f5;
+      --code-body-bg: #ffffff;
+      --chip-bg: #ffffff;
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --border: #d2d2d7;
+      --border-code: #dcdce2;
+      --border-accent: rgba(37, 99, 235, 0.45);
+      --border-accent-soft: rgba(37, 99, 235, 0.30);
+      --tree-line: rgba(37, 99, 235, 0.75);
+      --accent: #0071e3;
+      --badge-bg: #e8f2fc;
+      --badge-text: #0066cc;
+      --ok: #1f883d;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: rgba(217, 119, 6, 0.45);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: rgba(31, 136, 61, 0.4);
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --err-border: rgba(220, 38, 38, 0.45);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #383d46;
+      --bg-sticky: rgba(56, 61, 70, 0.88);
+      --surface: #2b303b;
+      --surface-code: #232832;
+      --code-head-bg: #313744;
+      --code-body-bg: #1b1f27;
+      --chip-bg: #3a4252;
+      --text: #f1f5f9;
+      --text-muted: #b8c0cc;
+      --border: #4b5262;
+      --border-code: #3d4454;
+      --border-accent: rgba(96, 165, 250, 0.48);
+      --border-accent-soft: rgba(96, 165, 250, 0.34);
+      --tree-line: rgba(96, 165, 250, 0.78);
+      --accent: #60a5fa;
+      --badge-bg: #1e3148;
+      --badge-text: #7cc4fa;
+      --ok: #3fb950;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --ok-bg: rgba(63, 185, 80, 0.18);
+      --ok-text: #86efac;
+      --ok-border: rgba(63, 185, 80, 0.45);
+      --err-bg: rgba(239, 68, 68, 0.2);
+      --err-text: #fca5a5;
+      --err-border: rgba(239, 68, 68, 0.5);
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* ========================================================================
+       BASE & LAYOUT
+       ======================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 0;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+    }
+
+    /* ========================================================================
+       STICKY TOP BAR
+       ======================================================================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: var(--bg-sticky);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .theme-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================================
+       TABS
+       ======================================================================== */
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      min-width: 34px;
+      padding: 0 11px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* ========================================================================
+       INFO BANNER & PROGRESS BAR
+       ======================================================================== */
+    .roadmap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 12.5px;
+    }
+
+    .roadmap-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 240px;
+      height: 7px;
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .info-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .info-strip strong {
+      color: var(--text);
+    }
+
+    .info-strip code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface-code);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    /* ========================================================================
+       STEP CARDS
+       ======================================================================== */
+    .steps {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    .step.step-done {
+      border-color: var(--ok-border);
+    }
+
+    .step.step-highlight {
+      border-width: 1.5px;
+      border-color: var(--accent);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .step-check {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-accent);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .note code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       CODE CARD & EXPECTED RESULT DETAILS
+       ======================================================================== */
+    .code-card {
+      margin-top: 8px;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--code-head-bg);
+      border-bottom: 1px solid var(--border-accent-soft);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease;
+    }
+
+    .code-head:hover {
+      filter: brightness(0.98);
+    }
+
+    .code-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .code-chevron {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .code-card.code-expanded .code-chevron {
+      transform: rotate(90deg);
+    }
+
+    .code-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .code-expand-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .code-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .code-body {
+      padding: 10px 12px;
+      background: var(--code-body-bg);
+      overflow: hidden;
+    }
+
+    .code-card:not(.code-expanded) .code-body {
+      cursor: pointer;
+    }
+
+    .code-card:not(.code-expanded) .code-body:hover {
+      background: var(--surface-code);
+    }
+
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre;
+    }
+
+    .code-body pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .code-card:not(.code-expanded) .code-body pre {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      overflow: hidden;
+    }
+
+    .code-card.code-expanded .code-body pre {
+      display: block;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--accent);
+      border: none;
+      border-radius: 6px;
+      padding: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .copy-btn.copied {
+      color: var(--ok);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .expected {
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid var(--border-accent-soft);
+      border-radius: 0;
+      background: var(--code-head-bg);
+      font-size: 12.5px;
+    }
+
+    .expected summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .expected summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .expected summary svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .expected[open] summary svg {
+      transform: rotate(90deg);
+    }
+
+    .expected-body {
+      padding: 4px 12px 10px 30px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .expected-body p + p {
+      margin-top: 5px;
+    }
+
+    .expected-body pre.real-out {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: var(--code-body-bg);
+      border: 1px solid var(--border-code);
+      border-radius: 7px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .expected-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    /* ========================================================================
+       TABLES & STATUS BADGES
+       ======================================================================== */
+    .table-wrap {
+      margin-top: 6px;
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 8px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .passport-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    .passport-table th,
+    .passport-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .passport-table th {
+      background: var(--code-head-bg);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .passport-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .passport-table td code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--surface-code);
+      border: 1px solid var(--border-code);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .badge-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    /* ========================================================================
+       TREE BOX
+       ======================================================================== */
+    .tree-box {
+      background: var(--surface-code);
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+
+    .tree-box strong {
+      display: inline;
+      color: var(--text);
+      font-weight: 600;
+      background: var(--chip-bg);
+      border: 1px solid var(--border-accent-soft);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+
+    .tree {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tree ul {
+      list-style: none;
+      margin: 2px 0 2px 8px;
+      padding-left: 16px;
+      border-left: 1px solid var(--tree-line);
+    }
+
+    .tree li {
+      position: relative;
+      padding: 3px 0;
+    }
+
+    .tree ul > li::before {
+      content: "";
+      position: absolute;
+      left: -16px;
+      top: 14px;
+      width: 12px;
+      height: 1px;
+      background: var(--tree-line);
+    }
+
+    .tree ul > li:last-child::after {
+      content: "";
+      position: absolute;
+      left: -17px;
+      top: 15px;
+      bottom: 0;
+      width: 2px;
+      background: var(--surface-code);
+    }
+
+    /* ========================================================================
+       RESPONSIVE
+       ======================================================================== */
+    @media (max-width: 540px) {
+      .container {
+        padding: 10px 10px 24px;
+      }
+
+      .header-inner {
+        padding: 5px 10px;
+        gap: 6px;
+      }
+
+      .app-title {
+        display: none;
+      }
+
+      .tabs {
+        flex: 1;
+        min-width: 0;
+        gap: 2px;
+        padding: 2px;
+      }
+
+      .tab-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 6px;
+        gap: 4px;
+        font-size: 11.5px;
+      }
+
+      .tab-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .expected-body {
+        padding: 4px 10px 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       STICKY TOP BAR
+       ====================================================================== -->
+  <header class="top-bar">
+    <div class="header-inner">
+      <h1 class="app-title">АРМ ЕИС · CMD Runbook</h1>
+
+      <nav class="tabs" role="tablist" aria-label="Разделы runbook">
+        <button class="tab-btn active" type="button" data-tab="tab-pipeline" role="tab" aria-selected="true" title="Пошаговый пайплайн проверок в CMD">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>Пайплайн CMD</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="tab-matrix" role="tab" aria-selected="false" title="Эталон паспортизации и таблица конфликтов">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          <span>Эталон и конфликты</span>
+        </button>
+      </nav>
+
+      <button class="theme-btn" id="themeToggle" type="button" title="Включить тёмную тему" aria-label="Включить тёмную тему">
+        <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ======================================================================
+         TAB 1: ПОШАГОВЫЙ CMD-ПАЙПЛАЙН (БЕЗ СОХРАНЕНИЯ ФАЙЛОВ)
+         ====================================================================== -->
+    <main id="tab-pipeline" class="steps tab-panel active">
+      <div class="roadmap-bar">
+        <div class="roadmap-progress-wrap">
+          <strong>Паспортизация АРМ:</strong>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="progressCount" class="mono">0 / 8</span>
+        </div>
+        <div class="bar-actions">
+          <button type="button" id="toggleAllCodeBtn" class="clear-btn">Развернуть все</button>
+          <button type="button" id="resetChecksBtn" class="clear-btn">Сбросить отметки</button>
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <span class="badge badge-warn">READ-ONLY</span>
+        <div>
+          Открывайте <code>cmd.exe</code> строго под <strong>учётной записью пользователя, который работает с ЭП</strong> (иначе <code>CurrentUser\My</code> и профили браузера считаются неверно). Все команды выполняются <strong>без сохранения файлов на диск</strong>, <strong>без запроса PIN</strong> (<code>-verifycontext</code>), печатают вывод в окно CMD и сразу копируют чистый Unicode-отчёт в буфер обмена (<code>[OK -&gt; CLIP]</code>).
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <section class="step" data-step="st_1">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_1">
+            <span class="num">1</span>
+            <span>ОС, архитектура, «Целостность памяти» (HVCI), драйвер rtlFDH.sys и службы</span>
+          </div>
+          <span class="env-tag">CMD · ОС / Драйвер</span>
+        </div>
+        <p class="note">Проверяет архитектуру (ARM несовместим с Рутокен — ошибка <code>0x80070643</code>), конфликт Windows 11 <code>HVCI + rtlFDH.sys</code> и статус службы «Смарт-карта» (<code>SCardSvr</code>).</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · PS ONE-LINER → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_1_os" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_1_os"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> Архитектура <code>AMD64</code>, служба <code>SCardSvr: Running</code>, драйвер <code>rtlFDH</code> отсутствует либо <code>HVCI = Disabled</code>.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> <code>[CONFLICT] HVCI=1 with rtlFDH.sys active</code> на Windows 11 (решение: отключить виртуальные считыватели Рутокен S = 0 / <code>VIRTRDR=0</code>) или <code>SCardSvr: Stopped</code>.</p>
+              <pre class="real-out">=== 1. OS, HVCI, rtlFDH &amp; SERVICES ===
+PC: ARM-ZAKUPKI-01 | User: ivanov | Arch: AMD64
+OS: Майкрософт Windows 11 Pro | Build: 22631 | Ver: 10.0.22631
+HVCI (Memory Integrity): Disabled/NotSet
+[OK] Architecture AMD64
+Drivers rtlFDH/rutoken: not found
+Service SCardSvr: Running (Manual)
+Service CertPropSvc: Running (Manual)
+Service W32Time: Running (Manual)
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" data-step="st_2">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_2">
+            <span class="num">2</span>
+            <span>Инвентаризация ПО: драйверы токенов, КриптоПро, плагины, браузеры и СКЗИ</span>
+          </div>
+          <span class="env-tag">CMD · Реестр</span>
+        </div>
+        <p class="note">Снимает точные версии из всех веток Uninstall реестра и сразу подсвечивает конфликтующие СКЗИ (<code>ViPNet</code>), устаревший CSP 4.0, ветку CSP 5.0 R4 и отсутствие <code>Госплагина</code>.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · REGISTRY AUDIT → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_2_soft" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_2_soft"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> Драйверы Рутокен <code>5.4.0.0</code> / <code>5.2.1.0</code>, КриптоПро CSP <code>5.0.13003</code> (5.0 R3, минимум <code>5.0.12000</code>), CAdES Browser plug-in <code>&gt;= 2.0.15400</code>, установлен <strong>Госплагин</strong>, браузер <strong>Chromium-Gost</strong> или <strong>Яндекс Браузер</strong>.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> Наличие <code>ViPNet CSP/Client</code> (конфликт СКЗИ), КриптоПро <code>4.0</code>, сборка <code>5.0.133xx</code> (5.0 R4 — проверьте лицензию) или CAdES <code>&lt; 2.0.15400</code>.</p>
+              <pre class="real-out">=== 2. INSTALLED SOFTWARE ===
+DisplayName                                DisplayVersion Publisher
+-----------                                -------------- ---------
+Госплагин                                  1.x.x          Минцифры России
+Драйверы Рутокен                           5.4.0.0        Актив
+КриптоПро CSP                              5.0.13003      ООО "КРИПТО-ПРО"
+КриптоПро ЭЦП Browser plug-in              2.0.15400      ООО "КРИПТО-ПРО"
+Яндекс Браузер для организаций             26.x.x         ООО "ЯНДЕКС"
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" data-step="st_3">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_3">
+            <span class="num">3</span>
+            <span>КриптоПро CSP: статус и срок действия лицензии (cpconfig)</span>
+          </div>
+          <span class="env-tag">CMD · CSP</span>
+        </div>
+        <p class="note">Проверяет наличие и срок лицензии СКЗИ. Критично для сотрудников с МЧД (без активной лицензии возникает ошибка <code>0x8007065b</code>).</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · CPCONFIG → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_3_lic" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_3_lic"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> Лицензия действительна (постоянная или актуальная временная). Для руководителя с КЭП УЦ ФНС / Рутокен ЭЦП 3.0 может работать встроенная лицензия в сертификате.</p>
+              <p><span class="badge badge-warn">РИСК</span> Если лицензия истекла, то КЭП сотрудника-физлица с МЧД не подпишет документ (сбой <code>0x8007065b</code>). Ввести ключ: <code>cpconfig -license -set "XXXXX-..."</code>.</p>
+              <pre class="real-out">=== 3. CRYPTOPRO CSP LICENSE ===
+Серийный номер: 5050A-XXXXX-XXXXX-XXXXX-XXXXX
+Срок действия: бессрочная
+Тип лицензии: клиентская
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" data-step="st_4">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_4">
+            <span class="num">4</span>
+            <span>Токены, считыватели и ключевые контейнеры БЕЗ запроса PIN (csptest)</span>
+          </div>
+          <span class="env-tag">CMD · Read-Only</span>
+        </div>
+        <p class="note">Последовательно запускает <code>csptest -card -enum</code> (видимость токена локально и в RDP) и <code>csptest -keyset -enum_cont -fqcn -verifycontext</code> (список контейнеров без диалога PIN).</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · CSPTEST -VERIFYCONTEXT → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_4_tokens" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_4_tokens"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> В секции 4A виден физический считыватель (<code>Aktiv Rutoken ECP 0</code> / <code>Lite</code>), в 4B — полные пути контейнеров <code>\.\Aktiv Rutoken ECP 0\...</code>, завершение <code>[ErrorCode: 0x00000000]</code>.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> Считыватель не найден → проверьте «Код 31» в Диспетчере устройств, службу <code>SCardSvr</code>, конфликт <code>rtlFDH.sys</code> или проброс смарт-карт в RDP.</p>
+              <pre class="real-out">=== 4A. READERS &amp; TOKENS (csptest -card -enum) ===
+Aktiv Rutoken ECP 0
+Total: SYS: 0,016 sec USR: 0,000 sec UTC: 0,062 sec
+[ErrorCode: 0x00000000]
+
+=== 4B. CONTAINERS NO-PIN (-verifycontext) ===
+\.\Aktiv Rutoken ECP 0\le-12345678-abcd-ef01-2345-67890abcdef0
+OK.
+[ErrorCode: 0x00000000]
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" data-step="st_5">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_5">
+            <span class="num">5</span>
+            <span>Расширения браузеров (MV2 vs MV3), Госплагин и сбои nmcades.exe</span>
+          </div>
+          <span class="env-tag">CMD · Браузеры</span>
+        </div>
+        <p class="note">Сканирует профили <code>Chromium-Gost</code>, <code>Яндекс Браузера</code> и <code>Chrome</code> на ID расширений CAdES/Госплагина, читает версию манифеста (MV2/MV3) и проверяет падения хоста <code>nmcades.exe</code> в журнале Windows.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · EXTENSIONS &amp; NMCADES → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_5_ext" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_5_ext"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> Присутствует MV3-расширение CAdES (<code>pfhgbfnnjiafkhfdkmpiflachepdcjod</code> или Opera/ЯБ <code>epebfcehmdedogndhlcacafjaacknbcm</code> v1.3.17+), расширение Госплагина, файл <code>nmcades.exe</code> найден и без падений в журнале <code>Application</code>.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> Только устаревшее MV2-расширение <code>iifchhfnnmpdbibifmljnfjhpififfog</code>, работа из <strong>Google Chrome</strong> (нет ГОСТ-TLS), сбои <code>nmcades.exe</code> или поломка профилей после «Мастера настройки ЕИС».</p>
+              <pre class="real-out">=== 5. BROWSER EXTENSIONS &amp; NMCADES ===
+Browser: Yandex Browser
+  - epebfcehmdedogndhlcacafjaacknbcm | CAdES (Opera/Yandex) | v1.3.17 | MV3
+  - ... | Госплагин | v... | MV3
+nmcades.exe: C:\Program Files (x86)\Crypto Pro\CAdES
+mcades.exe | v2.0.15400
+[OK] No recent nmcades.exe crashes
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="step" data-step="st_6">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_6">
+            <span class="num">6</span>
+            <span>Аудит хранилищ сертификатов Windows (My / Root / CA) и перепутанных УЦ</span>
+          </div>
+          <span class="env-tag">CMD · Cert:\</span>
+        </div>
+        <p class="note">Проверяет личные ЭП в <code>CurrentUser\My</code> (наличие привязки <code>PK=True</code>), цепочки Минцифры RSA, ГУЦ, УЦ ФК (вкл. выпуск 2026) и УЦ ФНС, автоматически отлавливая сертификаты, попавшие не в то хранилище.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · CERT STORES AUDIT → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_6_certs" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_6_certs"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> Личный КЭП лежит в <code>CurrentUser\My</code> с <code>PK=True</code>; в <code>LocalMachine\Root</code> — только самоподписанные корни (<code>Russian Trusted Root CA</code>, ГУЦ 2018–2026 + архивы); в <code>LocalMachine\CA</code> — <code>Russian Trusted Sub CA</code>, УЦ ФК (в т.ч. от 02.10.2026) и УЦ ФНС.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> Пометки <code>[CONFLICT] Non-root (SubCA) misplaced in Root!</code>, <code>[CONFLICT] Self-signed Root misplaced in CA!</code>, либо <code>PK=False</code> / сертификат лежит в <code>LocalMachine\My</code> (привязка: <code>csptest -absorb -cert -pattern "rutoken"</code>).</p>
+              <pre class="real-out">=== 6. CERTIFICATES AUDIT (My / Root / CA) ===
+--- Cert:\CurrentUser\My ---
+  [OK] To:2027-09-15 | PK=True | Thumb:A1B2C3...
+--- Cert:\LocalMachine\Root ---
+  [OK] To:2032-03-01 | Thumb:... (CN=Russian Trusted Root CA)
+--- Cert:\LocalMachine\CA ---
+  [OK] To:2029-07-19 | Thumb:... (CN=Russian Trusted Sub CA)
+  [OK] To:2041-10-02 | Thumb:... (CN=Казначейство России)
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 7 -->
+      <section class="step" data-step="st_7">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_7">
+            <span class="num">7</span>
+            <span>Сеть: ГОСТ-TLS до lk.zakupki.gov.ru, SSL-инспекция антивируса, CDP и время</span>
+          </div>
+          <span class="env-tag">CMD · Сеть / TLS</span>
+        </div>
+        <p class="note">Тестирует ГОСТ-TLS рукопожатие через <code>csptest -tlsc</code> (выявляет перехват Kaspersky KES/KSOS), проверяет HTTP-доступность CDP Минцифры и синхронизацию часов <code>w32tm</code>.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · GOST-TLS &amp; CDP → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_7_net" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_7_net"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и признаки конфликта</summary>
+            <div class="expected-body">
+              <p><span class="badge badge-ok">НОРМА</span> В выводе <code>csptest -tlsc</code> чистый серверный сертификат ЕИС без подмены, <code>[OK] HTTP CDP Mintsifry: 200</code>, время синхронизировано.</p>
+              <p><span class="badge badge-err">КОНФЛИКТ</span> <code>[CONFLICT] Antivirus SSL-inspection detected</code> — добавьте домены <code>zakupki.gov.ru</code>, <code>lk.zakupki.gov.ru</code>, <code>esia.gosuslugi.ru</code>, <code>signservice.roskazna.ru</code> в исключения «Проверки защищённых соединений» KES/KSOS (приостановка защиты не помогает).</p>
+              <pre class="real-out">=== 7. GOST-TLS, CDP &amp; TIME ===
+...
+Subject: CN=lk.zakupki.gov.ru ...
+[OK] HTTP CDP Mintsifry: 200
+--- w32tm /query /status ---
+Источник: time.windows.com ...
+[OK -> CLIP]</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- STEP 8 (ALL-IN-ONE EXPRESS PASSPORT) -->
+      <section class="step step-highlight" data-step="st_8">
+        <div class="step-head">
+          <div class="step-title">
+            <input type="checkbox" class="step-check" data-chk="st_8">
+            <span class="num">8</span>
+            <span>Экспресс-паспорт АРМ одной командой (всё сразу → CMD и буфер обмена)</span>
+          </div>
+          <span class="env-tag">CMD · ALL-IN-ONE</span>
+        </div>
+        <p class="note">Если нужно быстро снять полный паспорт сразу с нескольких машин без прохождения шагов 1–6 по отдельности: одна команда без создания файлов собирает сводный отчёт в консоль и копирует его в буфер.</p>
+        <div class="code-card">
+          <div class="code-head" role="button" tabindex="0" aria-expanded="false" title="Развернуть / свернуть команду">
+            <div class="code-head-left">
+              <svg class="code-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              <span class="code-label">[ WINDOWS CMD · FULL PASSPORT ONE-SHOT → CLIP ]</span>
+            </div>
+            <div class="code-head-actions">
+              <span class="code-expand-hint">Развернуть</span>
+              <button class="copy-btn" type="button" data-copy-cmd="step_8_all" title="Копировать" aria-label="Копировать"></button>
+            </div>
+          </div>
+          <div class="code-body">
+            <pre id="pre_step_8_all"></pre>
+          </div>
+          <details class="expected">
+            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Что попадает в сводный паспорт</summary>
+            <div class="expected-body">
+              Имя ПК и пользователя, ОС/билд, архитектура, статус <code>HVCI</code> и <code>rtlFDH.sys</code>, службы <code>SCardSvr/CertPropSvc/W32Time</code>, список версий профильного ПО (Рутокен, КриптоПро, плагины, браузеры, антивирус, ViPNet), лицензия CSP, считыватели и контейнеры (без PIN), версия <code>nmcades.exe</code>, личные ЭП из <code>CurrentUser\My</code> с флагом <code>PK</code> и автопроверка перепутанных сертификатов в <code>Root/CA</code>.
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================================================================
+         TAB 2: ЭТАЛОН ПАСПОРТИЗАЦИИ И СПРАВОЧНИК КОНФЛИКТОВ
+         ====================================================================== -->
+    <main id="tab-matrix" class="steps tab-panel">
+      <!-- Card 1: Passport Reference Table -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">1</span>Матрица паспортизации АРМ (223-ФЗ / ЕИС, Windows 10/11 x64)</div>
+          <span class="env-tag">Эталон</span>
+        </div>
+        <p class="note">Сверьте полученный вывод команд из вкладки <strong>Пайплайн CMD</strong> с эталонными значениями ниже.</p>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <thead>
+              <tr>
+                <th>Блок проверки</th>
+                <th>Эталон (норма)</th>
+                <th>Признаки конфликта</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. ОС и HVCI</strong></td>
+                <td><span class="badge badge-ok">Windows 10/11 x64</span><br><code>SCardSvr = Running</code>, драйвер <code>rtlFDH.sys</code> отключён (если нет Рутокен S)</td>
+                <td><span class="badge badge-err">ARM</span> (ошибка <code>0x80070643</code>); включённая «Целостность памяти» (<code>HVCI=1</code>) при активном <code>rtlFDH.sys</code> на Windows 11</td>
+              </tr>
+              <tr>
+                <td><strong>2. Токены и СКЗИ</strong></td>
+                <td><span class="badge badge-ok">Рутокен 5.4.0.0 / 5.2.1.0</span><br>Отсутствуют сторонние СКЗИ</td>
+                <td><span class="badge badge-err">ViPNet CSP/Client</span> (конфликт с КриптоПро); хвосты старых драйверов («Код 31» в Диспетчере устройств)</td>
+              </tr>
+              <tr>
+                <td><strong>3. КриптоПро CSP</strong></td>
+                <td><span class="badge badge-ok">5.0 R3 (5.0.13003)</span><br>Минимум <code>5.0 R2 (5.0.12000)</code>; действующая лицензия (или встроенная в КЭП ФНС)</td>
+                <td><span class="badge badge-err">CSP 4.0</span> (устарела для ГОСТ 2018); <span class="badge badge-warn">5.0 R4 (5.0.13300)</span> (изменённая схема лицензий); истёкшая лицензия при МЧД (<code>0x8007065b</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>4. Браузер и плагины</strong></td>
+                <td><span class="badge badge-ok">Chromium-Gost / Яндекс Браузер</span><br>CAdES <code>&gt;= 2.0.15400</code> + MV3 (<code>pfhgbf...</code> / Opera <code>epebfc...</code> v1.3.17+) + <strong>Госплагин</strong></td>
+                <td><span class="badge badge-err">Google Chrome / Edge</span>; CAdES <code>&lt; 2.0.15400</code>; только старое MV2-расширение (<code>iifchh...</code>); падения <code>nmcades.exe</code>; следы «Мастера настройки ЕИС» в ЯБ</td>
+              </tr>
+              <tr>
+                <td><strong>5. Сертификаты</strong></td>
+                <td><code>Root</code>: Russian Trusted Root CA + ГУЦ (2026 и архивы)<br><code>CA</code>: Russian Trusted Sub CA + УЦ ФК (от 02.10.2026) + УЦ ФНС<br><code>CurrentUser\My</code>: КЭП с <code>PK=True</code></td>
+                <td>Подчинённый УЦ в <code>Root</code> или корень в <code>CA</code>; личный КЭП только в <code>LocalMachine\My</code> или с <code>PK=False</code>; нет выпусков 2026 года</td>
+              </tr>
+              <tr>
+                <td><strong>6. Сеть и TLS</strong></td>
+                <td>Чистая цепочка <code>lk.zakupki.gov.ru</code> в <code>csptest -tlsc</code>; открыт HTTP до CDP (<code>nuc-cdp.digital.gov.ru</code>); время синхронизировано</td>
+                <td>Подмена TLS антивирусом <strong>Kaspersky KES/KSOS</strong> (<code>SSL_ERROR_NO_CYPHER_OVERLAP</code>); блокировка HTTP CDP на прокси</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 2: Quick Troubleshooting Map -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">2</span>Быстрый разбор кодов ошибок и типовых симптомов</div>
+          <span class="env-tag">Диагностика</span>
+        </div>
+        <div class="table-wrap">
+          <table class="passport-table">
+            <thead>
+              <tr>
+                <th>Симптом / код</th>
+                <th>Коренная причина</th>
+                <th>Проверенное действие</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-err">0x8007065b</span></td>
+                <td>Истекла или отсутствует лицензия CSP для КЭП сотрудника с МЧД</td>
+                <td>Ввести лицензию: <code>cpconfig -license -set "XXXXX-..."</code> или использовать КЭП ФНС со встроенной лицензией на 5.0 R3</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">0x80070643</span></td>
+                <td>Установка драйвера Рутокен на Windows ARM</td>
+                <td>Драйверы Рутокен поддерживают только архитектуру <code>x64 (AMD64)</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">Код 31 / rtlFDH.sys</span></td>
+                <td>Хвосты старых драйверов Рутокен либо конфликт <code>rtlFDH.sys</code> с HVCI на Windows 11</td>
+                <td>Очистить старые драйверы утилитой Рутокен, перезапустить <code>SCardSvr</code>, ставить с <code>VIRTRDR=0</code> (или задать считыватели Рутокен S = 0)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-err">SSL_ERROR_NO_CYPHER_OVERLAP</span></td>
+                <td>SSL-инспекция Kaspersky KES/KSOS перехватывает ГОСТ-TLS</td>
+                <td>Добавить <code>zakupki.gov.ru</code>, <code>lk.zakupki.gov.ru</code>, <code>esia.gosuslugi.ru</code>, <code>signservice.roskazna.ru</code> в исключения «Проверки защищённых соединений»</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">Пустой список ЭП</span></td>
+                <td>Нет привязки ключа к <code>CurrentUser\My</code> (<code>PK=False</code>)</td>
+                <td>Выполнить привязку с носителя: <code>csptest -absorb -cert -pattern "rutoken"</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">JSON parse error</span></td>
+                <td>Не установлен или повреждён Госплагин / отключено его расширение</td>
+                <td>Переустановить <code>Gosplugin Windows Installer.msi</code> и включить расширение в браузере (для старых разделов ЕПГУ проверить <code>IFCPlugin</code>)</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-warn">Плагин не загружен</span></td>
+                <td>MV2 отключён, CAdES <code>&lt; 2.0.15400</code>, сбой <code>nmcades.exe</code> или конфликт после Мастера ЕИС</td>
+                <td>Обновить CAdES до <code>2.0.15400+</code>, поставить MV3-расширение, внести узлы ЕИС/ЕСИА в «Доверенные сайты» плагина</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Card 3: Rules Tree -->
+      <section class="step">
+        <div class="step-head">
+          <div class="step-title"><span class="num">3</span>Принципы безопасного запуска в CMD (без создания файлов)</div>
+          <span class="env-tag">Регламент</span>
+        </div>
+        <div class="tree-box">
+          <ul class="tree">
+            <li><strong>cmd.exe (под рабочим пользователем)</strong> — обычный запуск без смены учётной записи на другого администратора
+              <ul>
+                <li><strong>powershell -NoProfile -Command "..."</strong> — выполняется прямо в окне CMD, не требует <code>ExecutionPolicy</code> и не оставляет <code>.ps1</code> на диске</li>
+                <li><strong>Read-Only без PIN</strong> — флаг <code>-verifycontext</code> гарантирует, что утилиты КриптоПро не вызовут диалог ввода PIN-кода</li>
+                <li><strong>Set-Clipboard → [OK -&gt; CLIP]</strong> — в отличие от <code>clip.exe</code>, корректно копирует кириллицу в буфер обмена Windows независимо от кодовой страницы консоли</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const THEME_STORAGE_KEY = 'arm_eis_runbook_theme';
+      const CHECKS_STORAGE_KEY = 'arm_eis_runbook_checks';
+
+      const COMMANDS = {
+  "step_1_os": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $os=Get-CimInstance Win32_OperatingSystem; $hvci=(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name Enabled).Enabled; $drv=Get-CimInstance Win32_SystemDriver | Where-Object { $_.Name -match 'rtlFDH|rutoken' -or $_.PathName -match 'rtlFDH' }; $svc=Get-Service SCardSvr,CertPropSvc,W32Time; $out=@('=== 1. OS, HVCI, rtlFDH & SERVICES ===', ('PC: {0} | User: {1} | Arch: {2}' -f $env:COMPUTERNAME,$env:USERNAME,$env:PROCESSOR_ARCHITECTURE), ('OS: {0} | Build: {1} | Ver: {2}' -f $os.Caption,$os.BuildNumber,$os.Version), ('HVCI (Memory Integrity): ' + $(if($hvci -eq 1){'ENABLED (1)'}else{'Disabled/NotSet'})), $(if($env:PROCESSOR_ARCHITECTURE -ne 'AMD64'){'[CONFLICT] Non-x64 architecture (Rutoken unsupported, err 0x80070643)'}else{'[OK] Architecture AMD64'}), $(if($drv){$drv | ForEach-Object {'Driver: {0} | State: {1} | Start: {2}' -f $_.Name,$_.State,$_.StartMode}}else{'Drivers rtlFDH/rutoken: not found'}), $(if($hvci -eq 1 -and ($drv.Name -contains 'rtlFDH')){'[CONFLICT] HVCI=1 with rtlFDH.sys active (Win11 conflict)'}), ($svc | ForEach-Object {'Service {0}: {1} ({2})' -f $_.Name,$_.Status,$_.StartType})) | Where-Object {$_} | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_2_soft": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $paths=@('HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*'); $rx='КриптоПро|CryptoPro|Crypto Pro|Рутокен|Rutoken|Госплагин|Gosplugin|IFCPlugin|JaCarta|ViPNet|Яндекс|Yandex|Chromium|Chrome|Kaspersky|Касперск|Независимый регистратор'; $apps=Get-ItemProperty $paths | Where-Object {$_.DisplayName -and $_.DisplayName -match $rx} | Select-Object DisplayName,DisplayVersion,Publisher | Sort-Object DisplayName -Unique; $w=@(); if($apps.DisplayName -match 'ViPNet'){$w+='[CONFLICT] ViPNet detected (SKZI conflict with CryptoPro CSP)'}; $csp=$apps | Where-Object {$_.DisplayName -match 'КриптоПро CSP|CryptoPro CSP'}; if($csp.DisplayVersion -match '^4\\.'){$w+='[WARN] CryptoPro CSP 4.0 is outdated for GOST 2018 / FNS'}; if($csp.DisplayVersion -match '^5\\.0\\.133'){$w+='[WARN] CryptoPro CSP 5.0 R4 (5.0.133xx) - check license model'}; if(-not ($apps.DisplayName -match 'Госплагин|Gosplugin')){$w+='[WARN] Gosplugin not found (required for 223-FZ ESIA)'}; $tbl=if($apps){($apps | Format-Table -AutoSize | Out-String).TrimEnd()}else{'(no matching software found)'}; $out=@('=== 2. INSTALLED SOFTWARE ===', $tbl, $w) | Where-Object {$_} | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_3_lic": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $exe=@((Join-Path $env:ProgramFiles 'Crypto Pro\\CSP\\cpconfig.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro\\CSP\\cpconfig.exe')) | Where-Object {Test-Path $_} | Select-Object -First 1; $out=@('=== 3. CRYPTOPRO CSP LICENSE ===', $(if($exe){& $exe -license -view 2>&1}else{'[CONFLICT] cpconfig.exe not found'})) | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_4_tokens": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $exe=@((Join-Path $env:ProgramFiles 'Crypto Pro\\CSP\\csptest.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro\\CSP\\csptest.exe')) | Where-Object {Test-Path $_} | Select-Object -First 1; $out=if($exe){@('=== 4A. READERS & TOKENS (csptest -card -enum) ===', (& $exe -card -enum 2>&1), '', '=== 4B. CONTAINERS NO-PIN (-verifycontext) ===', (& $exe -keyset -enum_cont -fqcn -verifycontext 2>&1)) | Out-String}else{'[CONFLICT] csptest.exe not found'}; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_5_ext": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $known=@{'pfhgbfnnjiafkhfdkmpiflachepdcjod'='CAdES MV3 (Chrome/Chromium)';'epebfcehmdedogndhlcacafjaacknbcm'='CAdES (Opera/Yandex)';'iifchhfnnmpdbibifmljnfjhpififfog'='CAdES OLD MV2 [WARN]'}; $br=[ordered]@{'Chromium-Gost'=(Join-Path $env:LOCALAPPDATA 'Chromium\\User Data');'Yandex Browser'=(Join-Path $env:LOCALAPPDATA 'Yandex\\YandexBrowser\\User Data');'Google Chrome'=(Join-Path $env:LOCALAPPDATA 'Google\\Chrome\\User Data')}; $lines=[System.Collections.Generic.List[string]]::new(); $lines.Add('=== 5. BROWSER EXTENSIONS & NMCADES ==='); foreach($k in $br.Keys){ $p=$br[$k]; if(Test-Path $p){ $lines.Add('Browser: ' + $k); $found=$false; Get-ChildItem $p -Directory | ForEach-Object { $ep=Join-Path $_.FullName 'Extensions'; if(Test-Path $ep){ Get-ChildItem $ep -Directory | ForEach-Object { $id=$_.Name; $vd=Get-ChildItem $_.FullName -Directory | Sort-Object Name -Descending | Select-Object -First 1; $mp=if($vd){Join-Path $vd.FullName 'manifest.json'}; $mn=''; $mv=''; $mvv=''; if($mp -and (Test-Path $mp)){ $j=Get-Content $mp -Raw -Encoding UTF8 | ConvertFrom-Json; $mn=$j.name; $mv=$j.version; $mvv=$j.manifest_version }; if($known.ContainsKey($id) -or $mn -match 'CryptoPro|CAdES|Госплагин|Gosplugin|Rutoken|Рутокен|IFC|ЕСИА'){ $found=$true; $lbl=if($known.ContainsKey($id)){$known[$id]}else{$mn}; $lines.Add(('  - {0} | {1} | v{2} | MV{3}' -f $id,$lbl,$mv,$mvv)) } } } }; if(-not $found){ $lines.Add('  (no crypto extensions found)') } } }; $nm=Get-ChildItem (Join-Path $env:ProgramFiles 'Crypto Pro'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro') -Filter 'nmcades.exe' -Recurse; if($nm){ $nm | ForEach-Object { $lines.Add(('nmcades.exe: {0} | v{1}' -f $_.FullName,$_.VersionInfo.FileVersion)) } } else { $lines.Add('[WARN] nmcades.exe not found') }; $cr=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000} -MaxEvents 100 | Where-Object {$_.Message -match 'nmcades'} | Select-Object -First 3; if($cr){ $lines.Add('[CONFLICT] nmcades.exe crashes in Application log:'); $cr | ForEach-Object {$lines.Add('  - ' + $_.TimeCreated)} } else { $lines.Add('[OK] No recent nmcades.exe crashes') }; $out=$lines | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_6_certs": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $rx='Russian Trusted|Минцифр|Минкомсвяз|ГУЦ|Казначейств|ФНС|Налогов|ГОСТ|ЕИС'; $lines=[System.Collections.Generic.List[string]]::new(); $lines.Add('=== 6. CERTIFICATES AUDIT (My / Root / CA) ==='); foreach($st in @('Cert:\\CurrentUser\\My','Cert:\\LocalMachine\\My','Cert:\\LocalMachine\\Root','Cert:\\LocalMachine\\CA')){ $lines.Add('--- ' + $st + ' ---'); $cs=Get-ChildItem $st; if($st -notmatch 'My'){ $cs=$cs | Where-Object {$_.Subject -match $rx -or $_.Issuer -match $rx} }; if(-not $cs){ $lines.Add('  (none)'); continue }; foreach($c in ($cs | Sort-Object NotAfter -Descending)){ $exp=if($c.NotAfter -lt (Get-Date)){'[EXPIRED]'}else{'[OK]'}; $pk=if($st -match 'My'){' | PK=' + $c.HasPrivateKey}else{''}; $lines.Add(('  {0} To:{1:yyyy-MM-dd}{2} | Thumb:{3}' -f $exp,$c.NotAfter,$pk,$c.Thumbprint)); $lines.Add('      Subj: ' + $c.Subject); $lines.Add('      Iss : ' + $c.Issuer); if($st -match 'Root$' -and $c.Subject -ne $c.Issuer){ $lines.Add('      [CONFLICT] Non-root (SubCA) misplaced in Root!') }; if($st -match 'CA$' -and $c.Subject -eq $c.Issuer){ $lines.Add('      [CONFLICT] Self-signed Root misplaced in CA!') }; if($st -eq 'Cert:\\CurrentUser\\My' -and -not $c.HasPrivateKey){ $lines.Add('      [WARN] No PrivateKey link (run csptest -absorb)') } } }; $out=$lines | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_7_net": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $exe=@((Join-Path $env:ProgramFiles 'Crypto Pro\\CSP\\csptest.exe'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro\\CSP\\csptest.exe')) | Where-Object {Test-Path $_} | Select-Object -First 1; $lines=[System.Collections.Generic.List[string]]::new(); $lines.Add('=== 7. GOST-TLS, CDP & TIME ==='); if($exe){ $tls=& $exe -tlsc -server lk.zakupki.gov.ru -nosave -verbose 2>&1; $tls | Select-Object -First 35 | ForEach-Object {$lines.Add([string]$_)}; if(($tls -join ' ') -match 'Kaspersky|KES|Anti-Virus'){ $lines.Add('[CONFLICT] Antivirus SSL-inspection detected on lk.zakupki.gov.ru!') } } else { $lines.Add('[WARN] csptest.exe not found') }; try{ $r=Invoke-WebRequest -Uri 'http://nuc-cdp.digital.gov.ru/cdp/rootca_ssl_rsa2022.crt' -Method Head -TimeoutSec 5 -UseBasicParsing; $lines.Add('[OK] HTTP CDP Mintsifry: ' + $r.StatusCode) } catch { $lines.Add('[CONFLICT] HTTP CDP blocked: ' + $_.Exception.Message) }; $lines.Add('--- w32tm /query /status ---'); (& w32tm /query /status 2>&1 | Select-Object -First 8) | ForEach-Object {$lines.Add([string]$_)}; $out=$lines | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\"",
+  "step_8_all": "powershell -NoProfile -Command \"$ErrorActionPreference='SilentlyContinue'; $L=[System.Collections.Generic.List[string]]::new(); $os=Get-CimInstance Win32_OperatingSystem; $hvci=(Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name Enabled).Enabled; $rtl=Get-CimInstance Win32_SystemDriver | Where-Object {$_.Name -match 'rtlFDH|rutoken'}; $L.Add(('=== ARM PASSPORT | {0} | {1} | {2} ===' -f $env:COMPUTERNAME,$env:USERNAME,(Get-Date -Format 'yyyy-MM-dd HH:mm'))); $L.Add(('OS: {0} (Build {1}) | Arch: {2} | HVCI: {3}' -f $os.Caption,$os.BuildNumber,$env:PROCESSOR_ARCHITECTURE,$hvci)); if($rtl){$rtl|ForEach-Object{$L.Add(('Drv: {0} ({1}/{2})' -f $_.Name,$_.State,$_.StartMode))}}; if($hvci -eq 1 -and ($rtl.Name -contains 'rtlFDH')){$L.Add('[CONFLICT] HVCI=1 + rtlFDH.sys')}; Get-Service SCardSvr,CertPropSvc,W32Time | ForEach-Object {$L.Add(('Svc {0}: {1}' -f $_.Name,$_.Status))}; $L.Add('--- SOFTWARE ---'); $rx='КриптоПро|CryptoPro|Crypto Pro|Рутокен|Rutoken|Госплагин|Gosplugin|IFCPlugin|JaCarta|ViPNet|Яндекс|Yandex|Chromium|Chrome|Kaspersky|Касперск'; Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' | Where-Object {$_.DisplayName -match $rx} | Sort-Object DisplayName -Unique | ForEach-Object {$L.Add(('  {0} | {1}' -f $_.DisplayName,$_.DisplayVersion))}; $dir=@((Join-Path $env:ProgramFiles 'Crypto Pro\\CSP'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro\\CSP')) | Where-Object {Test-Path (Join-Path $_ 'csptest.exe')} | Select-Object -First 1; if($dir){ $L.Add('--- CSP LICENSE ---'); (& (Join-Path $dir 'cpconfig.exe') -license -view 2>&1) | ForEach-Object {$L.Add([string]$_)}; $L.Add('--- CARDS ---'); (& (Join-Path $dir 'csptest.exe') -card -enum 2>&1) | ForEach-Object {$L.Add([string]$_)}; $L.Add('--- CONTAINERS (NO PIN) ---'); (& (Join-Path $dir 'csptest.exe') -keyset -enum_cont -fqcn -verifycontext 2>&1) | ForEach-Object {$L.Add([string]$_)} } else { $L.Add('[CONFLICT] CryptoPro CSP not found') }; $L.Add('--- NMCADES & CERTS (CurrentUser\\My) ---'); $nm=Get-ChildItem (Join-Path $env:ProgramFiles 'Crypto Pro'),(Join-Path ${env:ProgramFiles(x86)} 'Crypto Pro') -Filter 'nmcades.exe' -Recurse | Select-Object -First 1; $L.Add($(if($nm){'nmcades.exe: v'+$nm.VersionInfo.FileVersion}else{'[WARN] nmcades.exe not found'})); Get-ChildItem Cert:\\CurrentUser\\My | ForEach-Object {$L.Add(('  To:{0:yyyy-MM-dd} | PK={1} | {2}' -f $_.NotAfter,$_.HasPrivateKey,$_.Subject))}; $L.Add('--- MISPLACED CERTS CHECK ---'); $m1=Get-ChildItem Cert:\\LocalMachine\\Root | Where-Object {($_.Subject -match 'Russian Trusted|Минцифр|ГУЦ|Казначейств|ФНС') -and $_.Subject -ne $_.Issuer}; $m2=Get-ChildItem Cert:\\LocalMachine\\CA | Where-Object {($_.Subject -match 'Russian Trusted|Минцифр|ГУЦ|Казначейств|ФНС') -and $_.Subject -eq $_.Issuer}; if($m1){$m1|ForEach-Object{$L.Add('[CONFLICT] SubCA in Root: '+$_.Subject)}}; if($m2){$m2|ForEach-Object{$L.Add('[CONFLICT] Root in CA: '+$_.Subject)}}; if(-not $m1 -and -not $m2){$L.Add('[OK] No misplaced Mintsifry/FK/FNS certs in Root/CA')}; $out=$L | Out-String; Write-Output $out; $out | Set-Clipboard; Write-Host '[OK -> CLIP]' -ForegroundColor Green\""
+};
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+        moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+        copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>',
+        check: '<polyline points="20 6 9 17 4 12"></polyline>'
+      };
+
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const progressFill = document.getElementById('progressFill');
+      const progressCount = document.getElementById('progressCount');
+      const resetChecksBtn = document.getElementById('resetChecksBtn');
+      const toggleAllCodeBtn = document.getElementById('toggleAllCodeBtn');
+
+      function copyText(text) {
+        return new Promise(function (resolve) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            const copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (copied) {
+              resolve(true);
+              return;
+            }
+          } catch (e) {}
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () { resolve(true); },
+              function () { resolve(false); }
+            );
+          } else {
+            resolve(false);
+          }
+        });
+      }
+
+      function flashCopied(btn) {
+        btn.classList.add('copied');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.innerHTML = ICONS.check;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove('copied');
+          if (svg) svg.innerHTML = ICONS.copy;
+        }, 1600);
+      }
+
+      function applyTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch (e) {}
+        themeIcon.innerHTML = next === 'dark' ? ICONS.sun : ICONS.moon;
+        const label = next === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+        themeToggle.setAttribute('title', label);
+        themeToggle.setAttribute('aria-label', label);
+      }
+
+      function loadChecks() {
+        try {
+          return JSON.parse(localStorage.getItem(CHECKS_STORAGE_KEY) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveChecks() {
+        const state = {};
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          state[cb.getAttribute('data-chk')] = cb.checked;
+        });
+        try {
+          localStorage.setItem(CHECKS_STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function syncProgress() {
+        let total = 0;
+        let done = 0;
+        document.querySelectorAll('[data-step]').forEach(function (sec) {
+          const cb = sec.querySelector('.step-check');
+          if (!cb) return;
+          total++;
+          if (cb.checked) done++;
+          sec.classList.toggle('step-done', cb.checked);
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        if (progressFill) progressFill.style.width = pct + '%';
+        if (progressCount) progressCount.textContent = done + ' / ' + total;
+      }
+
+      function setCodeExpanded(card, expanded) {
+        card.classList.toggle('code-expanded', expanded);
+        const head = card.querySelector('.code-head');
+        const hint = card.querySelector('.code-expand-hint');
+        if (head) head.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        if (hint) hint.textContent = expanded ? 'Свернуть' : 'Развернуть';
+      }
+
+      function syncExpandAllLabel() {
+        if (!toggleAllCodeBtn) return;
+        const cards = Array.prototype.slice.call(document.querySelectorAll('.code-card'));
+        const allOpen = cards.length > 0 && cards.every(function (c) { return c.classList.contains('code-expanded'); });
+        toggleAllCodeBtn.textContent = allOpen ? 'Свернуть все' : 'Развернуть все';
+      }
+
+      function init() {
+        let savedTheme = 'light';
+        try {
+          savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+        } catch (e) {}
+        applyTheme(savedTheme);
+
+        themeToggle.addEventListener('click', function () {
+          applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+
+        // Render commands into <pre>
+        Object.keys(COMMANDS).forEach(function (id) {
+          const el = document.getElementById('pre_' + id);
+          if (el) el.textContent = COMMANDS[id];
+        });
+
+        // Inject copy icons & wire copy buttons
+        document.querySelectorAll('.copy-btn[data-copy-cmd]').forEach(function (btn) {
+          btn.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS.copy + '</svg>';
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-copy-cmd');
+            const text = COMMANDS[id] || '';
+            if (!text) return;
+            copyText(text).then(function (ok) {
+              if (ok) flashCopied(btn);
+            });
+          });
+        });
+
+        // Code card expand / collapse
+        document.querySelectorAll('.code-card').forEach(function (card) {
+          const head = card.querySelector('.code-head');
+          const body = card.querySelector('.code-body');
+          if (head) {
+            head.addEventListener('click', function (e) {
+              if (e.target.closest('.copy-btn')) return;
+              setCodeExpanded(card, !card.classList.contains('code-expanded'));
+              syncExpandAllLabel();
+            });
+            head.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setCodeExpanded(card, !card.classList.contains('code-expanded'));
+                syncExpandAllLabel();
+              }
+            });
+          }
+          if (body) {
+            body.addEventListener('click', function () {
+              if (!card.classList.contains('code-expanded')) {
+                setCodeExpanded(card, true);
+                syncExpandAllLabel();
+              }
+            });
+          }
+        });
+
+        if (toggleAllCodeBtn) {
+          toggleAllCodeBtn.addEventListener('click', function () {
+            const cards = Array.prototype.slice.call(document.querySelectorAll('.code-card'));
+            const allOpen = cards.every(function (c) { return c.classList.contains('code-expanded'); });
+            cards.forEach(function (c) { setCodeExpanded(c, !allOpen); });
+            syncExpandAllLabel();
+          });
+        }
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.tab-btn').forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-panel').forEach(function (p) {
+              p.classList.remove('active');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            const panel = document.getElementById(btn.getAttribute('data-tab'));
+            if (panel) panel.classList.add('active');
+            if (window.scrollY > 0) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        });
+
+        // Checkboxes
+        const savedChecks = loadChecks();
+        document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+          const key = cb.getAttribute('data-chk');
+          if (typeof savedChecks[key] === 'boolean') {
+            cb.checked = savedChecks[key];
+          }
+          cb.addEventListener('change', function () {
+            saveChecks();
+            syncProgress();
+          });
+        });
+
+        if (resetChecksBtn) {
+          resetChecksBtn.addEventListener('click', function () {
+            document.querySelectorAll('input[type="checkbox"][data-chk]').forEach(function (cb) {
+              cb.checked = false;
+            });
+            saveChecks();
+            syncProgress();
+          });
+        }
+
+        syncProgress();
+        syncExpandAllLabel();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
