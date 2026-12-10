@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+<!-- Windows Setup Kit | Version: v3.3 | Build: 2026-12-10 -->
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Windows Setup Kit</title>
+    <title>Windows Setup Kit · v3.3</title>
     <style>
         :root {
             --page-bg: radial-gradient(circle at 50% -10%, #444b5a 0%, #323743 52%, #252932 100%);
@@ -462,13 +463,202 @@
         }
         .term-icon { display: none; }
 
+        .term-head-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .term-chevron {
+            display: none;
+            width: 13px;
+            height: 13px;
+            stroke: var(--accent-blue);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            transition: transform 0.16s ease;
+        }
+        .terminal-wrapper.is-collapsible .term-chevron {
+            display: inline-block;
+        }
+        .terminal-wrapper.is-collapsible.is-expanded .term-chevron {
+            transform: rotate(90deg);
+        }
+        .terminal-wrapper.is-collapsible .terminal-header-bar {
+            cursor: pointer;
+            user-select: none;
+        }
+        .term-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .term-expand-hint {
+            display: none;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+        .terminal-wrapper.is-collapsible .term-expand-hint {
+            display: inline-block;
+        }
+
         .code-container {
             background: var(--code-block-bg);
-            padding: 14px 16px;
+            padding: 12px 16px;
             font-family: "SF Mono", "Menlo", "Monaco", "Courier New", monospace;
             font-size: 13px;
+            line-height: 1.5;
             color: var(--text-primary);
             word-break: break-all;
+            transition: background-color 0.15s ease;
+        }
+        .terminal-wrapper.is-collapsible:not(.is-expanded) .code-container {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .terminal-wrapper.is-collapsible:not(.is-expanded) .code-container:hover {
+            background: rgba(10, 132, 255, 0.06);
+        }
+
+        .term-expected {
+            margin: 0;
+            border-top: 1px solid var(--term-divider);
+            background: var(--code-block-header-bg);
+            font-size: 13px;
+            color: var(--result-text);
+        }
+        .term-expected summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            user-select: none;
+            transition: color 0.15s ease;
+        }
+        .term-expected summary::-webkit-details-marker { display: none; }
+        .term-expected summary:hover { color: var(--text-primary); }
+        .term-expected summary svg {
+            width: 13px;
+            height: 13px;
+            stroke: var(--accent-blue);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            transition: transform 0.16s ease;
+        }
+        .term-expected[open] summary svg { transform: rotate(90deg); }
+        .term-expected-body {
+            padding: 2px 16px 12px 34px;
+            line-height: 1.6;
+            color: var(--text-body);
+        }
+        .term-expected-body p {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .term-expected-body p:last-child { margin-bottom: 0; }
+
+        .result-details {
+            margin-top: 12px;
+            margin-bottom: 16px;
+            background: var(--result-bg);
+            border-radius: 12px;
+            border: 1px solid var(--subcard-border);
+            box-shadow: var(--subcard-shadow);
+            overflow: hidden;
+            font-size: 13px;
+            color: var(--result-text);
+        }
+        .result-details summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            user-select: none;
+            transition: color 0.15s ease;
+        }
+        .result-details summary::-webkit-details-marker { display: none; }
+        .result-details summary:hover { color: var(--text-primary); }
+        .result-details summary svg {
+            width: 13px;
+            height: 13px;
+            stroke: var(--accent-blue);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            transition: transform 0.16s ease;
+        }
+        .result-details[open] summary svg { transform: rotate(90deg); }
+        .result-details-body {
+            padding: 2px 14px 12px 34px;
+            line-height: 1.6;
+            color: var(--result-text);
+        }
+
+        .inline-cmd-copy {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            vertical-align: baseline;
+            background: var(--code-inline-bg);
+            border: 1px solid var(--code-inline-border);
+            border-radius: 6px;
+            padding: 1px 4px 1px 6px;
+        }
+        .inline-cmd-copy code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            border-radius: 0;
+            font-size: 0.88em;
+            color: var(--code-inline-text);
+        }
+        .btn-copy-inline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            background: transparent;
+            border: none;
+            border-radius: 4px;
+            color: var(--accent-blue);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .btn-copy-inline:hover {
+            background: rgba(10, 132, 255, 0.14);
+        }
+        .btn-copy-inline svg {
+            width: 13px;
+            height: 13px;
         }
 
         .btn-copy-icon {
@@ -1678,15 +1868,19 @@
                     <svg id="theme-icon-moon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
                 </button>
                 <div class="version-wrap">
-                    <span class="version-pill" tabindex="0">v3.1</span>
+                    <span class="version-pill" tabindex="0">v3.3</span>
                     <div class="version-popover" role="tooltip">
                         <div class="version-pop-row">
                             <span class="version-pop-key">Версия</span>
-                            <span class="version-pop-val">v3.1</span>
+                            <span class="version-pop-val">v3.3</span>
                         </div>
                         <div class="version-pop-row">
                             <span class="version-pop-key">Дата сборки</span>
-                            <span class="version-pop-val">2026-11-29</span>
+                            <span class="version-pop-val">2026-12-10</span>
+                        </div>
+                        <div class="version-pop-row">
+                            <span class="version-pop-key">Файл</span>
+                            <span class="version-pop-val" id="version-tip-file">—</span>
                         </div>
                         <div class="version-pop-row">
                             <span class="version-pop-key">Локальный ПК</span>
@@ -1849,10 +2043,10 @@
                         </a>
                     </div>
 
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: После установки <code>.msu</code> и перезагрузки в заголовке CMD отобразится версия <code>10.0.19044.7850</code>.</div>
-                    </div>
+                    <details class="result-details">
+                        <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                        <div class="result-details-body">После установки <code>.msu</code> и перезагрузки в заголовке CMD отобразится версия <code>10.0.19044.7850</code>.</div>
+                    </details>
                 </div>
 
                 <div class="step-card">
@@ -1950,10 +2144,10 @@
                             </div>
                         </div>
                     </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Окно "Успешно установлен ключ продукта...".</div>
-                    </div>
+                    <details class="result-details">
+                        <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                        <div class="result-details-body">Окно "Успешно установлен ключ продукта...".</div>
+                    </details>
                 </div>
 
                 <div class="step-card">
@@ -1972,10 +2166,10 @@
                         <div class="code-container">
                             slmgr /skms kms.digiboy.ir
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Окно "Имя компьютера службы управления ключами успешно установлено".</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Окно "Имя компьютера службы управления ключами успешно установлено".</div>
+                        </details>
                     </div>
 
                     <div class="terminal-wrapper">
@@ -1988,10 +2182,10 @@
                         <div class="code-container">
                             slmgr /ato
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Окно "Активация Windows(R)... выполнена успешно".</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Окно "Активация Windows(R)... выполнена успешно".</div>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -2040,10 +2234,10 @@
                         </div>
                     </div>
 
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Путь в строке изменится на <code>...\Microsoft Office\Office16&gt;</code></div>
-                    </div>
+                    <details class="result-details">
+                        <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                        <div class="result-details-body">Путь в строке изменится на <code>...\Microsoft Office\Office16&gt;</code></div>
+                    </details>
                 </div>
 
                 <div class="step-card">
@@ -2089,10 +2283,10 @@
                         </div>
                     </div>
                     
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: Строка <code>License installed successfully</code></div>
-                    </div>
+                    <details class="result-details">
+                        <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                        <div class="result-details-body">Строка <code>License installed successfully</code></div>
+                    </details>
                 </div>
 
                 <div class="step-card">
@@ -2112,10 +2306,10 @@
                         <div class="code-container">
                             cscript ospp.vbs /inpkey:FXYTK-NJJ8C-GB6DW-3DYQT-6F7TH
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: <code>&lt;Product key installation successful&gt;</code></div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body"><code>&lt;Product key installation successful&gt;</code></div>
+                        </details>
                     </div>
 
                     <p style="margin-top: 20px;">2. Активация:</p>
@@ -2129,10 +2323,10 @@
                         <div class="code-container">
                             cscript ospp.vbs /sethst:kms.digiboy.ir &amp; cscript ospp.vbs /act
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: <code>&lt;Product activation successful&gt;</code></div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body"><code>&lt;Product activation successful&gt;</code></div>
+                        </details>
                     </div>
                 </div>
 
@@ -2175,10 +2369,10 @@
                         <div class="code-container">
                             cscript ospp.vbs /unpkey:KHGM9
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <span class="result-icon">👁‍🗨</span>
-                        <div>Ожидаемый результат: <code>&lt;Product key uninstall successful&gt;</code></div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body"><code>&lt;Product key uninstall successful&gt;</code></div>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -2211,10 +2405,10 @@
                         <div class="code-container">
                             powershell -NoProfile -Command "&amp; { cls; $rp = [IO.FileAttributes]::ReparsePoint; $dirs = @(Get-ChildItem C:\ -Dir -Force -EA 0 | Where-Object { ($_.Attributes -band $rp) -eq 0 -and $_.Name -notin 'Windows','System Volume Information' }); $dirs += @(Get-ChildItem $env:windir -Dir -Force -EA 0 | Where-Object { ($_.Attributes -band $rp) -eq 0 -and $_.Name -ne 'WinSxS' }); $f = @(Get-ChildItem C:\ -File -Force -EA 0) + @(Get-ChildItem $env:windir -File -Force -EA 0) + @($dirs | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -File -Recurse -Force -EA 0 }) | Where-Object { $_.Name -like '*.msu' -or $_.Name -like 'stream.x*.dat' }; if (-not $f) { Write-Host 'Пакеты не найдены.' -ForegroundColor Yellow; return }; foreach ($g in ($f | Group-Object DirectoryName)) { $mb = [math]::Round(($g.Group | Measure-Object Length -Sum).Sum / 1MB, 1); Write-Host ('--- Папка: ' + $g.Name + ' | Файлов: ' + $g.Count + ' | Размер: ' + $mb + ' MB') -ForegroundColor Cyan; $g.Group | ForEach-Object { Write-Host ('    ' + $_.Name + ' (' + [math]::Round($_.Length/1MB,1) + ' MB)') }; if ((Read-Host 'Удалить эти пакеты в папке? [y/N]').Trim() -match '^(y|yes|\u0434|\u0434\u0430)$') { $ok = 0; $fail = 0; foreach ($it in $g.Group) { $err = $null; try { [IO.File]::SetAttributes($it.FullName, 'Normal') } catch {}; Remove-Item -LiteralPath $it.FullName -Force -ErrorVariable err -EA SilentlyContinue; if (Test-Path -LiteralPath $it.FullName) { $fail++; $m = if ($err) { $err[0].Exception.Message } else { 'файл остался на диске' }; Write-Host ('    [НЕ УДАЛЕН] ' + $it.Name + ' -&gt; ' + $m) -ForegroundColor Red } else { $ok++ } }; Write-Host ('Итого: удалено ' + $ok + ', не удалось ' + $fail) -ForegroundColor $(if ($fail -eq 0) {'Green'} else {'Yellow'}) } else { Write-Host 'Пропущено.' -ForegroundColor DarkGray } } }"
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div>Удаляются только найденные пакеты внутри выбранной папки. Если файл защищён или занят процессом, скрипт выведет <code>[НЕ УДАЛЕН]</code> с точной причиной ошибки вместо ложного «Удалено».</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Удаляются только найденные пакеты внутри выбранной папки. Если файл защищён или занят процессом, скрипт выведет <code>[НЕ УДАЛЕН]</code> с точной причиной ошибки вместо ложного «Удалено».</div>
+                        </details>
                     </div>
                 </div>
 
@@ -2235,10 +2429,10 @@
                         <div class="code-container">
                             powershell -NoProfile -Command "&amp; { cls; $d = Join-Path $env:windir 'SoftwareDistribution\Download'; if (Test-Path -LiteralPath $d) { $f = @(Get-ChildItem -LiteralPath $d -Recurse -File -Force -EA 0); $mb = [math]::Round(($f | Measure-Object Length -Sum).Sum / 1MB, 1); Write-Host ('--- Папка: ' + $d + ' | Файлов: ' + $f.Count + ' | Размер: ' + $mb + ' MB') -ForegroundColor Cyan; if ($f.Count -gt 0 -and (Read-Host 'Остановить службы и очистить кэш обновлений? [y/N]').Trim() -match '^(y|yes|\u0434|\u0434\u0430)$') { $svcs = @('wuauserv','bits','UsoSvc','DoSvc'); $run = @(Get-Service $svcs -EA 0 | Where-Object { $_.Status -eq 'Running' }); try { Stop-Service $svcs -Force -EA 0; Start-Sleep -Seconds 1; Get-ChildItem -LiteralPath $d -Force -EA 0 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -EA SilentlyContinue } } finally { $run | Start-Service -EA 0 }; $af = @(Get-ChildItem -LiteralPath $d -Recurse -File -Force -EA 0); $amb = [math]::Round(($af | Measure-Object Length -Sum).Sum / 1MB, 1); $freed = [math]::Round([math]::Max(0, $mb - $amb), 1); Write-Host ('Освобождено: ' + $freed + ' MB | Осталось: ' + $af.Count + ' файлов (' + $amb + ' MB)') -ForegroundColor $(if ($af.Count -eq 0) {'Green'} else {'Yellow'}) } else { Write-Host 'Пропущено.' -ForegroundColor DarkGray } }; $do = @((Join-Path $env:windir 'SoftwareDistribution\DeliveryOptimization'),(Join-Path $env:windir 'ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache')) | Where-Object { Test-Path -LiteralPath $_ }; $df = @($do | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File -Force -EA 0 }); $dmb = [math]::Round(($df | Measure-Object Length -Sum).Sum / 1MB, 1); Write-Host ('--- Delivery Optimization (P2P-кэш) | Файлов: ' + $df.Count + ' | Размер: ' + $dmb + ' MB') -ForegroundColor Cyan; if ($df.Count -gt 0 -and (Read-Host 'Очистить P2P-кэш обновлений? [y/N]').Trim() -match '^(y|yes|\u0434|\u0434\u0430)$') { Delete-DeliveryOptimizationCache -Force -EA 0; $rem = @($do | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File -Force -EA 0 }); if ($rem.Count -gt 0) { $doRun = @(Get-Service DoSvc -EA 0 | Where-Object { $_.Status -eq 'Running' }); try { Stop-Service DoSvc -Force -EA 0; Start-Sleep -Seconds 1; $do | ForEach-Object { Get-ChildItem -LiteralPath $_ -Force -EA 0 | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -EA SilentlyContinue } } } finally { $doRun | Start-Service -EA 0 } }; $adf = @($do | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File -Force -EA 0 }); $admb = [math]::Round(($adf | Measure-Object Length -Sum).Sum / 1MB, 1); $dfreed = [math]::Round([math]::Max(0, $dmb - $admb), 1); Write-Host ('Освобождено: ' + $dfreed + ' MB | Осталось: ' + $adf.Count + ' файлов (' + $admb + ' MB)') -ForegroundColor $(if ($adf.Count -eq 0) {'Green'} else {'Yellow'}) } else { Write-Host 'Пропущено.' -ForegroundColor DarkGray } }"
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div>Ожидаемый результат: Показан реальный вес каждого кэша; после подтверждения архивы удалены, службы обновлений перезапущены.</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Показан реальный вес каждого кэша; после подтверждения архивы удалены, службы обновлений перезапущены.</div>
+                        </details>
                     </div>
                 </div>
 
@@ -2259,10 +2453,10 @@
                         <div class="code-container">
                             powershell -NoProfile -Command "&amp; { cls; Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore; $c = (Read-Host 'Выберите: [1] Штатная очистка  [2] Максимальная (/ResetBase)  [Enter] Пропустить').Trim(); if ($c -eq '1') { Dism.exe /Online /Cleanup-Image /StartComponentCleanup } elseif ($c -eq '2') { Dism.exe /Online /Cleanup-Image /StartComponentCleanup /ResetBase } else { Write-Host 'Пропущено.' -ForegroundColor DarkGray } }"
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div>Ожидаемый результат: <code>Операция успешно завершена</code> (обычно освобождает 2–6 ГБ на диске <code>C:</code>).</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body"><code>Операция успешно завершена</code> (обычно освобождает 2–6 ГБ на диске <code>C:</code>).</div>
+                        </details>
                     </div>
                 </div>
 
@@ -2296,10 +2490,10 @@
                         <div class="code-container">
                             cleanmgr /d C:
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div>Ожидаемый результат: По каждой папке виден реальный объём; подтверждённые каталоги очищены без риска затронуть системные пути.</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">По каждой папке виден реальный объём; подтверждённые каталоги очищены без риска затронуть системные пути.</div>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -2350,13 +2544,13 @@
                         <div class="code-container">
                             powershell -NoProfile -Command "&amp; { cls; function w($t,$c){if($c){Write-Host $t -ForegroundColor $c}else{Write-Host $t}};function p($k,$v){w ($k.PadRight(22)+': '+$v)};function a($k,$l,$v,$s){if($s -is [bool]){$s=if($s){'OK'}else{'FIX'}};w ('['+$s.PadRight(4)+'] '+$l.PadRight(22)+': '+$v) $(if($s -eq 'OK'){'Green'}elseif($s -eq 'WARN'){'Yellow'}else{'Red'});[ordered]@{key=$k;label=$l;value=$v;status=$s}};if(-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(544)){w '[WARN] CMD запущен БЕЗ прав администратора — запустите от имени администратора' Yellow};$h=$env:COMPUTERNAME;$u=(whoami).Trim();$o=gcim Win32_OperatingSystem -EA 0;$os=if($o){$o.Caption.Trim()+' ('+$o.Version+')'}else{[Environment]::OSVersion.VersionString};$nc=Get-NetIPConfiguration|?{$_.IPv4DefaultGateway}|select -First 1;$ipO=if($nc){@($nc.IPv4Address)[0]}else{Get-NetIPAddress -AddressFamily IPv4|?{$_.IPAddress -notmatch '^(127|169\.254)\.'}|select -First 1};$ip=''+$ipO.IPAddress;$pfx=if($ipO.PrefixLength){[int]$ipO.PrefixLength}else{24};$bc='';if($ip -match '^\d+\.\d+\.\d+\.\d+$'){$b=([ipaddress]$ip).GetAddressBytes();$m=[BitConverter]::GetBytes([uint32]([math]::Pow(2,32)-[math]::Pow(2,32-$pfx)));$bc=(0..3|foreach{$b[$_] -bor (255-$m[3-$_])}) -join '.'};$adp=if($nc){$nc.NetAdapter}elseif($ipO){Get-NetAdapter -InterfaceIndex $ipO.InterfaceIndex -EA 0};$mac=((''+$adp.MacAddress) -replace '-',':').ToLower();$at=if(-not $adp){'Unknown'}elseif((''+$adp.PhysicalMediaType+$adp.InterfaceDescription) -match '802\.11|Wi-Fi|Wireless|WLAN'){'Wi-Fi'}else{'Ethernet'};$wol=[bool]($adp -and (Get-NetAdapterPowerManagement -Name $adp.Name -EA 0).WakeOnMagicPacket -eq 'Enabled');$ts='HKLM:\System\CurrentControlSet\Control\Terminal Server';$wt=gp ($ts+'\WinStations\RDP-Tcp');$p=$wt.PortNumber;$r=(gp $ts).fDenyTSConnections;$g=(gp 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' -EA 0).fDenyTSConnections;$okR=($r -eq 0) -and ($g -ne 1);$rV=if($g -eq 1){'ЗАБЛОКИРОВАН GPO'}elseif($r -eq 0){'ВКЛЮЧЕН'}else{'ВЫКЛЮЧЕН'};$okN=($wt.UserAuthentication -eq 1);$svc=''+(gsv TermService).Status;$okL=[bool](Get-NetTCPConnection -LocalPort $p -State Listen -EA 0);$pr=@(Get-NetConnectionProfile);$okP=($pr.Count -gt 0 -and -not ($pr|?{$_.NetworkCategory -eq 'Public'}));$prV=if($pr){($pr|foreach{$_.InterfaceAlias+': '+$_.NetworkCategory}) -join '; '}else{'Нет активных сетей'};$ap=@($pr|foreach{if($_.NetworkCategory -eq 'DomainAuthenticated'){'Domain'}else{''+$_.NetworkCategory}}|select -Unique);$fw=((gsv MpsSvc -EA 0).Status -eq 'Running');if($fw){$blk=@(Get-NetFirewallProfile -EA 0|?{(''+$_.Enabled) -eq 'True' -and (''+$_.AllowInboundRules) -eq 'False'});$fpS=if($blk){'FIX'}else{'OK'};$fpV=if($blk){'БЛОКИРОВКА входящих ('+($blk.Name -join ', ')+')'}else{'Входящие правила разрешены'};$r=@('TCP','UDP'|foreach{$x=$_;$z=Get-NetFirewallRule -Name ('RemoteDesktop-UserMode-In-'+$x) -EA 0;$q=''+$z.Profile;@{o=[bool]($z -and (''+$z.Enabled) -eq 'True' -and (''+$z.Action) -eq 'Allow' -and ($q -match 'Any' -or -not ($ap|?{$q -notmatch $_})));t=$x+'='+$(if($z){''+$z.Enabled+'/'+$q}else{'нет'})}});$frS=if($r[0].o -and $r[1].o){'OK'}else{'FIX'};$frV=$r[0].t+', '+$r[1].t}else{$fpS=$frS='WARN';$fpV='Служба MpsSvc остановлена (сторонний фаервол)';$frV='Служба MpsSvc остановлена — проверьте порт '+$p+' в стороннем фаерволе'};$av=@(gcim -Namespace root/SecurityCenter2 -ClassName FirewallProduct -EA 0|foreach{$_.displayName}|select -Unique);$avS=if($av){'WARN'}else{'OK'};$avV=if($av){($av -join ', ')+' (проверьте порт '+$p+' в Шаге 4)'}else{'Не обнаружен (Windows Defender)'};$pq=@(powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE 2&gt;$null);$al=@($pq|?{$_ -match '(AC Power Setting Index|\u043e\u0442 \u0441\u0435\u0442\u0438).*0x([0-9a-fA-F]+)'})[0];if(-not $al){$al=@($pq|?{$_ -match '0x[0-9a-fA-F]{8}'})[3]};$ss=if($al -match '0x([0-9a-fA-F]+)'){(('0x'+$Matches[1]) -as [int])}else{-1};$slS=if($ss -eq 0){'OK'}else{'WARN'};$slV=if($ss -eq 0){'Отключен от сети (доступен 24/7)'}elseif($ss -gt 0){'Через '+[math]::Round($ss/60)+' мин (во сне RDP недоступен — см. Шаг 5)'}else{'Не определен'};$nS=if($at -eq 'Ethernet'){'OK'}else{'WARN'};$nV=$at+$(if($mac){' · '+$mac})+' · WoL: '+$(if($wol){'ВКЛ'}else{'ВЫКЛ'})+$(if($at -eq 'Wi-Fi'){' (для WoL нужен кабель)'});w '=== РЕКВИЗИТЫ ПК ===' Cyan;p 'Имя ПК' $h;p 'mDNS имя (LAN)' ($h+'.local');p 'ОС' $os;p 'Пользователь' $u;p 'IPv4 (LAN)' ($ip+' /'+$pfx+' (Broadcast: '+$bc+')');p 'MAC / Адаптер' ($mac+' ('+$at+')');p 'Порт RDP' $p;w '=== ДИАГНОСТИКА RDP, СЕТИ И СНА ===' Cyan;$diag=@((a 'rdp' 'RDP в реестре' $rV $okR),(a 'nla' 'NLA защита' $(if($okN){'ВКЛЮЧЕНА'}else{'ВЫКЛЮЧЕНА'}) $okN),(a 'svc' 'Служба TermService' $svc ($svc -eq 'Running')),(a 'listen' 'Сокет RDP' $(if($okL){'Слушает порт '+$p}else{'Порт '+$p+' НЕ прослушивается'}) $okL),(a 'profile' 'Профиль сети' $prV $okP),(a 'fwpol' 'Политика брандмауэра' $fpV $fpS),(a 'fwrule' 'Правила RDP (TCP/UDP)' $frV $frS),(a 'av' 'Сторонний фаервол' $avV $avS),(a 'nic' 'Адаптер и WoL' $nV $nS),(a 'sleep' 'Автосон (от сети)' $slV $slS));$f=@($diag|?{$_.status -eq 'FIX'}).Count;if($f -eq 0){w '=== ИТОГ: ВСЁ ГОТОВО К ПОДКЛЮЧЕНИЮ (Шаг 2 не требуется) ===' Green}else{w ('=== ИТОГ: НАЙДЕНЫ ПРОБЛЕМЫ ('+$f+') — ВЫПОЛНИТЕ ШАГ 2 ===') Red};$dk=[Environment]::GetFolderPath('Desktop');if(-not $dk -or -not (Test-Path -LiteralPath $dk)){$dk=$env:USERPROFILE};$out=Join-Path $dk 'rdp-profile.json';$obj=[ordered]@{schema='rdp-profile-v1';generatedAt=(Get-Date -F 'yyyy-MM-dd HH:mm:ss');mode='lan';lanAddrMode='hostname';host=$h;os=$os;lanIp=$ip;broadcastIp=$bc;mac=$mac;adapterType=$at;user=$u;port=''+$p;wanIp='';wanPort=''+$p;diagnostics=$diag};[IO.File]::WriteAllText($out,($obj|ConvertTo-Json -Depth 4),(New-Object Text.UTF8Encoding($false)));w ('JSON сохранен: '+$out) Cyan }"
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Все критические строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к <code>rdp-profile.json</code>. Красные <code>[FIX ]</code> чинит <strong>Шаг 2</strong>; жёлтые <code>[WARN]</code> на сне или WoL настраиваются в разделе <strong>«3. Питание»</strong> (Шаг 5).</div>
-                    </div>
-                    <div class="result-pane">
-                        <div><strong>Если жёлтый <code>[WARN]</code> на стороннем фаерволе (например, Kaspersky Endpoint Security):</strong> штатный брандмауэр Windows (<code>MpsSvc</code>) отключён антивирусом — это норма, <strong>Шаг 2 не нужен</strong>. Проверьте доступность порта <code>3389</code> с MacBook командой из раздела <strong>«2. Клиент» → Шаг 4</strong> (или быстрой командой в Terminal: <code id="rdp-out-quick-nc">nc -vz -G 3 &lt;IP_ПК&gt; 3389</code>). Если порт не отвечает — откройте <strong>Kaspersky Endpoint Security → Настройка → Параметры безопасности → Защита от сетевых угроз → Сетевой экран → Пакетные правила → Remote Desktop</strong> и разрешите входящий <code>TCP/UDP 3389</code> (если пункт закрыт замком — правило задаётся централизованно в политике KSC).</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат и исключения фаервола (Kaspersky)</summary>
+                            <div class="term-expected-body">
+                                <p>Все критические строки <code>[OK  ]</code> — зелёные, итог зелёный (<code>Шаг 2 не требуется</code>), внизу показан путь к <code>rdp-profile.json</code>. Красные <code>[FIX ]</code> чинит <strong>Шаг 2</strong>; жёлтые <code>[WARN]</code> на сне или WoL настраиваются в разделе <strong>«3. Питание»</strong> (Шаг 5).</p>
+                                <p style="margin-top: 8px;"><strong>Если жёлтый <code>[WARN]</code> на стороннем фаерволе (например, Kaspersky Endpoint Security):</strong> штатный брандмауэр Windows (<code>MpsSvc</code>) отключён антивирусом — это норма, <strong>Шаг 2 не нужен</strong>. Проверьте доступность порта <code>3389</code> с MacBook командой из раздела <strong>«2. Клиент» → Шаг 4</strong> или быстрой командой в Terminal: <span class="inline-cmd-copy"><code id="rdp-out-quick-nc">nc -vz -G 3 &lt;IP_ПК&gt; 3389</code><button type="button" class="btn-copy-inline" data-copy-target="rdp-out-quick-nc" onclick="copyText(this)" title="Копировать команду"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span>. Если порт не отвечает — откройте <strong>Kaspersky Endpoint Security → Настройка → Параметры безопасности → Защита от сетевых угроз → Сетевой экран → Пакетные правила → Remote Desktop</strong> и разрешите входящий <code>TCP/UDP 3389</code> (если пункт закрыт замком — правило задаётся централизованно в политике KSC).</p>
+                            </div>
+                        </details>
                     </div>
                 </div>
 
@@ -2377,10 +2571,10 @@
                         <div class="code-container">
                             powershell -NoProfile -Command "&amp; { cls; $isAdm=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); if(-not $isAdm){ Write-Host '[FIX ] Запустите CMD от имени администратора (ПКМ -&gt; Запуск от имени администратора)!' -ForegroundColor Red; return }; $port=(Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -EA 0).PortNumber; if(-not $port){ $port=3389 }; Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0 -EA 0; Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 1 -EA 0; Set-Service TermService -StartupType Automatic -EA 0; if((Get-Service TermService).Status -ne 'Running'){ Start-Service TermService -EA 0; Start-Sleep -Seconds 2 }; if(@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0).Count -eq 0){ Restart-Service TermService -Force -EA 0; Start-Sleep -Seconds 2 }; Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' } | Set-NetConnectionProfile -NetworkCategory Private -EA 0; $fwRun=((Get-Service MpsSvc -EA 0).Status.ToString() -eq 'Running'); if($fwRun){ Get-NetFirewallProfile -Profile Domain,Private -EA 0 | Where-Object { $_.AllowInboundRules.ToString() -eq 'False' } | Set-NetFirewallProfile -AllowInboundRules NotConfigured -EA 0; Set-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP','RemoteDesktop-UserMode-In-UDP' -Enabled True -Profile Domain,Private -EA 0 }; $ok1=((Get-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server').fDenyTSConnections -eq 0) -and ((Get-Service TermService).Status -eq 'Running'); $okSock=(@(Get-NetTCPConnection -LocalPort $port -State Listen -EA 0).Count -gt 0); $ok2=(@(Get-NetConnectionProfile | Where-Object { $_.NetworkCategory -eq 'Public' }).Count -eq 0); Write-Host ($(if($ok1){'[OK  ]'}else{'[FIX ]'})+' RDP и TermService') -ForegroundColor $(if($ok1){'Green'}else{'Red'}); Write-Host ($(if($okSock){'[OK  ]'}else{'[FIX ]'})+' Сокет RDP (порт '+$port+' Listen)') -ForegroundColor $(if($okSock){'Green'}else{'Red'}); Write-Host ($(if($ok2){'[OK  ]'}else{'[FIX ]'})+' Профиль сети (не Public)') -ForegroundColor $(if($ok2){'Green'}else{'Red'}); if($fwRun){ $rT=Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP' -EA 0; $ok3=$rT -and ($rT.Enabled.ToString() -eq 'True') -and ($rT.Profile.ToString() -match 'Private|Any'); Write-Host ($(if($ok3){'[OK  ]'}else{'[FIX ]'})+' Правило брандмауэра RDP') -ForegroundColor $(if($ok3){'Green'}else{'Red'}) }else{ Write-Host '[WARN] Брандмауэр Windows (MpsSvc) остановлен — настройте порт RDP в стороннем фаерволе' -ForegroundColor Yellow }; Write-Host 'Повторите Шаг 1 для контрольной проверки и обновления rdp-profile.json.' -ForegroundColor Cyan }"
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Все четыре проверочные строки зелёные <code>[OK  ]</code>, включая слушающий сокет <code>Listen</code>. После этого повторно запустите <strong>Шаг 1</strong>, чтобы убедиться, что вся таблица зелёная, и обновить <code>rdp-profile.json</code>.</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Все четыре проверочные строки зелёные <code>[OK  ]</code>, включая слушающий сокет <code>Listen</code>. После этого повторно запустите <strong>Шаг 1</strong>, чтобы убедиться, что вся таблица зелёная, и обновить <code>rdp-profile.json</code>.</div>
+                        </details>
                     </div>
                 </div>
                 </div>
@@ -2737,9 +2931,10 @@
                         <div class="code-container" id="rdp-out-diag">
                             H="DESKTOP-WORK.local"; P="3389"
                         </div>
-                    </div>
-                    <div class="result-pane">
-                        <div><strong>Ожидаемый результат:</strong> Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — СЛУЖБА RDP ДОСТУПНА ===</code>. Если X.224 не ответил при наличии MAC в ARP-кэше — вероятнее всего Windows ушла в сон (перейдите в подраздел <strong>«3. Питание»</strong> или <strong>«4. wake-win»</strong>).</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="term-expected-body">Зелёная итоговая строка <code>=== ИТОГ: УСПЕХ — СЛУЖБА RDP ДОСТУПНА ===</code>. Если X.224 не ответил при наличии MAC в ARP-кэше — вероятнее всего Windows ушла в сон (перейдите в подраздел <strong>«3. Питание»</strong> или <strong>«4. wake-win»</strong>).</div>
+                        </details>
                     </div>
                 </div>
                 </div>
@@ -2784,9 +2979,10 @@
                                 powercfg /change standby-timeout-ac 30 &amp;&amp; powercfg /change monitor-timeout-ac 10
                             </div>
                         </div>
-                        <div class="result-pane">
-                            <div><strong>Ожидаемый результат:</strong> Команда выполняется без ошибок; экран гаснет через 10 минут, но Windows остаётся в сети и принимает подключения RDP постоянно.</div>
-                        </div>
+                        <details class="result-details">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="result-details-body">Команда выполняется без ошибок; экран гаснет через 10 минут, но Windows остаётся в сети и принимает подключения RDP постоянно.</div>
+                        </details>
                     </div>
 
                     <div id="wol-pane-laptop" class="wol-pane">
@@ -2815,9 +3011,10 @@
                                 powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 1 &amp;&amp; powercfg /setactive SCHEME_CURRENT
                             </div>
                         </div>
-                        <div class="result-pane">
-                            <div><strong>Ожидаемый результат:</strong> При питании от зарядки закрытая крышка гасит только дисплей — сеть и RDP продолжают работать. При работе от батареи сохраняется штатный сон.</div>
-                        </div>
+                        <details class="result-details">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                            <div class="result-details-body">При питании от зарядки закрытая крышка гасит только дисплей — сеть и RDP продолжают работать. При работе от батареи сохраняется штатный сон.</div>
+                        </details>
                     </div>
 
                     <div id="wol-pane-wol" class="wol-pane">
@@ -2861,10 +3058,10 @@
                             <div class="code-container" id="rdp-out-wol-py">
                                 printf "\033[31m[FIX ] Не задан MAC-адрес Windows — загрузите rdp-profile.json или введите MAC в «2. Клиент» (Шаг 3)\033[0m\n"
                             </div>
-                        </div>
-
-                        <div class="result-pane">
-                            <div><strong>Ожидаемый результат:</strong> После отправки Magic Packet терминал проверяет ответ <strong>RDP X.224</strong> каждую секунду и выводит зелёную строку <code>RDP (X.224) ... ответил</code>. Для пробуждения из внешней сети (WAN) Magic Packet отправляется с панели роутера.</div>
+                            <details class="term-expected">
+                                <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Ожидаемый результат</summary>
+                                <div class="term-expected-body">После отправки Magic Packet терминал проверяет ответ <strong>RDP X.224</strong> каждую секунду и выводит зелёную строку <code>RDP (X.224) ... ответил</code>. Для пробуждения из внешней сети (WAN) Magic Packet отправляется с панели роутера.</div>
+                            </details>
                         </div>
 
                         <div class="rdp-profile-bar" style="margin: 14px 0 0 0;">
@@ -2965,9 +3162,10 @@
                         </div>
                     </div>
 
-                    <div class="result-pane">
-                        <div><strong>Альтернатива (Homebrew):</strong> В качестве стороннего CLI-клиента на macOS также можно использовать пакет <code>brew install wakeonlan</code> (вызов: <code>wakeonlan -i &lt;broadcast&gt; &lt;MAC&gt;</code>). Вариант на встроенном <code>python3</code> выше предпочтительнее: он не требует установки Homebrew-пакетов, сам вычисляет broadcast в обход VPN-туннелей и проверяет реальный L7-ответ RDP (X.224).</div>
-                    </div>
+                    <details class="result-details">
+                        <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Альтернатива через Homebrew (wakeonlan)</summary>
+                        <div class="result-details-body">В качестве стороннего CLI-клиента на macOS также можно использовать пакет <span class="inline-cmd-copy"><code>brew install wakeonlan</code><button type="button" class="btn-copy-inline" onclick="copyText(this)" title="Копировать команду"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></span> (вызов: <code>wakeonlan -i &lt;broadcast&gt; &lt;MAC&gt;</code>). Вариант на встроенном <code>python3</code> выше предпочтительнее: он не требует установки Homebrew-пакетов, сам вычисляет broadcast в обход VPN-туннелей и проверяет реальный L7-ответ RDP (X.224).</div>
+                    </details>
                 </div>
 
                 <div class="step-card">
@@ -2988,10 +3186,10 @@
                         <div class="code-container">
                             wake-win
                         </div>
-                    </div>
-
-                    <div class="result-pane">
-                        <div><strong>Переопределение аргументов без переустановки:</strong> для пробуждения другого ПК передайте параметры напрямую — <code>wake-win &lt;MAC&gt; &lt;хост.local&gt; [порт]</code> (порт опционален, по умолчанию из профиля).</div>
+                        <details class="term-expected">
+                            <summary><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>Переопределение аргументов без переустановки</summary>
+                            <div class="term-expected-body">Для пробуждения другого ПК передайте параметры напрямую — <code>wake-win &lt;MAC&gt; &lt;хост.local&gt; [порт]</code> (порт опционален, по умолчанию из профиля).</div>
+                        </details>
                     </div>
 
                     <p style="margin-top: 16px;"><strong>Сравнение двух способов установки на macOS:</strong></p>
@@ -3095,6 +3293,77 @@
             if (rdpSubbar) rdpSubbar.classList.toggle('visible', tabName === 'rdp');
             const wrapper = document.querySelector('.content-wrapper');
             if (wrapper) wrapper.scrollTop = 0;
+            refreshCollapsibleTerminals();
+        }
+
+        function refreshCollapsibleTerminals() {
+            document.querySelectorAll('.terminal-wrapper').forEach(wrapper => {
+                const codeEl = wrapper.querySelector('.code-container');
+                const hintEl = wrapper.querySelector('.term-expand-hint');
+                if (!codeEl || codeEl.offsetParent === null) return;
+                const wasExpanded = wrapper.classList.contains('is-expanded');
+                wrapper.classList.remove('is-collapsible');
+                const cs = getComputedStyle(codeEl);
+                const lineH = parseFloat(cs.lineHeight) || 19.5;
+                const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                const isMulti = codeEl.scrollHeight > (padY + lineH * 1.45);
+                wrapper.classList.toggle('is-collapsible', isMulti);
+                if (!isMulti) {
+                    wrapper.classList.remove('is-expanded');
+                    if (hintEl) hintEl.textContent = 'Развернуть';
+                } else {
+                    wrapper.classList.toggle('is-expanded', wasExpanded);
+                    if (hintEl) hintEl.textContent = wasExpanded ? 'Свернуть' : 'Развернуть';
+                }
+            });
+        }
+
+        function initTerminals() {
+            document.querySelectorAll('.terminal-wrapper').forEach(wrapper => {
+                const bar = wrapper.querySelector('.terminal-header-bar');
+                const title = bar && bar.querySelector('.term-title');
+                const copyBtn = bar && bar.querySelector('.btn-copy-icon');
+                const codeEl = wrapper.querySelector('.code-container');
+                if (!bar || !title || !codeEl || bar.dataset.termInit === '1') return;
+                bar.dataset.termInit = '1';
+
+                const left = document.createElement('div');
+                left.className = 'term-head-left';
+                left.innerHTML = '<svg class="term-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+                bar.insertBefore(left, title);
+                left.appendChild(title);
+
+                const actions = document.createElement('div');
+                actions.className = 'term-actions';
+                const hint = document.createElement('span');
+                hint.className = 'term-expand-hint';
+                hint.textContent = 'Развернуть';
+                actions.appendChild(hint);
+                if (copyBtn) actions.appendChild(copyBtn);
+                bar.appendChild(actions);
+
+                bar.addEventListener('click', e => {
+                    if (e.target.closest('.btn-copy-icon')) return;
+                    if (!wrapper.classList.contains('is-collapsible')) return;
+                    const next = !wrapper.classList.contains('is-expanded');
+                    wrapper.classList.toggle('is-expanded', next);
+                    hint.textContent = next ? 'Свернуть' : 'Развернуть';
+                });
+
+                codeEl.addEventListener('click', () => {
+                    if (wrapper.classList.contains('is-collapsible') && !wrapper.classList.contains('is-expanded')) {
+                        wrapper.classList.add('is-expanded');
+                        hint.textContent = 'Свернуть';
+                    }
+                });
+            });
+
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(refreshCollapsibleTerminals, 120);
+            });
+            refreshCollapsibleTerminals();
         }
 
         function showCopyFeedback(btn) {
@@ -3104,7 +3373,8 @@
             if (btn._copyTimer) {
                 clearTimeout(btn._copyTimer);
             }
-            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            const sz = btn.classList.contains('btn-copy-inline') ? '13' : '16';
+            btn.innerHTML = '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
             btn.style.color = 'var(--status-ok)';
             btn._copyTimer = setTimeout(() => {
                 btn.innerHTML = btn.dataset.origHtml;
@@ -3117,9 +3387,12 @@
             let value = text;
             if (typeof value !== 'string') {
                 const targetId = btn.getAttribute('data-copy-target');
+                const inlineWrap = btn.closest('.inline-cmd-copy');
                 value = targetId
                     ? document.getElementById(targetId).textContent.trim()
-                    : btn.closest('.terminal-wrapper').querySelector('.code-container').textContent.trim();
+                    : (inlineWrap
+                        ? inlineWrap.querySelector('code').textContent.trim()
+                        : btn.closest('.terminal-wrapper').querySelector('.code-container').textContent.trim());
             }
 
             const fallbackCopy = () => {
@@ -3184,6 +3457,7 @@
                 const wrapper = document.querySelector('.content-wrapper');
                 if (wrapper) wrapper.scrollTop = 0;
             }
+            refreshCollapsibleTerminals();
         }
 
         function initRdpSubTab() {
@@ -3203,6 +3477,7 @@
                 if (btn) btn.classList.toggle('active', id === target);
                 if (pane) pane.classList.toggle('active', id === target);
             });
+            refreshCollapsibleTerminals();
         }
 
         function setWolTab(tab) {
@@ -3213,6 +3488,7 @@
                 if (btn) btn.classList.toggle('active', id === target);
                 if (pane) pane.classList.toggle('active', id === target);
             });
+            refreshCollapsibleTerminals();
         }
 
         function setMemoTab(tab) {
@@ -3311,6 +3587,7 @@
             document.getElementById('rdp-out-wol-install').textContent = buildMacWolInstallCmd(wolTarget, wolPort, mac);
             const wolZshrcEl = document.getElementById('rdp-out-wol-zshrc');
             if (wolZshrcEl) wolZshrcEl.textContent = buildMacWolZshrcCmd(wolTarget, wolPort, mac);
+            refreshCollapsibleTerminals();
 
             try {
                 localStorage.setItem('rdp_suite_config_v1', JSON.stringify({
@@ -3675,6 +3952,7 @@
 
             rdpDiagnostics = [];
             rdpGeneratedAt = '';
+            rdpOs = '';
             rdpLanAddrMode = 'hostname';
             document.getElementById('rdp-addr-host').classList.add('active');
             document.getElementById('rdp-addr-ip').classList.remove('active');
@@ -3709,6 +3987,9 @@
                     if (Array.isArray(data.diagnostics)) {
                         rdpDiagnostics = data.diagnostics;
                         renderRdpDiagnostics(rdpDiagnostics);
+                    }
+                    if (typeof data.os === 'string') {
+                        rdpOs = data.os;
                     }
                     if (data.generatedAt) {
                         rdpGeneratedAt = data.generatedAt;
@@ -3759,7 +4040,21 @@
             setTheme(saved);
         }
 
+        function initVersionMeta() {
+            const fileEl = document.getElementById('version-tip-file');
+            if (fileEl) {
+                let name = 'index.html';
+                try {
+                    const seg = (location.pathname || '').split('/').pop();
+                    if (seg) name = decodeURIComponent(seg);
+                } catch (e) {}
+                fileEl.textContent = name;
+            }
+        }
+
         initTheme();
+        initVersionMeta();
+        initTerminals();
         initRdpConfig();
         initRdpSubTab();
     </script>
